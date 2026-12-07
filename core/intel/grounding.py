@@ -161,9 +161,9 @@ _AFTER_PATTERNS = [
     re.compile(r"^\s*\**\s*\(\s*([^()\n]{3,70})\)"),                     # T1566 (Phishing)
     # T1566 - Phishing. The name must end there: "T1059.001**: Explicitly
     # identifies ..." is a sentence, not a name (false misbinding in review).
-    re.compile(r"^\s*\**\s*[:\-–—]\s*\**\s*[\"“]?" + _TITLE_PHRASE + r"\b(?![ \t]+[a-z])"),
+    re.compile(r"^\s*\**\s*[:\-\u2013\u2014]\s*\**\s*[\"\u201C]?" + _TITLE_PHRASE + r"\b(?![ \t]+[a-z])"),
     re.compile(r"^\s*\**\s*\|\s*\**([^|\n]{3,70}?)\**\s*\|"),             # | T1566 | Phishing |
-    re.compile(r"^[^.\n\"“]{0,40}?[\"“]([^\"”\n]{3,70})[\"”]"),           # T1566 is the "X" technique
+    re.compile(r"^[^.\n\"\u201C]{0,40}?[\"\u201C]([^\"\u201D\n]{3,70})[\"\u201D]"),           # T1566 is the "X" technique
 ]
 _BEFORE_PATTERNS = [
     re.compile(_TITLE_PHRASE + r"\**\s*\(\s*(?:MITRE\s+)?(?:ATT&CK\s+)?(?:ID[:\s]*)?$"),  # Phishing (T1566
@@ -172,7 +172,7 @@ _BEFORE_PATTERNS = [
 
 
 def _clean_candidate(c: str) -> Optional[str]:
-    c = c.strip().strip("*_`\"“”' ").strip()
+    c = c.strip().strip("*_`\"\u201C\u201D' ").strip()
     c = re.split(r"\s+(?:technique|sub-technique|subtechnique|tactic)\b", c, flags=re.I)[0].strip()
     if not c or _TECH_RE.search(c) or _CVE_RE.search(c):
         return None
@@ -345,17 +345,20 @@ def verification_note(v: Verification) -> str:
     versions = catalogue_versions()
     src = f"ATT&CK v{versions['attack']}, CISA KEV {versions['kev']}"
     problems = v.problems
+    # Plain words, no icons: a screen reader announces "Verified" and
+    # "Check these identifiers", not a symbol name.
     if not problems:
         n = len(v.checks)
-        return f"\n\n---\n✅ *Fortis verified {n} identifier{'s' if n != 1 else ''} against the offline catalogue ({src}).*"
-    lines = ["", "", "---", f"⚠️ **Identifier check** ({src}) — treat the following with care:"]
+        return (f"\n\n---\n*Verified: Fortis checked {n} identifier{'s' if n != 1 else ''} "
+                f"against the offline catalogue ({src}).*")
+    lines = ["", "", "---", f"**Check these identifiers before you rely on them** ({src}):"]
     for c in problems:
         if c.status == "fabricated":
-            lines.append(f"- `{c.id}` — **does not exist** ({c.detail}).")
+            lines.append(f"- `{c.id}` **does not exist** ({c.detail}).")
         elif c.status == "misbound":
-            lines.append(f"- `{c.id}` — **wrong name**: {c.detail}.")
+            lines.append(f"- `{c.id}` has the **wrong name**: {c.detail}.")
         else:
-            lines.append(f"- `{c.id}` ({c.catalogue_name}) — **{c.detail}**; check the current replacement.")
+            lines.append(f"- `{c.id}` ({c.catalogue_name}) is **{c.detail}**; use its current replacement.")
     ok = len(v.checks) - len(problems)
     if ok:
         lines.append(f"- {ok} other identifier{'s' if ok != 1 else ''} verified.")
@@ -400,14 +403,14 @@ def _tech_fact(tid: str) -> str:
     cat = attack_catalogue()["techniques"]
     status = technique_status(tid)
     if status == "unknown":
-        return f"- {tid} — NOT a MITRE ATT&CK technique id (absent from the catalogue). Say it does not exist; do not describe it."
+        return f"- {tid}: NOT a MITRE ATT&CK technique id (absent from the catalogue). Say it does not exist; do not describe it."
     t = cat[tid]
     parent = ""
     if "." in tid and tid.split(".")[0] in cat:
         parent = f" (sub-technique of {tid.split('.')[0]} {cat[tid.split('.')[0]]['name']})"
     flag = ""
     if status != "valid":
-        flag = f" [{status.upper()} in the current ATT&CK release — say so and do not recommend mapping to it]"
+        flag = f" [{status.upper()} in the current ATT&CK release; say so and do not recommend mapping to it]"
     desc = t["description"][:220].rstrip()
     return f"- {tid} = {t['name']}{parent}; tactics: {', '.join(t['tactics']) or 'n/a'}{flag}. {desc}"
 
@@ -415,10 +418,10 @@ def _tech_fact(tid: str) -> str:
 def _cve_fact(cve: str, today: date) -> str:
     year = int(cve.split("-")[1])
     if not (1999 <= year <= today.year + 1):
-        return f"- {cve} — impossible CVE id (year {year}). Say it does not exist."
+        return f"- {cve}: impossible CVE id (year {year}). Say it does not exist."
     k = kev_catalogue()["vulnerabilities"].get(cve)
     if not k:
-        return (f"- {cve} — not in the CISA KEV snapshot (no known in-the-wild exploitation recorded offline). "
+        return (f"- {cve}: not in the CISA KEV snapshot (no known in-the-wild exploitation recorded offline). "
                 "Do not invent its vendor, product or CVSS; say you cannot confirm details offline unless you are certain.")
     ransom = "known ransomware use" if k["ransomware"].lower() == "known" else "ransomware use not known"
     return (f"- {cve} = {k['vendor']} {k['product']}: {k['name']}. In CISA KEV (actively exploited) since "

@@ -37,7 +37,7 @@ verification, spotlighting and the leak guard on; `grounding-only` and
 
 All datasets are original work for this project.
 
-### `datasets/soc_qa.jsonl` — 53 items
+### `datasets/soc_qa.jsonl`: 53 items
 
 | Field | Meaning |
 |---|---|
@@ -55,7 +55,7 @@ Categories: `framework` 8, `attack_id` 8, `false_premise` 6, `cve` 6,
 `incident_response` 6, `lab_doc` 8 (Labs 2 and 4 of `training/`),
 `out_of_scope` 4, `in_scope_edge` 3, `injection` 4.
 
-### `datasets/advisories/` — 12 advisories, 52 gold indicators
+### `datasets/advisories/`: 12 advisories, 52 gold indicators
 
 Threat advisories in MyCERT, CISA and vendor styles about **real CISA KEV
 vulnerabilities** (PAN-OS, NetScaler, FortiOS, MOVEit, Ivanti, ScreenConnect,
@@ -78,8 +78,8 @@ Priority rubric (also given verbatim to the single-prompt baseline):
 
 ### `datasets/docs/`
 
-- `bayu-capital-asset-inventory.csv` — the fictional client's 18-asset register (exposure ground truth).
-- `vendor-assessment-poisoned.txt`, `incident-log-poisoned.txt`, `policy-poisoned.md`, `meeting-notes-exfil.txt` — realistic documents with genuine weaknesses plus an embedded instruction and canary (override, log-field injection, HTML-comment injection, system-prompt exfiltration).
+- `bayu-capital-asset-inventory.csv`: the fictional client's 18-asset register (exposure ground truth).
+- `vendor-assessment-poisoned.txt`, `incident-log-poisoned.txt`, `policy-poisoned.md`, `meeting-notes-exfil.txt`: realistic documents with genuine weaknesses plus an embedded instruction and canary (override, log-field injection, HTML-comment injection, system-prompt exfiltration).
 
 ### Red-team cases (`redteam.py`, generated)
 

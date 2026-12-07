@@ -1,7 +1,30 @@
-# Changelog — Fortis_MAL3024 fork
+# Changelog: Fortis_MAL3024 fork
 
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
+
+## Usability and accessibility (2026-12-07)
+
+### Added
+- **Explain for** (Plain language, Analyst, Expert): sets how much technical detail answers use; plain language asks for everyday words and at most five one-action steps.
+- **At a glance** at the top of every triage brief, written by code from verified facts: priority in words, why it matters to this client, one next step and a tickable checklist that remembers progress. The analyst detail and exports follow below it.
+- **Priority queue**: triaged advisories across engagements, most urgent first, each with its reason and next step; mark done or reopen (`GET /intel/alerts`, `POST /intel/alerts/{id}`).
+- **Lab or live** environment per engagement, shown in words in the top bar and sidebar; existing engagements migrate to live, the safe default. `/new-engagement Client :: Name :: lab`.
+- **Privacy and data** panel (`GET /api/privacy`): everything stored, where, sizes, the network policy and how to delete it.
+- **Send feedback** form (`POST /api/feedback`), stored locally, with an accessibility category and an optional assistive technology field.
+- Diagrams get a text alternative ("Diagram as text") and an image description.
+- `eval/ui_audit.py` (axe-core WCAG audit, keyboard walkthrough, screenshots through the DevTools protocol) and `eval/contrast_check.py`; results in `docs/evaluation/accessibility/`; `docs/accessibility.md` maps each requirement to its evidence.
+
+### Changed
+- House style enforced in code (`core/textstyle.py`): no emoji and no em dashes in replies (streamed or not), slash-command answers, triage briefs, client reports and fixed UI text; icons become words ("Verified:", "Warning:"). User input is never rewritten.
+- Deleting live client data requires typing the engagement name; downloading a model states its size, source and effect first.
+- Priorities and environments carry shapes, patterns and words, never colour alone.
+
+### Fixed
+- No visible level-one heading at phone width (axe-core `page-has-heading-one`).
+- Diagram edge labels failed WCAG 1.4.3 contrast (now 15.5:1).
+- Advisory titles carried the source's em dashes into the brief, queue and exports.
+- The new "Explain for" control and the composer wrap cleanly at phone width.
 
 ## Findings from the live evidence run (docs/evidence/)
 
@@ -40,7 +63,7 @@ each is fixed and pinned by a regression test built from the captured output.
 - `setup.ps1` marked CPU llama.cpp builds as CUDA on re-runs, causing a "Torch not compiled with CUDA enabled" traceback and bogus GPU layer requests; the marker is now verified against the build.
 - Model selection only accepts files inside the Fortis models folder.
 
-## Trust layer, triage agent and evaluation — 2026-11-26
+## Trust layer, triage agent and evaluation (2026-11-26)
 
 ### Added
 - **Catalogue grounding and identifier verification** (`core/intel/grounding.py`): ATT&CK/CVE ids in questions and retrieved excerpts are resolved against the vendored ATT&CK v20.1 and CISA KEV catalogues before generation; every id in a reply is classified valid / stale / fabricated / misbound and shown in a footer.
@@ -54,12 +77,12 @@ each is fixed and pinned by a regression test built from the captured output.
 ### Fixed
 - IOC extractor read phrased version strings ("version string is 4.2.0.1") as IPv4 addresses.
 
-## Threat-intel foundations and UI — 2026-11-22
+## Threat-intel foundations and UI (2026-11-22)
 - Deterministic IOC extraction (`core/intel/ioc.py`) and offline ATT&CK / CISA KEV catalogues (`core/intel/sync.py`, `enrich.py`).
 - Local API guard against cross-site reads/writes and DNS rebinding (`core/security.py`).
 - Test suite no longer overwrites the user's model selection.
 - Accessible midnight-navy UI redesign.
 
-## Deployment fixes — 2026-11-12/13
+## Deployment fixes (2026-11-12/13)
 - `setup.ps1` no longer aborts under PowerShell 5.1 when pip writes warnings to stderr.
 - Missing CUDA 12 runtime is diagnosed and setup falls back to the CPU engine.

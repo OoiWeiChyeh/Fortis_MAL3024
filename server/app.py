@@ -19,7 +19,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
+from core import store
 from core.config import settings
+from core.textstyle import tidy
 from core.main import app as core_app  # FastAPI app with all core routers
 import engine
 import engine.llama_engine
@@ -46,7 +48,73 @@ async def command(req: CommandRequest):
     reply = orch.handle_command(req.text)
     if reply is None:
         raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement, /report, /triage, /iocs.")
-    return {"text": reply}
+    return {"text": tidy(reply)}
+
+
+# ---- privacy and data -----------------------------------------------------------
+
+def _size_mb(path: str) -> float:
+    total = 0
+    if os.path.isfile(path):
+        return round(os.path.getsize(path) / 1024 ** 2, 1)
+    for root, _, files in os.walk(path):
+        for f in files:
+            try:
+                total += os.path.getsize(os.path.join(root, f))
+            except OSError:
+                pass
+    return round(total / 1024 ** 2, 1)
+
+
+@api.get("/privacy")
+async def privacy():
+    """Everything Fortis keeps and where, in plain words, so the user can see
+    (and check) the local-only promise instead of taking it on trust."""
+    from core.config import DATA_DIR
+    from core.security import allowed_hosts_from_env
+
+    places = [
+        ("Engagements, chat history, priority queue and feedback", settings.db_path),
+        ("Uploaded documents (original files)", settings.upload_dir),
+        ("Search index of uploaded documents", settings.chroma_persist_dir),
+        ("Generated reports and triage exports", settings.report_dir),
+        ("AI models", settings.models_dir),
+    ]
+    return {
+        "data_folder": os.path.normpath(DATA_DIR),
+        "stored": [{"what": w, "where": os.path.normpath(p), "size_mb": _size_mb(p)} for w, p in places],
+        "counts": store.data_counts(),
+        "network": [
+            "Fortis answers only on this computer (allowed addresses: "
+            + ", ".join(sorted(allowed_hosts_from_env())) + ").",
+            "Web pages open in your browser cannot read or change Fortis data (cross-site requests are refused).",
+            "Nothing you type or upload is sent to the internet. There is no telemetry.",
+            "The only internet connection is a model download from Hugging Face, and only when you choose one"
+            + (" (currently switched off)." if os.getenv("HF_HUB_OFFLINE") == "1" else "."),
+        ],
+        "how_to_delete": [
+            "Clear chat removes the saved conversation for the current engagement.",
+            "Deleting an engagement removes its documents, search index, chat and priority queue.",
+            "To remove everything, close Fortis and delete the data folder shown above.",
+        ],
+    }
+
+
+class FeedbackRequest(BaseModel):
+    category: str
+    message: str
+    assistive_tech: str = ""
+    context: str = ""
+
+
+@api.post("/feedback")
+async def feedback(req: FeedbackRequest):
+    """Accessible in-app feedback channel. Stored locally only; nothing is sent."""
+    try:
+        fid = store.add_feedback(req.category, req.message, req.assistive_tech, req.context)
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"id": fid, "status": "saved"}
 
 
 # ---- model management ---------------------------------------------------------

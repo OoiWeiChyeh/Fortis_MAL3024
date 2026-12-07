@@ -249,7 +249,7 @@ async def _generate_flat(engagement_id: str, focus_instructions: str) -> Securit
     parts = ["=== Uploaded document excerpts ==="]
     for filename in filenames:
         for i, chunk in enumerate(vectorstore.get_document_chunks(engagement_id, filename)):
-            parts.append(f"[{filename} — chunk {i}]\n{chunk}")
+            parts.append(f"[{filename}, chunk {i}]\n{chunk}")
 
     user_content = (
         _engagement_header(engagement_id)

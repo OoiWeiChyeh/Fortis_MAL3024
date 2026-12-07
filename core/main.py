@@ -11,7 +11,7 @@ from .routers import upload, chat, report, engagements, intel
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
-app = FastAPI(title="Fortis — AI Cybersecurity Advisor", version="1.0.0")
+app = FastAPI(title="Fortis AI Cybersecurity Advisor", version="1.0.0")
 
 # The UI is served same-origin, so no CORS policy is needed. The former
 # wildcard CORS let any web page read engagement data; the guard below

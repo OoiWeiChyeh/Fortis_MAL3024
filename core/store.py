@@ -7,11 +7,12 @@ Concepts:
 - Client: an organization/person you're advising (e.g. "Acme Corp").
 - Engagement: a bounded piece of work for a client (e.g. "Q3 2026 Config
   Review"). Documents, chat history context, and reports are scoped to an
-  engagement, not to a chat window — so switching Open WebUI chats, or
+  engagement, not to a chat window, so switching Open WebUI chats, or
   coming back a week later, doesn't lose your uploaded material.
 - active_engagement: which engagement a given Open WebUI user currently has
   selected, so the pipe doesn't need to ask every turn.
 """
+import json
 import re
 import sqlite3
 from contextlib import contextmanager
@@ -54,7 +55,37 @@ CREATE TABLE IF NOT EXISTS chat_messages (
 
 CREATE INDEX IF NOT EXISTS idx_chat_messages_engagement
     ON chat_messages(engagement_id, id);
+
+-- Triaged advisories, the priority queue ("what needs attention now").
+CREATE TABLE IF NOT EXISTS alerts (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    engagement_id TEXT NOT NULL REFERENCES engagements(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    priority TEXT NOT NULL,
+    why TEXT NOT NULL,
+    next_step TEXT NOT NULL,
+    links_json TEXT NOT NULL DEFAULT '{}',
+    status TEXT NOT NULL DEFAULT 'open',
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_alerts_engagement ON alerts(engagement_id, status);
+
+-- In-app feedback (usability and accessibility); stays on this machine.
+CREATE TABLE IF NOT EXISTS feedback (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    category TEXT NOT NULL,
+    message TEXT NOT NULL,
+    assistive_tech TEXT NOT NULL DEFAULT '',
+    context TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL
+);
 """
+
+ENVIRONMENTS = ("live", "lab")
+ALERT_STATUSES = ("open", "done")
+PRIORITY_ORDER = {"P1": 1, "P2": 2, "P3": 3, "P4": 4}
 
 
 @contextmanager
@@ -72,6 +103,15 @@ def _conn():
 def init_db() -> None:
     with _conn() as conn:
         conn.executescript(_SCHEMA)
+        # Idempotent migration for databases created before environments
+        # existed. Existing engagements default to "live": treating unknown
+        # data as real client data is the safe assumption.
+        cols = {r["name"] for r in conn.execute("PRAGMA table_info(engagements)")}
+        if "environment" not in cols:
+            try:
+                conn.execute("ALTER TABLE engagements ADD COLUMN environment TEXT NOT NULL DEFAULT 'live'")
+            except sqlite3.OperationalError:  # another process added it first
+                pass
 
 
 def _now() -> str:
@@ -123,7 +163,9 @@ def list_clients() -> List[Dict]:
 
 # ---- Engagements --------------------------------------------------------
 
-def create_engagement(client_name: str, engagement_name: str, notes: str = "") -> Dict:
+def create_engagement(client_name: str, engagement_name: str, notes: str = "", environment: str = "live") -> Dict:
+    if environment not in ENVIRONMENTS:
+        raise ValueError(f"environment must be one of {ENVIRONMENTS}")
     client = get_or_create_client(clean(client_name))
     engagement_name = clean(engagement_name).strip()
     notes = clean(notes)
@@ -143,13 +185,13 @@ def create_engagement(client_name: str, engagement_name: str, notes: str = "") -
             suffix += 1
 
         conn.execute(
-            "INSERT INTO engagements (id, client_id, name, status, notes, created_at) "
-            "VALUES (?, ?, ?, 'active', ?, ?)",
-            (eng_id, client["id"], engagement_name, notes, _now()),
+            "INSERT INTO engagements (id, client_id, name, status, notes, created_at, environment) "
+            "VALUES (?, ?, ?, 'active', ?, ?, ?)",
+            (eng_id, client["id"], engagement_name, notes, _now(), environment),
         )
         return {
             "id": eng_id, "client_id": client["id"], "name": engagement_name,
-            "status": "active", "notes": notes, "created_at": _now(),
+            "status": "active", "notes": notes, "created_at": _now(), "environment": environment,
         }
 
 
@@ -278,3 +320,96 @@ def clear_chat_history(engagement_id: str) -> int:
             "DELETE FROM chat_messages WHERE engagement_id = ?", (clean(engagement_id),)
         )
         return cur.rowcount
+
+
+# ---- Priority queue (triaged advisories) ------------------------------------
+
+def add_alert(engagement_id: str, title: str, priority: str, why: str, next_step: str,
+              links: Optional[Dict[str, str]] = None) -> int:
+    if priority not in PRIORITY_ORDER:
+        raise ValueError("priority must be P1..P4")
+    now = _now()
+    with _conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO alerts (engagement_id, title, priority, why, next_step, links_json, status, created_at, updated_at) "
+            "VALUES (?, ?, ?, ?, ?, ?, 'open', ?, ?)",
+            (clean(engagement_id), clean(title)[:300], priority, clean(why)[:1000], clean(next_step)[:1000],
+             json.dumps(links or {}), now, now),
+        )
+        return int(cur.lastrowid)
+
+
+def list_alerts(engagement_id: Optional[str] = None, status: Optional[str] = None) -> List[Dict]:
+    """Most urgent first: open before done, then P1..P4, then newest."""
+    sql = ("SELECT a.*, e.name AS engagement_name, e.environment, c.name AS client_name FROM alerts a "
+           "JOIN engagements e ON e.id = a.engagement_id JOIN clients c ON c.id = e.client_id")
+    where, args = [], []
+    if engagement_id:
+        where.append("a.engagement_id = ?")
+        args.append(clean(engagement_id))
+    if status:
+        where.append("a.status = ?")
+        args.append(status)
+    if where:
+        sql += " WHERE " + " AND ".join(where)
+    with _conn() as conn:
+        rows = [dict(r) for r in conn.execute(sql, args).fetchall()]
+    for r in rows:
+        try:
+            r["links"] = json.loads(r.pop("links_json") or "{}")
+        except ValueError:
+            r["links"] = {}
+    rows.sort(key=lambda r: (r["status"] != "open", PRIORITY_ORDER.get(r["priority"], 9), -_ts(r["created_at"])))
+    return rows
+
+
+def _ts(iso: str) -> float:
+    try:
+        return datetime.fromisoformat(iso).timestamp()
+    except (TypeError, ValueError):
+        return 0.0
+
+
+def set_alert_status(alert_id: int, status: str) -> bool:
+    if status not in ALERT_STATUSES:
+        raise ValueError(f"status must be one of {ALERT_STATUSES}")
+    with _conn() as conn:
+        cur = conn.execute("UPDATE alerts SET status = ?, updated_at = ? WHERE id = ?", (status, _now(), int(alert_id)))
+        return cur.rowcount > 0
+
+
+# ---- Feedback ---------------------------------------------------------------
+
+FEEDBACK_CATEGORIES = ("accessibility", "usability", "wrong-answer", "bug", "other")
+
+
+def add_feedback(category: str, message: str, assistive_tech: str = "", context: str = "") -> int:
+    if category not in FEEDBACK_CATEGORIES:
+        raise ValueError(f"category must be one of {FEEDBACK_CATEGORIES}")
+    message = clean(message or "").strip()
+    if not message:
+        raise ValueError("message is required")
+    with _conn() as conn:
+        cur = conn.execute(
+            "INSERT INTO feedback (category, message, assistive_tech, context, created_at) VALUES (?, ?, ?, ?, ?)",
+            (category, message[:4000], clean(assistive_tech or "")[:200], clean(context or "")[:500], _now()),
+        )
+        return int(cur.lastrowid)
+
+
+def list_feedback() -> List[Dict]:
+    with _conn() as conn:
+        return [dict(r) for r in conn.execute("SELECT * FROM feedback ORDER BY id DESC").fetchall()]
+
+
+def data_counts() -> Dict[str, int]:
+    with _conn() as conn:
+        def n(sql):
+            return int(conn.execute(sql).fetchone()[0])
+        return {
+            "clients": n("SELECT COUNT(*) FROM clients"),
+            "engagements": n("SELECT COUNT(*) FROM engagements"),
+            "chat_messages": n("SELECT COUNT(*) FROM chat_messages"),
+            "alerts": n("SELECT COUNT(*) FROM alerts"),
+            "feedback": n("SELECT COUNT(*) FROM feedback"),
+        }

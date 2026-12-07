@@ -99,13 +99,13 @@ def render_pdf(report: SecurityReport, output_path: str) -> str:
             table_data.append(["", "No findings", "", "", ""])
         else:
             for i, finding in enumerate(sorted_findings, start=1):
-                fw_text = f"{finding.framework} — {finding.control_id}" if finding.framework and finding.control_id else "—"
+                fw_text = f"{finding.framework}: {finding.control_id}" if finding.framework and finding.control_id else "Not mapped"
                 table_data.append([
                     str(i),
                     finding.title[:50] if len(finding.title) > 50 else finding.title,
                     finding.severity,
                     fw_text,
-                    finding.source_file or "—",
+                    finding.source_file or "Not stated",
                 ])
 
         findings_table = Table(table_data, colWidths=[0.4 * inch, 2.5 * inch, 1 * inch, 2 * inch, 1.5 * inch])
@@ -147,7 +147,7 @@ def render_pdf(report: SecurityReport, output_path: str) -> str:
                 story.append(Paragraph(f"<b>Source:</b> {finding.source_file}", ss["BodyText"]))
             if finding.framework and finding.control_id:
                 story.append(Paragraph(
-                    f"<b>Framework Mapping:</b> {finding.framework} — {finding.control_id}",
+                    f"<b>Framework Mapping:</b> {finding.framework}: {finding.control_id}",
                     ss["BodyText"],
                 ))
             story.append(Paragraph("<b>Description</b>", ss["Label"]))

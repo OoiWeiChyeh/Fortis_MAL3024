@@ -267,9 +267,10 @@ def test_chat_endpoint_role_reaches_build_chat_messages(monkeypatch):
     
     original_build = chat_router.rag.build_chat_messages
     
-    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None):
+    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None, audience=None):
         captured_kwargs["role"] = role
-        return original_build(engagement_id, message, history, role=role)
+        captured_kwargs["audience"] = audience
+        return original_build(engagement_id, message, history, role=role, audience=audience)
     
     monkeypatch.setattr(chat_router.rag, "build_chat_messages", capture_build)
     
@@ -296,9 +297,10 @@ def test_chat_endpoint_unknown_role_coerced(monkeypatch):
     
     original_build = chat_router.rag.build_chat_messages
     
-    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None):
+    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None, audience=None):
         captured_kwargs["role"] = role
-        return original_build(engagement_id, message, history, role=role)
+        captured_kwargs["audience"] = audience
+        return original_build(engagement_id, message, history, role=role, audience=audience)
     
     monkeypatch.setattr(chat_router.rag, "build_chat_messages", capture_build)
     
@@ -325,9 +327,10 @@ def test_chat_stream_endpoint_role_reaches_build_chat_messages(monkeypatch):
     
     original_build = chat_router.rag.build_chat_messages
     
-    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None):
+    def capture_build(engagement_id, message, history=None, role=None, retrieval_query=None, audience=None):
         captured_kwargs["role"] = role
-        return original_build(engagement_id, message, history, role=role)
+        captured_kwargs["audience"] = audience
+        return original_build(engagement_id, message, history, role=role, audience=audience)
     
     monkeypatch.setattr(chat_router.rag, "build_chat_messages", capture_build)
     

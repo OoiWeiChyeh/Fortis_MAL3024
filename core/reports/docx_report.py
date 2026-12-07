@@ -88,10 +88,10 @@ def render_docx(report: SecurityReport, output_path: str) -> str:
                 for run in paragraph.runs:
                     run.font.color.rgb = SEVERITY_COLORS.get(finding.severity, RGBColor(0, 0, 0))
             if finding.framework and finding.control_id:
-                row.cells[3].text = f"{finding.framework} — {finding.control_id}"
+                row.cells[3].text = f"{finding.framework}: {finding.control_id}"
             else:
-                row.cells[3].text = "—"
-            row.cells[4].text = finding.source_file or "—"
+                row.cells[3].text = "Not mapped"
+            row.cells[4].text = finding.source_file or "Not stated"
 
     doc.add_heading("5. Findings", level=1)
     if not sorted_findings:
@@ -113,7 +113,7 @@ def render_docx(report: SecurityReport, output_path: str) -> str:
         if finding.framework and finding.control_id:
             fw_p = doc.add_paragraph()
             fw_p.add_run("Framework Mapping: ").bold = True
-            fw_p.add_run(f"{finding.framework} — {finding.control_id}")
+            fw_p.add_run(f"{finding.framework}: {finding.control_id}")
 
         doc.add_paragraph("Description:", style="Intense Quote")
         doc.add_paragraph(finding.description)

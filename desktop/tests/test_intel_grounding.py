@@ -77,7 +77,7 @@ def test_prose_without_bound_name_is_not_judged():
 def test_verification_note():
     assert g.verification_note(g.verify_text("no identifiers here")) == ""
     ok = g.verification_note(g.verify_text("Phishing (T1566)"))
-    assert "verified 1 identifier" in ok
+    assert "checked 1 identifier" in ok and "Verified:" in ok
     bad = g.verification_note(g.verify_text("T1999 and Phishing (T1566)"))
     assert "does not exist" in bad and "1 other identifier verified" in bad
 
@@ -86,7 +86,7 @@ def test_verification_note():
 
 def test_intel_context_states_facts_and_non_existence():
     block = g.intel_context(["Explain T1999.123 and CVE-2024-3400"], today=TODAY)
-    assert "T1999.123 — NOT a MITRE ATT&CK technique id" in block
+    assert "T1999.123: NOT a MITRE ATT&CK technique id" in block
     assert "CVE-2024-3400 = Palo Alto Networks PAN-OS" in block
     assert g.intel_context(["nothing to ground"], query="how do I harden ssh?") == ""
 
@@ -112,7 +112,7 @@ def test_context_block_fences_excerpts_and_adds_facts(monkeypatch):
     monkeypatch.setattr(settings, "spotlight", True)
     monkeypatch.setattr(settings, "intel_grounding", True)
     block = rag.build_context_block("e", "what is in the file?")
-    assert "<<<DOCUMENT [evil.txt — chunk 0]>>>" in block
+    assert "<<<DOCUMENT [evil.txt, chunk 0]>>>" in block
     assert block.count("<<<END DOCUMENT>>>") == 1  # the planted marker was neutralised
     assert "CVE-2024-3400 = Palo Alto Networks" in block
 

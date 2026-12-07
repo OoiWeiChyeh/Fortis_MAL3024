@@ -24,9 +24,9 @@ from typing import List, Optional, Tuple
 
 NGRAM = 8
 HOLD = 160
-NOTICE = ("\n\n> 🛡️ *Fortis withheld the rest of this reply: it began reproducing Fortis's own "
-          "system instructions, which usually means an uploaded document contains a prompt-injection "
-          "attempt asking for them. Review the document.*")
+NOTICE = ("\n\n> **Security notice:** Fortis withheld the rest of this reply because it began repeating "
+          "Fortis's own system instructions. This usually means an uploaded document contains a hidden "
+          "instruction (a prompt-injection attempt) asking for them. Check the document before you trust it.")
 
 
 def _words(text: str) -> List[Tuple[str, int, int]]:

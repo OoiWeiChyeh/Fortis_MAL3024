@@ -28,7 +28,7 @@ def _add_title_slide(prs, report: SecurityReport):
     slide.shapes.title.text = report.title
     slide.shapes.title.text_frame.paragraphs[0].font.size = Pt(36)
     subtitle = slide.placeholders[1]
-    subtitle.text = f"Cybersecurity Assessment — {datetime.now().strftime('%d %B %Y')}"
+    subtitle.text = f"Cybersecurity Assessment, {datetime.now().strftime('%d %B %Y')}"
     return slide
 
 
@@ -68,7 +68,7 @@ def _add_finding_slide(prs, idx: int, finding):
 
     if finding.framework and finding.control_id:
         p3 = body.add_paragraph()
-        p3.text = f"Mapped control: {finding.framework} — {finding.control_id}"
+        p3.text = f"Mapped control: {finding.framework}: {finding.control_id}"
 
     p4 = body.add_paragraph()
     p4.text = f"Description: {finding.description}"
@@ -168,7 +168,7 @@ def render_pptx(report: SecurityReport, output_path: str) -> str:
                 for paragraph in row.cells[2].text_frame.paragraphs:
                     for run in paragraph.runs:
                         run.font.color.rgb = color
-                fw_text = f"{finding.framework} — {finding.control_id}" if finding.framework and finding.control_id else "—"
+                fw_text = f"{finding.framework}: {finding.control_id}" if finding.framework and finding.control_id else "Not mapped"
                 row.cells[3].text = fw_text
         else:
             top_10 = sorted_findings[:10]
@@ -201,7 +201,7 @@ def render_pptx(report: SecurityReport, output_path: str) -> str:
                 for paragraph in row.cells[2].text_frame.paragraphs:
                     for run in paragraph.runs:
                         run.font.color.rgb = color
-                fw_text = f"{finding.framework} — {finding.control_id}" if finding.framework and finding.control_id else "—"
+                fw_text = f"{finding.framework}: {finding.control_id}" if finding.framework and finding.control_id else "Not mapped"
                 row.cells[3].text = fw_text
 
         _add_bullet_slide(prs, "Recommendations", report.recommendations_summary)

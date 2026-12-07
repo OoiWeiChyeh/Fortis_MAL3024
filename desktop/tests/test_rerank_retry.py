@@ -4,7 +4,7 @@ Offline tests for the bounded rerank retry logic in core/rerank.py.
 The permanent kill-switch (_RERANK_BROKEN) was replaced by a cumulative
 failure counter: transient failures (first-predict OOM, disk hiccup) get
 up to _RERANK_MAX_FAILURES retries before reranking gives up for the
-process. No GPU, no model download, no network — the cross-encoder is
+process. No GPU, no model download, no network; the cross-encoder is
 monkeypatched with a stub (see conftest.py for the offline environment).
 """
 import pytest

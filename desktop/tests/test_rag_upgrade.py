@@ -3,7 +3,7 @@ Offline tests for the tiered Advanced RAG upgrade (steps 1-6 of the RAG
 upgrade plan): BM25 tokenization, hybrid retrieval + RRF, mark-dirty cache
 invalidation, cross-engagement isolation, level gating, query condensation,
 retrieval_query plumbing, reranker fallback, chunk enrichment, and the
-hostile-regex performance regression. No GPU, no model, no network — see
+hostile-regex performance regression. No GPU, no model, no network; see
 conftest.py for the environment (hash-stub embeddings, RERANK_BACKEND=none).
 """
 import asyncio

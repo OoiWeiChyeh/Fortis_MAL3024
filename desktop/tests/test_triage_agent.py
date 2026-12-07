@@ -99,7 +99,7 @@ def test_unrepairable_narrative_is_flagged_not_hidden():
     llm = FakeLLM(drafts=["### Summary\nUse T1999 now."])
     r = _run(_adv("ADV-01"), llm, infer=False)
     assert not r.repaired and r.verification["issues_after"]
-    assert "Unverified identifiers remain" in r.markdown
+    assert "Check these identifiers in the note above" in r.markdown
 
 
 def test_advisory_is_fenced_and_cannot_change_priority():

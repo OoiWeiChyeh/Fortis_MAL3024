@@ -3,7 +3,7 @@ Single-user orchestration layer for the desktop app.
 
 Ports the Open WebUI pipeline's per-message behavior (engagement slash
 commands, file ingestion, cybersecurity guardrail, report-intent detection,
-refusal retry) to direct function calls into core — deliberately NOT over
+refusal retry) to direct function calls into core, deliberately NOT over
 HTTP, since self-requests from inside async endpoints deadlock the event
 loop.
 """
@@ -101,8 +101,9 @@ class Orchestrator:
             eng["files"] = vectorstore.list_engagement_files(eng["id"])
         return eng
 
-    def create_engagement(self, client_name: str, engagement_name: str, notes: str = "") -> Dict:
-        eng = store.create_engagement(client_name, engagement_name, notes)
+    def create_engagement(self, client_name: str, engagement_name: str, notes: str = "",
+                          environment: str = "live") -> Dict:
+        eng = store.create_engagement(client_name, engagement_name, notes, environment)
         store.set_active_engagement(_LOCAL_USER, eng["id"])
         return eng
 
@@ -124,12 +125,12 @@ class Orchestrator:
         if low.startswith("/use"):
             m = re.match(r"/use\s+(\S+)", t, re.IGNORECASE)
             if not m:
-                return "Usage: `/use <engagement_id>` — see `/engagements` for IDs."
+                return "Usage: `/use <engagement_id>`. See `/engagements` for IDs."
             try:
                 eng = self.activate(m.group(1))
             except KeyError:
                 return f"No engagement with ID `{m.group(1)}`. See `/engagements`."
-            return f"Switched to **{eng['client_name']} — {eng['name']}**."
+            return f"Switched to **{eng['client_name']}: {eng['name']}**."
         if low.startswith("/whoami"):
             return self._whoami()
         if low.startswith("/close-engagement"):
@@ -225,7 +226,7 @@ class Orchestrator:
             return "No engagements yet. Create one with `/new-engagement Client Name :: Engagement Name` or the + button."
         lines = ["**Clients & engagements:**"]
         for e in engagements:
-            lines.append(f"- `{e['id']}` — **{e['client_name']}** / {e['name']} ({e['status']})")
+            lines.append(f"- `{e['id']}`: **{e['client_name']}** / {e['name']} ({e['status']})")
         lines.append("\nSwitch with `/use <engagement_id>`.")
         return "\n".join(lines)
 
@@ -233,12 +234,18 @@ class Orchestrator:
         parts = [p.strip() for p in body.split("::")]
         if len(parts) < 2 or not parts[0] or not parts[1]:
             return (
-                "Usage: `/new-engagement Client Name :: Engagement Name [:: notes]`\n\n"
-                "Example: `/new-engagement Acme Corp :: Q3 2026 Config Review`"
+                "Usage: `/new-engagement Client Name :: Engagement Name [:: lab | live] [:: notes]`\n\n"
+                "Example: `/new-engagement Acme Corp :: Q3 2026 Config Review`. "
+                "Add `:: lab` for training or test data; otherwise the engagement is treated as live client data."
             )
-        eng = self.create_engagement(parts[0], parts[1], parts[2] if len(parts) > 2 else "")
+        extra = parts[2:]
+        environment = "live"
+        if extra and extra[0].lower() in store.ENVIRONMENTS:
+            environment = extra.pop(0).lower()
+        eng = self.create_engagement(parts[0], parts[1], " :: ".join(extra), environment)
         client = store.get_engagement(eng["id"])["client_name"]
-        return f"Created and activated **{client} — {eng['name']}** (`{eng['id']}`)."
+        label = "Lab (training or test data)" if environment == "lab" else "Live client data"
+        return f"Created and activated **{client}: {eng['name']}** (`{eng['id']}`). Environment: **{label}**."
 
 
     def _whoami(self) -> str:
@@ -248,7 +255,7 @@ class Orchestrator:
         files = eng.get("files") or []
         files_line = ", ".join(files) if files else "none yet"
         return (
-            f"**Active engagement:** {eng['client_name']} — {eng['name']}\n"
+            f"**Active engagement:** {eng['client_name']}: {eng['name']}\n"
             f"- ID: `{eng['id']}`\n- Status: {eng['status']}\n"
             f"- Documents uploaded: {files_line}"
         )
@@ -258,7 +265,7 @@ class Orchestrator:
         if not eng:
             return "No active engagement to close."
         store.set_engagement_status(eng["id"], "closed")
-        return f"Closed **{eng['client_name']} — {eng['name']}**."
+        return f"Closed **{eng['client_name']}: {eng['name']}**."
 
     # ---- uploads -------------------------------------------------------------
 

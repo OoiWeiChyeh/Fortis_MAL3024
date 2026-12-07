@@ -1,7 +1,7 @@
 """
 GGUF model catalog + download manager for Fortis Desktop.
 
-Tiers are GGUFs from unsloth's HF repos, which publish one file per tier —
+Tiers are GGUFs from unsloth's HF repos, which publish one file per tier,
 small enough to fetch individually, with HTTP resume support via huggingface_hub.
 
     0.8b      -> unsloth/Qwen3.5-0.8B-GGUF              (~1.0 GB)

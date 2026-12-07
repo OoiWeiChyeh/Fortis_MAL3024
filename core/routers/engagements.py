@@ -32,13 +32,18 @@ class EngagementCreate(BaseModel):
     client_name: str
     engagement_name: str
     notes: str = ""
+    # "live" = real client data (the default: the safe assumption);
+    # "lab" = training, testing or demo data
+    environment: str = "live"
 
 
 @router.post("")
 async def create_engagement(req: EngagementCreate):
     if not req.client_name.strip() or not req.engagement_name.strip():
         raise HTTPException(400, "client_name and engagement_name are both required.")
-    return store.create_engagement(req.client_name, req.engagement_name, req.notes)
+    if req.environment not in store.ENVIRONMENTS:
+        raise HTTPException(400, "environment must be 'live' (real client data) or 'lab' (training or testing).")
+    return store.create_engagement(req.client_name, req.engagement_name, req.notes, req.environment)
 
 
 @router.get("")

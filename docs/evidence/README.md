@@ -23,7 +23,7 @@ were removed. Captured on 26 November 2026.
 | 04 | `04-model-dialog-before-vram-greyed-out.png` | Models greyed out by VRAM on a CPU build | user's screenshot |
 | 05 | `05-terminal-before-redownload-on-every-click.png` | Every click re-contacts Hugging Face ("Downloaded …" repeated) | user's screenshot; contains a local Windows user path |
 | 06 | `06-terminal-before-torch-cuda-traceback.png` | `Torch not compiled with CUDA enabled` traceback; `n_gpu_layers=915` on a CPU build | user's screenshot; contains a local Windows user path |
-| 07 | `07-model-dialog-after-one-click-ready.png` | One click loads Qwen3.5 2B (2.9 s); "Ready ✓ · active · loaded"; nothing greyed out | |
+| 07 | `07-model-dialog-after-one-click-ready.png` | One click loads Qwen3.5 2B (2.9 s); "Ready" with a check mark, "active, loaded" (the build at capture time; the check mark was later replaced by the word alone); nothing greyed out | |
 | 08 | `08-model-dialog-after-role-filter.png` | Role filter (Code, 2 of 5), recommended first, accurate GPU message | |
 | 09 | `09-terminal-after-no-traceback-no-redownload.png` | Two download clicks return `already_downloaded` with no network; one-click load; `n_gpu_layers=0`; no traceback | verbatim; log: `09-terminal-after.log` |
 
@@ -56,7 +56,7 @@ were removed. Captured on 26 November 2026.
 
 | # | File | Shows |
 |---|---|---|
-| 25 | `25-before-iocs-reply-wiped-by-history-reload.png` | Bug: the `/iocs` reply vanished — every slash command reloaded the saved transcript |
+| 25 | `25-before-iocs-reply-wiped-by-history-reload.png` | Bug: the `/iocs` reply vanished because every slash command reloaded the saved transcript |
 | 26 | `26-after-iocs-reply-kept-deterministic-extraction.png` | After: 9 indicators extracted and defanged; version string, `config.json` and the attachment name correctly not extracted |
 | 27 | `27-sidebar-current-vs-open-engagement.png` | Selected engagement labelled "current" (not colour alone); status shown as "open" instead of a second "active" |
 
@@ -67,3 +67,22 @@ were removed. Captured on 26 November 2026.
 | 28 | `28-test-suite-392-passed.png` | Offline suite: 392 passed | verbatim |
 | 29 | `29-eval-harness-run-real-model.png` | Evaluation harness on Qwen3.5-4B: per-item results, ~60–90 s per answer on CPU | only the per-item result lines of `eval/results/queue1.log`; scores as printed live, before later scorer fixes |
 | 30 | `30-eval-results-page-partial.png` | Generated results page: 14 hallucinated identifiers in 33 baseline answers, hand-audited (12 genuine, 2 paraphrases) | partial run, labelled as such |
+
+## Usability and accessibility round (December 2026)
+
+Images 31 to 34 and 36 come from the local Qwen3.5-4B model on CPU (answers produced through the
+same HTTP API the UI uses, then shown by the UI from saved history). Images 35, 37 and 39 come from
+a stub-backend server with sample content seeded into a sandbox database, to show the UI itself.
+
+| # | File | Shows |
+|---|---|---|
+| 31 | `31-explain-for-plain-language.png` | Same question as 32 with "Explain for: Plain language": a one-line verdict, a plain reason, five numbered one-action steps, who does what (136 words) |
+| 32 | `32-explain-for-expert.png` | "Explain for: Expert" on the same question: KEV status, root-level command injection, detection and residual risk (646 words) |
+| 33 | `33-triage-at-a-glance-checklist.png` | Triage brief opens with "At a glance": priority in words, why it matters, one next step, and a checklist the analyst can tick (2 of 5 done) |
+| 34 | `34-priority-queue.png` | Priority queue: most urgent first, a shape and words per priority (never colour alone), why it matters, next step, mark as done |
+| 35 | `35-new-engagement-lab-or-live.png` | New engagement asks whether it holds live client data or lab, training or test data |
+| 36 | `36-privacy-and-data-panel.png` | Privacy and data panel: what is stored, where, sizes, network policy, how to delete (local path redacted to `C:/FortisDemo` before capture) |
+| 37 | `37-feedback-form.png` | Accessible feedback form: labelled fields, help text, optional assistive technology, saved locally |
+| 38 | `38-phone-layout-expert-answer-plain-footer.png` | Phone width (390 px): wrapped top bar and composer; identifier check footer in plain words ("Verified: ...") |
+| 39 | `39-live-lab-badges-and-diagram-text.png` | LIVE CLIENT DATA badge (text and stripe pattern), lab badge in the sidebar, checklist, and a "Diagram as text" alternative under a diagram |
+| 40 | `40-accessibility-audit-before-after.png` | axe-core WCAG 2.2 audit across 8 UI states (0 violations after), keyboard-only walkthrough (all controls named, visible focus, Escape closes every dialog), computed contrast for 14 colour pairs (all pass) |

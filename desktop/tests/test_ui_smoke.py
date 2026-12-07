@@ -1,7 +1,7 @@
 """
 UI smoke tests: the shipped chat UI (server/static/index.html) must keep the
 key element ids, classes and JS hooks that the desktop app and its offline
-verification rely on. These are static parse checks — no browser needed.
+verification rely on. These are static parse checks; no browser needed.
 """
 import os
 import re
@@ -85,7 +85,7 @@ def test_hardware_status_line_present(index_html):
 
 def test_cpu_mode_progress_hint(index_html):
     script = _script_body(index_html)
-    assert "CPU mode — this can take several minutes" in script
+    assert "CPU mode: this can take several minutes" in script
     assert "offload === 'cpu'" in script
 
 

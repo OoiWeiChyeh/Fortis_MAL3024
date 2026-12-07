@@ -116,7 +116,7 @@ pre {{ background: #0f0f1a; padding: 15px; border-radius: 6px; overflow-x: auto;
             f.write(html_content)
         import webview
         webview.create_window(
-            "Fortis — Startup Error",
+            "Fortis: startup error",
             f"file:///{tmp_path}",
             width=640,
             height=480,
@@ -169,7 +169,7 @@ def main() -> None:
 
     app_url = f"http://127.0.0.1:{args.port}"
     if _port_in_use(args.port):
-        print(f"Port {args.port} is already in use — another Fortis instance is likely running.", file=sys.stderr)
+        print(f"Port {args.port} is already in use; another Fortis instance is likely running.", file=sys.stderr)
         print("Close the existing window first (or start with --port <other> to run a second copy).", file=sys.stderr)
         sys.exit(1)
 
@@ -213,7 +213,7 @@ def main() -> None:
         static_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "server", "static")
         icon = _get_icon_path(static_dir)
         window = webview.create_window(
-            "Fortis — Cybersecurity Advisor",
+            "Fortis Cybersecurity Advisor",
             app_url,
             width=1280,
             height=860,
@@ -228,7 +228,7 @@ def main() -> None:
         webview.start(**start_kwargs)
         _shutdown_server()
     except ImportError:
-        print("pywebview not installed — opening in the default browser instead.")
+        print("pywebview is not installed; opening in the default browser instead.")
         webbrowser.open(app_url)
         try:
             while _server_thread.is_alive():

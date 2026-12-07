@@ -8,7 +8,7 @@ Regexes plus validation never invent an indicator; the eval harness
 
 Handles what real advisories (MyCERT, CISA, vendor blogs) actually contain:
 - defanged indicators: hxxp://, evil[.]com, 1.2.3[.]4, user[at]x[.]com
-- unicode dashes in CVE ids (CVE‑2024‑3400 written with U+2011)
+- unicode dashes in CVE ids (CVE\u20112024\u20113400 written with U+2011)
 - the file-extension/TLD collision: .zip .mov .py .sh .md ... are real
   TLDs, so "invoice.zip" is only treated as a domain when the source
   signals it is one (defanged, inside a URL, or in an email address)
@@ -50,7 +50,7 @@ BARE_OK_GTLDS = frozenset({
     "work", "life", "today", "rest", "bond", "lol", "monster", "quest", "support", "cloud",
 })
 
-_DASHES = "‐‑‒–—―−"
+_DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
 
 # order matters: longer / more specific tokens first
 _REFANG = [

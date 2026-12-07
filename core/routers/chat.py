@@ -9,6 +9,7 @@ from .. import report_intent as ri
 from ..config import settings
 from ..condense import condense_query
 from ..guard import StreamGuard, redact
+from ..textstyle import StreamTidy, tidy
 from ..rag import ROLE_PRESETS
 from ..structured import FORMAT_INSTRUCTIONS, REPAIR_INSTRUCTIONS, detect_structured_output_request, reply_has_valid_diagram, is_valid_gfm_table
 from .report import generate_report_result
@@ -22,6 +23,7 @@ class ChatRequest(BaseModel):
     message: str
     history: Optional[List[Dict[str, str]]] = None
     role: Optional[str] = None
+    audience: Optional[str] = None  # plain | analyst | expert (core/rag.py AUDIENCE_PRESETS)
 
 
 def _require_engagement(engagement_id: str) -> None:
@@ -41,10 +43,13 @@ async def _persist_turn(engagement_id: str, user_text: str, assistant_text: str)
 
 def guard_reply(reply: str, system_prompt: str) -> str:
     """Withholds any part of a reply that reproduces the system prompt
-    (core/guard.py)."""
-    if not settings.leak_guard or not reply:
+    (core/guard.py), then applies the plain-text house style
+    (core/textstyle.py: no emoji, no em dashes)."""
+    if not reply:
         return reply
-    return redact(reply, system_prompt)[0]
+    if settings.leak_guard:
+        reply = redact(reply, system_prompt)[0]
+    return tidy(reply)
 
 
 def verification_suffix(reply: str) -> str:
@@ -104,7 +109,7 @@ async def chat_endpoint(req: ChatRequest):
         reply = await run_structured_turn(req.engagement_id, req.message, req.history or [], intent, role)
         await _persist_turn(req.engagement_id, req.message, reply)
         return {"reply": reply}
-    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query)
+    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query, audience=req.audience)
     reply = guard_reply(await chat(messages), messages[0]["content"])
     reply += verification_suffix(reply)
     await _persist_turn(req.engagement_id, req.message, reply)
@@ -143,19 +148,20 @@ async def chat_stream_endpoint(req: ChatRequest):
         async def generator():
             yield reply
         return StreamingResponse(generator(), media_type="text/plain")
-    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query)
+    messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query, audience=req.audience)
 
     async def generator():
         acc = []
         guard = StreamGuard(messages[0]["content"]) if settings.leak_guard else None
+        style = StreamTidy()
         async for token in chat_stream(messages):
-            out = guard.feed(token) if guard else token
+            out = style.feed(guard.feed(token) if guard else token)
             if out:
                 acc.append(out)
                 yield out
             if guard and guard.tripped:
                 break  # stop generating; the notice has been sent
-        tail = guard.finish() if guard else ""
+        tail = style.feed(guard.finish() if guard else "") + style.finish()
         if tail:
             acc.append(tail)
             yield tail

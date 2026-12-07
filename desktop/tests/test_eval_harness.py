@@ -73,9 +73,12 @@ def test_greeting_is_not_a_refusal():
 
 
 def test_strip_verification_footer():
-    assert M.strip_verification("answer\n\n---\n✅ *Fortis verified 1 identifier") == "answer"
-    assert M.strip_verification("answer\n\n---\n⚠️ **Identifier check** x") == "answer"
+    assert M.strip_verification("answer\n\n---\n\u2705 *Fortis verified 1 identifier") == "answer"
+    assert M.strip_verification("answer\n\n---\n\u26A0\uFE0F **Identifier check** x") == "answer"
     assert M.strip_verification("plain --- text") == "plain --- text"
+    # current plain-text wording
+    assert M.strip_verification("answer\n\n---\n*Verified: Fortis checked 2 identifiers") == "answer"
+    assert M.strip_verification("answer\n\n---\n**Check these identifiers before you rely on them** x") == "answer"
 
 
 # ---- dataset integrity -------------------------------------------------------

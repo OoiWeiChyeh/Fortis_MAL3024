@@ -125,7 +125,7 @@ def rerank(query: str, hits: list, top_k: int) -> list:
 
 
 def reset_retry_state() -> None:
-    """Reset the failure counter and clear the cached model — for tests or
+    """Reset the failure counter and clear the cached model, for tests or
     when the desktop launcher wants to re-enable reranking."""
     global _RERANK_FAILURES
     _RERANK_FAILURES = 0

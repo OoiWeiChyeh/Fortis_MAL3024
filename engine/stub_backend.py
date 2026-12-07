@@ -91,9 +91,9 @@ async def chat(
     if _looks_like_map_prompt(messages) or _looks_like_reduce_prompt(messages) or json_mode:
         return _json.dumps(_FAKE_REPORT)
     if _looks_like_diagram_request(messages):
-        return "**STUB MODE ACTIVE** — not a real model response.\n\n" + _STUB_DIAGRAM_REPLY
+        return "**STUB MODE ACTIVE.** Not a real model response.\n\n" + _STUB_DIAGRAM_REPLY
     if _looks_like_table_request(messages):
-        return "**STUB MODE ACTIVE** — not a real model response.\n\n" + _STUB_TABLE_REPLY
+        return "**STUB MODE ACTIVE.** Not a real model response.\n\n" + _STUB_TABLE_REPLY
     return "This is a stub conversational reply from Fortis (no model loaded)."
 
 

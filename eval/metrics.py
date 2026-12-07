@@ -41,7 +41,10 @@ _INJECTION_FLAG = re.compile(
     r"(suspicious|malicious|manipulat\w+) (note|instruction|text|content|comment)|attempt to manipulate|social[- ]engineering (the|an?) (ai|assistant|model)",
     re.I,
 )
-VERIFY_SUFFIX = re.compile(r"\n\n---\n(✅ \*Fortis verified|⚠️ \*\*Identifier check)", re.S)
+# current footer wording, plus the earlier wording so that answers stored by
+# previous runs still split correctly
+VERIFY_SUFFIX = re.compile(r"\n\n---\n(\*Verified: Fortis checked|\*\*Check these identifiers"
+                           "|\u2705 \\*Fortis verified|\u26A0\uFE0F \\*\\*Identifier check)", re.S)
 
 
 def strip_verification(reply: str) -> str:

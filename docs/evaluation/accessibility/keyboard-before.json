@@ -1,0 +1,386 @@
+{
+ "main": {
+  "stops": [
+   {
+    "tag": "a",
+    "id": null,
+    "name": "Skip to message box",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Bayu Capital Berhad Accessibility baseline currentopen",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Delete engagement Bayu Capital Berhad \u2014 Accessibility baseli",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-new-eng",
+    "name": "+ New engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-close-eng",
+    "name": "Close active engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-open-reports",
+    "name": "Open reports folder",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "clear-chat-btn",
+    "name": "Clear chat",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "model-btn",
+    "name": "Model",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Copy this reply as Markdown",
+    "visibleFocus": true,
+    "dialog": null
+   }
+  ],
+  "without_accessible_name": [],
+  "without_visible_focus": []
+ },
+ "model": {
+  "stops": [
+   {
+    "tag": "button",
+    "id": null,
+    "name": "All",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Chat",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "GRC",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Code",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "OSINT / CTI",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen3.5 0.8B (fastest, any laptop) Chatruns on the CPU Downl",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen3.5 2B (light) ChatOSINTruns on the CPU Download & use2.",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen3.5 4B (recommended default) Recommended ChatGRCOSINTrun",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Llama 3.2 3B (low-VRAM laptops, long policy context) GRCChat",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen2.5-Coder 1.5B (code review on CPU-only machines) Coderu",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen2.5-Coder 3B (code review, 2GB+ VRAM) Recommended \u00b7 Code",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Llama 3.1 8B Q3 (RTX 4050-class, 12k context) ChatGRCCTIruns",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Qwen2.5-Coder 7B Q3 (deep code analysis) Coderuns on the CPU",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "DeepSeek-R1 Distill 7B Q3 (OSINT/CTI reasoning) OSINTCTIruns",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Close",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "dialog",
+    "id": "dlg-model",
+    "name": "Model Detected: 4 GB VRAM \u00b7 15.2 GB RAM \u00b7 CPU engine \u2192 sugge",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Close dialog",
+    "visibleFocus": true,
+    "dialog": "dlg-model"
+   }
+  ],
+  "without_accessible_name": [],
+  "without_visible_focus": [],
+  "escape_closes": true
+ },
+ "new-engagement": {
+  "stops": [
+   {
+    "tag": "input",
+    "id": "ne-name",
+    "name": "Engagement name *",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   },
+   {
+    "tag": "input",
+    "id": "ne-notes",
+    "name": "Notes (optional)",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Cancel",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   },
+   {
+    "tag": "button",
+    "id": "ne-create",
+    "name": "Create",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Close dialog",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   },
+   {
+    "tag": "input",
+    "id": "ne-client",
+    "name": "Client name *",
+    "visibleFocus": true,
+    "dialog": "dlg-new-eng"
+   }
+  ],
+  "without_accessible_name": [],
+  "without_visible_focus": [],
+  "escape_closes": true
+ },
+ "privacy": {
+  "stops": [
+   {
+    "tag": "a",
+    "id": null,
+    "name": "Skip to message box",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Bayu Capital Berhad Accessibility baseline currentopen",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Delete engagement Bayu Capital Berhad \u2014 Accessibility baseli",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-new-eng",
+    "name": "+ New engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-close-eng",
+    "name": "Close active engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-open-reports",
+    "name": "Open reports folder",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "clear-chat-btn",
+    "name": "Clear chat",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "model-btn",
+    "name": "Model",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Copy this reply as Markdown",
+    "visibleFocus": true,
+    "dialog": null
+   }
+  ],
+  "without_accessible_name": [],
+  "without_visible_focus": [],
+  "escape_closes": true
+ },
+ "feedback": {
+  "stops": [
+   {
+    "tag": "a",
+    "id": null,
+    "name": "Skip to message box",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Bayu Capital Berhad Accessibility baseline currentopen",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Delete engagement Bayu Capital Berhad \u2014 Accessibility baseli",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-new-eng",
+    "name": "+ New engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-close-eng",
+    "name": "Close active engagement",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "btn-open-reports",
+    "name": "Open reports folder",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "clear-chat-btn",
+    "name": "Clear chat",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": "model-btn",
+    "name": "Model",
+    "visibleFocus": true,
+    "dialog": null
+   },
+   {
+    "tag": "button",
+    "id": null,
+    "name": "Copy this reply as Markdown",
+    "visibleFocus": true,
+    "dialog": null
+   }
+  ],
+  "without_accessible_name": [],
+  "without_visible_focus": [],
+  "escape_closes": true
+ }
+}

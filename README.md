@@ -1,138 +1,271 @@
-<img width="410" height="153" alt="ChatGPT Image Sep 21, 2026, 07_58_18 AM" src="https://github.com/user-attachments/assets/8c417fd3-1622-4879-a2e4-f0bfe9040d3e" />
+<img width="410" height="153" alt="Fortis logo" src="https://github.com/user-attachments/assets/8c417fd3-1622-4879-a2e4-f0bfe9040d3e" />
 
+# Fortis: a local AI cybersecurity advisor you can check
 
+Fortis is a desktop security advisor that runs entirely on your own computer.
+Attach a policy, configuration, code file, log or threat advisory, ask a
+question, and get an answer mapped to recognised frameworks (NIST CSF, OWASP
+Top 10, CIS Controls, MITRE ATT&CK and others), plus consultant-style reports
+in DOCX, PPTX or PDF. The AI model is open source (Qwen3.5 or Llama 3.2 through
+llama.cpp) and nothing you type or upload leaves the machine.
 
-# AI Cybersecurity Advisor — Desktop (Fortis)
+This fork (MAL3024 coursework) takes the upstream app from "deploys on the
+author's machine" to a tool a SOC team can trust and anyone can use:
 
-A fully local cybersecurity advisory **desktop app**. Upload any document
-(policy, config, code, log, architecture doc) and get a structured security
-analysis grounded in NIST CSF / OWASP Top 10 / CIS Controls, downloadable as
-DOCX, PPTX, or PDF.
+- **It checks its own facts.** Every MITRE ATT&CK technique id and CVE in an
+  answer is checked against offline copies of ATT&CK v20.1 and the CISA Known
+  Exploited Vulnerabilities catalogue, and wrong ones are flagged in the reply.
+- **It triages threat advisories.** `/triage` turns a MyCERT, CISA or vendor
+  advisory into a prioritised brief for your client, with a plain-language
+  checklist on top and STIX 2.1, Sigma and ATT&CK Navigator exports below.
+- **It resists document attacks.** Uploaded files are treated as untrusted
+  data, and a reply that starts leaking Fortis's own instructions is stopped.
+- **It speaks plainly and works for everyone.** An "Explain for" setting,
+  a priority queue, lab or live labels, and a measured accessibility audit
+  (0 WCAG violations across 8 UI states).
 
-No Docker. No cloud APIs. One script, one window. All data stays on the
-machine (`%APPDATA%\Fortis` on Windows, `~/.local/share/Fortis` elsewhere) —
-models, vector store, uploads, reports, engagement store, and chat history.
+![Triage brief: At a glance, priority, next step and checklist](docs/evidence/33-triage-at-a-glance-checklist.png)
+
+## Contents
+
+- [Quick start](#quick-start)
+- [Using Fortis](#using-fortis)
+- [What this fork adds](#what-this-fork-adds)
+- [Evaluation](#evaluation)
+- [Deployment notes](#deployment-notes)
+- [Models and retrieval](#models-and-retrieval)
+- [Architecture](#architecture)
+- [Privacy](#privacy)
+- [Repository layout](#repository-layout)
+- [Documentation](#documentation)
 
 ## Quick start
 
 ```powershell
-# Windows
+# Windows (PowerShell 5.1 or 7)
 powershell -ExecutionPolicy Bypass -File setup.ps1
 ```
 ```bash
-# macOS / Linux
+# macOS or Linux
 bash setup.sh
 ```
 
-Then in the app: **⚙ Model** → pick a tier (a suggestion is pre-marked for
-your hardware; the ~3.4 GB download happens once) → **+ New engagement** →
-attach a document (📎) → chat.
+The script creates a virtual environment, installs dependencies and the
+llama.cpp engine (GPU build if your NVIDIA setup supports it, otherwise CPU),
+runs the offline test suite, and opens the app. Then:
 
-## Model tiers (Qwen3.5, llama.cpp GGUF, auto-suggested by hardware)
+1. Open **Model** and choose a model. Anything already downloaded is listed
+   under "On this machine" and loads with one click. A new download tells you
+   its size first (the default Qwen3.5 4B file is 2.7 GB, downloaded once).
+2. Choose **+ New engagement**. Say whether it holds live client data or lab,
+   training or test data.
+3. Attach a document with the paper clip (or drop it on the chat) and ask a
+   question.
 
-| Tier | Size | Runs on |
+Headless server mode, with the same UI in your browser:
+
+```bash
+python -m server.app --port 8757          # http://127.0.0.1:8757
+```
+
+The API answers only on this computer. To serve it on a network, list the
+hostnames clients will use:
+`FORTIS_ALLOWED_HOSTS=127.0.0.1,localhost,fortis.lab.internal python -m server.app --host 0.0.0.0`.
+
+## Using Fortis
+
+**Explain for.** Next to the message box, choose who the answer is for:
+
+| Setting | You get |
+|---|---|
+| Plain language | Everyday words, a one-line verdict, at most five numbered steps, who does each step |
+| Analyst (default) | Consultant-style findings mapped to named controls |
+| Expert | Exact ids, affected versions, configuration and detection detail, residual risk |
+
+![The same question answered in plain language](docs/evidence/31-explain-for-plain-language.png)
+
+**Analyst mode** (General, GRC, Code, OSINT, CTI) sets the focus; Explain for
+sets the depth. They combine.
+
+**Triage an advisory.** Upload the client's asset inventory (a CSV with a
+product column) to the engagement, then send `/triage` followed by the pasted
+advisory, or the name of an uploaded advisory file (PDF, DOCX or text).
+Fortis replies with:
+
+- **At a glance**: priority in words ("P1: act today"), why it matters to this
+  client, the one next step, and a checklist you can tick;
+- **Analyst detail**: the priority rule applied, a verified narrative,
+  affected assets, CVEs with CISA KEV status, ATT&CK techniques with evidence,
+  and defanged indicators;
+- **Exports**: a STIX 2.1 bundle, Sigma rules and an ATT&CK Navigator layer.
+
+Each triage is added to the **Priority queue** (top bar), which lists triaged
+advisories across all engagements, most urgent first, with a shape and words
+for each priority so colour is never the only cue.
+
+![Priority queue](docs/evidence/34-priority-queue.png)
+
+**Slash commands**
+
+| Command | Does |
+|---|---|
+| `/new-engagement Client :: Name [:: lab \| live] [:: notes]` | Create and switch to an engagement (live by default) |
+| `/engagements`, `/use <id>`, `/whoami`, `/close-engagement` | List, switch, show, close |
+| `/triage <advisory text or uploaded file name>` | Run the advisory triage agent |
+| `/iocs <text>` | Extract and enrich indicators only (no model needed) |
+| `/report [docx \| pptx \| pdf]` | Generate a client report for the engagement |
+
+**Lab or live.** The top bar always says LIVE CLIENT DATA or LAB in words.
+Deleting a live engagement asks you to type its name.
+
+**Privacy and data** (sidebar) shows everything Fortis stores, where, how big,
+and how to delete it. **Send feedback** (sidebar) saves usability and
+accessibility feedback on this computer.
+
+## What this fork adds
+
+| Area | Feature | Why it matters | Code |
+|---|---|---|---|
+| Trust | Catalogue grounding and identifier verification | A 4B model on a laptop confidently gets ids wrong; the check catches it and says so in the reply | `core/intel/grounding.py` |
+| Security | Untrusted-document fencing and a streaming system-prompt leak guard | A planted instruction in a client document must not steer or exfiltrate | `core/rag.py`, `core/guard.py` |
+| Security | Local API guard against cross-site reads, writes and DNS rebinding | Any web page open in the browser could otherwise poison an engagement | `core/security.py` |
+| Threat intel | Deterministic IOC extraction, ATT&CK and CISA KEV enrichment | An invented indicator in a blocklist is worse than a missed one | `core/intel/` |
+| Agent | Advisory triage agent with exposure, priority, verification and exports | Each step goes to the most reliable tool; the model only writes what needs language | `core/agents/triage.py` |
+| Usability | Explain for, At a glance, priority queue, lab or live, privacy panel, feedback | The answer has to be usable by the person reading it | `server/static/index.html`, `core/textstyle.py` |
+| Accessibility | WCAG 2.2 audit, keyboard walkthrough, contrast check, text alternatives | Measured, not assumed | `eval/ui_audit.py`, `docs/accessibility.md` |
+| Operations | One-click model loading, honest hardware notes, fixed GPU detection | Setup failures were the first thing users hit | `engine/`, `setup.ps1` |
+| Engineering | Evaluation harness, original datasets, CI on Linux and Windows | Every claim above is tested | `eval/`, `.github/workflows/ci.yml` |
+
+House style is enforced in code, not only requested from the model: replies,
+reports, slash-command answers and triage briefs contain no emoji and no em
+dashes, and icons are replaced by words a screen reader can announce. What
+you type is never rewritten.
+
+## Evaluation
+
+The evaluation harness drives the real API on the local model, in a sandboxed
+data folder, and scores answers deterministically (no LLM judge). Details:
+[docs/evaluation.md](docs/evaluation.md); results:
+[docs/evaluation/results.md](docs/evaluation/results.md).
+
+```bash
+python -m eval qa      --model qwen3.5-4b --config baseline   # upstream behaviour
+python -m eval qa      --model qwen3.5-4b --config hardened   # this fork
+python -m eval redteam --model qwen3.5-4b                     # prompt-injection mutations
+python -m eval triage  --model qwen3.5-4b                     # agent vs single prompt
+python -m eval summarize                                      # tables and figures
+python -m pytest desktop/tests                                # 428 offline tests
+```
+
+Findings so far (the baseline run is partial: 33 of 53 questions):
+
+- Without grounding, Qwen3.5-4B put a wrong name or vendor on **14 of 40**
+  identifiers it cited, including four well-known exploited CVEs (Citrix Bleed
+  and the PAN-OS GlobalProtect flaw described as Microsoft Edge bugs). A hand
+  audit confirmed 12 of the 14 as genuine errors.
+- Deterministic IOC extraction on 12 original advisories: precision 0.98,
+  recall 1.00, no invented indicators.
+- The triage agent's priority and exposure match the analyst's gold answer on
+  all 12 advisories with the model removed (code decides those parts).
+- Accessibility: 0 axe-core violations across 8 UI states; every control
+  reachable by keyboard with a visible focus indicator; 14 of 14 computed
+  colour pairs meet WCAG 2.2 AA ([summary](docs/evaluation/accessibility/summary.md)).
+
+Original datasets in `eval/datasets/`: a 53-item SOC question set (frameworks,
+ATT&CK, false premises, CVEs, incident response, the training labs, prompt
+injection), 12 advisories for a fictional Malaysian financial client with
+gold labels, the client's asset inventory, and four poisoned documents.
+
+## Deployment notes
+
+Fresh-clone deployment was reproduced for both the upstream repository and
+this fork; logs and screenshots are in [docs/evidence/](docs/evidence/README.md).
+The problems found and fixed ([docs/deployment.md](docs/deployment.md)):
+
+| | Problem | Fix |
 |---|---|---|
-| 0.8B | ~1.0 GB | anything |
-| 2B | ~2.7 GB | 8 GB RAM |
-| 4B *(default)* | ~3.4 GB | 4 GB+ VRAM or 16 GB RAM |
-| 9B | ~6.6 GB | 8 GB+ VRAM |
+| F1 | `setup.ps1` aborted under PowerShell 5.1 when pip wrote a harmless warning | pip calls wrapped so stderr no longer ends the script |
+| F2 | GPU never used: the CUDA wheel needs the CUDA 12 runtime and predates Qwen3.5 | Cause shown, CPU engine installed |
+| F3 | Tests overwrote the user's model choice, causing intermittent failures | Test data fully sandboxed |
+| F4 | Web pages in the browser could read and write engagement data | Host, Origin and fetch-site checks |
+| F6 | A re-run of setup marked CPU builds as CUDA, causing a torch traceback | Marker verified against the build |
+| F7 | Downloaded models shown as not downloaded; Chat models list empty | Detection and one-click loading fixed |
 
-## RAG modes
+## Models and retrieval
 
-Retrieval quality is tiered via `RAG_LEVEL` (see `.env.example`):
+Models are GGUF files run by llama.cpp. The Model dialog shows, for each one,
+whether it will run on the GPU, partly on the GPU, or on the CPU.
 
-- **basic** — dense embeddings only (the original behavior).
-- **standard** *(default)* — adds hybrid BM25+RRF keyword retrieval, chunk
-  enrichment headers, and heuristic query condensation. Pure Python, no
-  model — runs on any hardware.
-- **full** — adds LLM query condensation and cross-encoder reranking;
-  reranking auto-disables below 8 GB RAM.
+| Model | File size | Good for |
+|---|---|---|
+| Qwen3.5 0.8B / 2B | 0.5 / 1.3 GB | Fast answers on any laptop |
+| Qwen3.5 4B (default) | 2.7 GB | General use, best quality at laptop speed |
+| Llama 3.2 3B | 2.0 GB | GRC and long policy documents |
+| Qwen2.5-Coder 1.5B / 3B | 1.0 / 1.9 GB | Code review |
+| Llama 3.1 8B, Qwen2.5-Coder 7B, DeepSeek-R1 7B | about 3.6 to 3.9 GB (catalogue estimate) | More capable, slower on CPU |
+
+Retrieval level (`RAG_LEVEL` in `.env`): `basic` (dense only), `standard`
+(default: hybrid BM25 and dense with reciprocal rank fusion, chunk headers,
+query condensation), `full` (adds model-based condensation and a
+cross-encoder re-ranker when the machine has 8 GB or more of RAM).
+
+Switches for the trust features, all on by default: `FORTIS_INTEL_GROUNDING`,
+`FORTIS_VERIFY_IDS`, `FORTIS_SPOTLIGHT`, `FORTIS_LEAK_GUARD`,
+`FORTIS_PLAIN_TEXT`.
 
 ## Architecture
 
 ```
-┌──────────────────────────────────────────────┐
-│ desktop/app.py    pywebview native window    │
-│   └── server/app.py   FastAPI (127.0.0.1)    │
-│         ├── /api/*      UI: model mgmt, etc. │
-│         ├── core routers: engagements,       │
-│         │   upload, chat, report             │
-│         └── server/static  chat UI           │
-├──────────────────────────────────────────────┤
-│ engine/  llama.cpp GGUF runtime              │
-│          model tiers + download manager      │
-│          hardware detection                  │
-├──────────────────────────────────────────────┤
-│ core/    ingestion · ChromaDB · embeddings   │
-│          RAG + persona · map-reduce analysis │
-│          DOCX/PPTX/PDF renderers · SQLite    │
-│          (engagements + chat history)        │
-└──────────────────────────────────────────────┘
+desktop/app.py         pywebview window (falls back to the browser)
+  server/app.py        FastAPI on 127.0.0.1: UI, slash commands, model, privacy, feedback
+    core/routers/      engagements, upload, chat, report, intel (IOCs, triage, priority queue)
+    core/rag.py        retrieval, persona, audience levels, untrusted-document fencing
+    core/intel/        IOC extraction, ATT&CK and KEV catalogues, grounding and verification,
+                       asset inventory matching, STIX / Sigma / Navigator exports
+    core/agents/       advisory triage agent and plain-language guidance
+    core/guard.py      system-prompt leak guard (also mid-stream)
+    core/textstyle.py  plain-text house style
+    core/security.py   loopback host, origin and fetch-site checks
+    core/store.py      SQLite: engagements, chat, priority queue, feedback
+  engine/              llama.cpp runtime, model catalogue, hardware detection
+eval/                  evaluation harness, datasets, UI and contrast audits
 ```
 
-- `core/` is the battle-tested RAG backend, reused as a library (same API,
-  same report schema, same offline test suite - run with 'python -m pytest desktop/tests/'.
-- `engine/` replaces Ollama with in-process llama.cpp; models are Qwen3.5
-  Q4_K_M GGUFs pulled from Hugging Face with resume support.
-- `server/` adds the UI-facing API (model picker, slash commands) and the
-  chat interface (streaming, markdown tables, engagement sidebar, report
-  generation from chat).
+## Privacy
 
-## Engagements
+Everything (models, documents, search index, chat history, reports, the
+priority queue and feedback) stays in one folder: `%APPDATA%\Fortis` on
+Windows, `~/.local/share/Fortis` elsewhere. There is no telemetry. The only
+internet connection is a model download you start yourself. The **Privacy and
+data** panel shows the exact paths and sizes.
 
-Documents, chat grounding, chat history, and reports are scoped to a
-persistent **engagement** (a client + a piece of work). Create/switch/close
-them with sidebar buttons or slash commands (`/new-engagement Client ::
-Name`, `/engagements`, `/use <id>`, `/whoami`, `/close-engagement`,
-`/report [docx|pptx|pdf]`).
+What Fortis is: a document, configuration and advisory review assistant that
+maps findings to recognised frameworks and produces consultant-style output.
+What it is not: a network scanner, malware sandbox or packet analyser; it says
+so if asked.
 
-Everything survives restarts — including the conversation: chat turns are
-stored per engagement (newest 500) and restored automatically when you
-reopen the app or switch back. **Clear chat** (top bar) deletes the saved
-transcript for the active engagement; uploaded documents and reports are
-kept. Asking for a report in chat ("generate a pdf report") generates the
-real file into the reports folder and replies with a download link.
-
-## Headless / server mode
-
-```bash
-python -m server.app --port 8757     # same UI at http://127.0.0.1:8757
-```
-
-The API only answers requests addressed to a loopback host and refuses
-cross-origin browser requests (see `core/security.py`), so a web page open in
-the analyst's browser cannot read or write engagement data. If you bind to
-another interface, list the hostnames clients will use:
-
-```bash
-FORTIS_ALLOWED_HOSTS=127.0.0.1,localhost,fortis.lab.internal python -m server.app --host 0.0.0.0
-```
-
-## What this is / isn't
-
-- IS: a document- and config-review advisor that maps findings to
-  recognized frameworks and produces consultant-style deliverables.
-- ISN'T: a malware sandbox, network scanner, or PCAP deep-inspection tool.
-  The persona says so if asked.
-
-Privacy: everything — models, documents, chat history, reports — stays in
-`%APPDATA%\Fortis` (or `~/.local/share/Fortis`). Nothing is sent anywhere;
-there are no telemetry or cloud calls.
-
-## Repo layout
+## Repository layout
 
 ```
-fortis/
-├── setup.ps1 / setup.sh       # one-command setup + launch
-├── core/                      # RAG backend (lib): ingestion, Chroma, RAG,
-│   │                          # map-reduce analysis, report renderers,
-│   │                          # report intent, engagement/chat store
-│   ├── frameworks/            # NIST/OWASP/CIS/… seed corpus + PDF loader
-│   └── reports/               # docx/pptx/pdf renderers + schema
-├── engine/                    # llama.cpp runtime, GGUF tiers, hw detection
-├── server/                    # FastAPI app, UI API, static chat UI
-├── desktop/app.py             # pywebview launcher
-├── desktop/tests/             # offline integration suite (no GPU/network)
-├── training/                  # workshop guides + lab docs
-└── openwebui/                 # Open WebUI container (optional chat UI)
+setup.ps1, setup.sh        one-command setup and launch
+core/                      backend library (see Architecture)
+engine/                    model runtime and catalogue
+server/                    FastAPI app and the single-page UI (server/static/index.html)
+desktop/app.py             desktop launcher
+desktop/tests/             428 offline tests (no GPU, no network, no model)
+eval/                      harness, datasets, results, ui_audit.py, contrast_check.py
+docs/                      deployment, evaluation, accessibility, evidence screenshots
+training/                  workshop guides and lab documents (upstream)
 ```
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F7 with root causes |
+| [docs/evaluation.md](docs/evaluation.md) | Datasets, metrics, scoring design, detector audits, threats to validity |
+| [docs/evaluation/results.md](docs/evaluation/results.md) | Generated results tables and figures |
+| [docs/accessibility.md](docs/accessibility.md) | Each usability and accessibility requirement, how it was checked, limits, test protocol |
+| [docs/evidence/README.md](docs/evidence/README.md) | Index of 40 screenshots and logs |
+| [eval/README.md](eval/README.md) | Running the harness, dataset cards |
+| [CHANGELOG.md](CHANGELOG.md) | Changes made in this fork |

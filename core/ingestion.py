@@ -198,7 +198,7 @@ def _page_span_label(text: str, start: int, end: int, markers: list = None) -> s
 
 def chunk_text_enriched(text: str, filename: str) -> List[str]:
     """chunk_text() plus a self-describing header per chunk, e.g.
-    '[From nginx.conf — pages 3-4]'. PDF/slide/sheet markers survive text
+    '[From nginx.conf, pages 3-4]'. PDF/slide/sheet markers survive text
     extraction but are lost by chunking today; the header keeps every chunk
     traceable to its source span, which also helps the map-reduce report
     path where batches are read without retrieval context. Markers are
@@ -223,7 +223,7 @@ def chunk_text_enriched(text: str, filename: str) -> List[str]:
             # chunk sits between markers (leading intro) or trailing overlap;
             # attribute it to the nearest preceding marker
             label = _page_span_label(text, last_marker_end - 1, last_marker_end, markers)
-        header = f"[From {filename} — {label}]" if label else f"[From {filename}]"
+        header = f"[From {filename}, {label}]" if label else f"[From {filename}]"
         enriched.append(f"{header}\n{chunk}")
     return enriched
 

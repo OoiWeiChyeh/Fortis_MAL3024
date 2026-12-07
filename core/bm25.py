@@ -4,7 +4,7 @@ Lazy in-memory BM25 keyword index over the Chroma collections.
 Dense embeddings are weak on exact identifiers (control IDs, CWE numbers,
 config keys) that dominate security text. This module keeps a tokenized
 BM25Okapi corpus per collection, marked dirty on any Chroma mutation and
-rebuilt on the next search. Pure Python, no model, no network — cheap on
+rebuilt on the next search. Pure Python, no model, no network, so it is cheap on
 low-end hardware and fully meaningful even with the hash-stub embedding
 backend used in offline tests.
 """

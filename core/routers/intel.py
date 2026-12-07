@@ -26,6 +26,7 @@ from ..config import settings
 from ..intel import exports
 from ..intel.enrich import catalogue_versions, enrich_text
 from ..intel.inventory import Asset, parse_inventory
+from ..textstyle import tidy
 
 router = APIRouter(prefix="/intel", tags=["intel"])
 
@@ -98,7 +99,7 @@ def _write_artefacts(result, text: str) -> Dict[str, str]:
             fh.write(content)
         links[label] = f"/report/download/{name}"
     from ..agents.triage import render_markdown
-    result.markdown = render_markdown(result, links)
+    result.markdown = tidy(render_markdown(result, links))  # house style in the chat and the .md file
     with open(os.path.join(settings.report_dir, f"{base}.md"), "w", encoding="utf-8", newline="\n") as fh:
         fh.write(result.markdown)
     links["Triage brief (.md)"] = f"/report/download/{base}.md"
@@ -115,7 +116,31 @@ async def run_triage(engagement_id: str, text: Optional[str] = None, filename: O
     client = (dict(eng).get("client_name") or "the client")
     result = await triage(advisory, inventory=engagement_inventory(engagement_id), client=client)
     links = _write_artefacts(result, advisory)
-    return {**result.to_dict(), "links": links}
+    g = result.guidance
+    # into the priority queue: what matters most right now, why, next step
+    alert_id = store.add_alert(engagement_id, result.title, result.priority, g["why"], g["next_step"], links)
+    return {**result.to_dict(), "links": links, "alert_id": alert_id}
+
+
+class AlertUpdate(BaseModel):
+    status: str  # open | done
+
+
+@router.get("/alerts")
+async def alerts(engagement_id: Optional[str] = None, status: Optional[str] = None):
+    """Triaged advisories, most urgent first (open before done, P1..P4)."""
+    if status and status not in store.ALERT_STATUSES:
+        raise HTTPException(400, "status must be 'open' or 'done'.")
+    return {"alerts": store.list_alerts(engagement_id, status)}
+
+
+@router.post("/alerts/{alert_id}")
+async def update_alert(alert_id: int, req: AlertUpdate):
+    if req.status not in store.ALERT_STATUSES:
+        raise HTTPException(400, "status must be 'open' or 'done'.")
+    if not store.set_alert_status(alert_id, req.status):
+        raise HTTPException(404, "No such alert.")
+    return {"id": alert_id, "status": req.status}
 
 
 @router.post("/iocs")

@@ -1,7 +1,7 @@
 """
 Real inference backend: llama-cpp-python on a local Qwen3.5 GGUF.
 
-Loaded lazily — importing this module does not import llama_cpp or load
+Loaded lazily: importing this module does not import llama_cpp or load
 weights. The model loads on first chat call (or explicitly via load_model
 from the desktop launcher / model manager), inside a lock, with a warm-up
 generation so the first user message doesn't absorb load time.

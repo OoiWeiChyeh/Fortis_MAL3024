@@ -1,0 +1,76 @@
+[
+ {
+  "state": "main",
+  "width": 1440,
+  "violations": [],
+  "passes": 48,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "model",
+  "width": 1440,
+  "violations": [],
+  "passes": 22,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "new-engagement",
+  "width": 1440,
+  "violations": [],
+  "passes": 21,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "privacy",
+  "width": 1440,
+  "violations": [],
+  "passes": 48,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "feedback",
+  "width": 1440,
+  "violations": [],
+  "passes": 48,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "menu",
+  "width": 390,
+  "violations": [],
+  "passes": 49,
+  "incomplete": [
+   "color-contrast"
+  ]
+ },
+ {
+  "state": "main",
+  "width": 390,
+  "violations": [
+   {
+    "id": "page-has-heading-one",
+    "impact": "moderate",
+    "help": "Page should contain a level-one heading",
+    "wcag": [],
+    "nodes": 1,
+    "targets": [
+     "html"
+    ]
+   }
+  ],
+  "passes": 41,
+  "incomplete": [
+   "color-contrast"
+  ]
+ }
+]

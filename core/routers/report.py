@@ -8,6 +8,7 @@ from .. import report_intent
 from ..config import settings
 from .. import store
 from ..analysis import generate_security_report
+from ..textstyle import tidy_obj
 from ..reports.docx_report import render_docx
 from ..reports.pptx_report import render_pptx
 from ..reports.pdf_report import render_pdf
@@ -70,6 +71,9 @@ async def generate_report_result(
     try:
         report_intent.enforce_stub_gate(allow_stub)
         report = await generate_security_report(engagement_id, focus_text)
+        # client deliverables follow the same plain-text house style as chat
+        # (no emoji, no em dashes), whatever punctuation the model used
+        report = type(report).model_validate(tidy_obj(report.model_dump()))
         filename = report_intent.render_to_report_dir(report, fmt, engagement_id)
     except ValueError as e:
         message = str(e)

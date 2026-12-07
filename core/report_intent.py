@@ -77,7 +77,7 @@ def chat_stub_gate_reply() -> str:
     conversation, so the message drops the API-specific hint. No report is
     generated and nothing is written to the reports folder."""
     return (
-        "⚠️ No model is loaded, so this report would contain placeholder (stub) "
+        "**Warning:** no model is loaded, so this report would contain placeholder (stub) "
         "data and must not be delivered to a client. Open the **Model** dialog "
         "to download/load a model, then ask again."
     )
@@ -104,11 +104,11 @@ def format_report_reply(result: Dict, is_stub: bool) -> str:
     warning = ""
     if is_stub:
         warning = (
-            "**WARNING: Placeholder report** — no model is loaded, so this report "
+            "**WARNING: Placeholder report.** No model is loaded, so this report "
             "contains stub data and must not be delivered to a client.\n\n"
         )
     return (
-        f"{warning}**Security report generated** for {eng.get('client_name', '')} — "
+        f"{warning}**Security report generated** for {eng.get('client_name', '')}: "
         f"{eng.get('engagement_name', '')} ({result['format'].upper()})\n\n"
         f"- Findings: {result['findings_count']}\n"
         f"- Overall risk rating: **{result['overall_risk_rating']}**\n"

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fortis — Cybersecurity Advisor</title>
+<title>Fortis Cybersecurity Advisor</title>
 <link rel="icon" type="image/png" href="/ui/logo.png">
 <script src="/ui/vendor/markdown-it.min.js"></script>
 <script src="/ui/vendor/mermaid.min.js"></script>
@@ -36,6 +36,56 @@ body {
     radial-gradient(900px 500px at -10% 110%, rgba(56,189,248,.10), transparent 60%),
     linear-gradient(180deg, #050b1c 0%, #071230 100%);
 }
+/* ---- usability and accessibility additions ---- */
+.caret { display: inline-block; width: .5em; height: 1em; margin-left: 2px; vertical-align: -2px; background: currentColor; opacity: .45; }
+.env-badge { font-size: 11px; font-weight: 700; letter-spacing: .4px; padding: 2px 9px; border-radius: 999px; white-space: nowrap; }
+.env-badge.live { color: #fde68a; border: 2px solid #f59e0b;
+  background: repeating-linear-gradient(135deg, rgba(245,158,11,.22) 0 6px, rgba(245,158,11,.06) 6px 12px); }
+.env-badge.lab { color: #bfdbfe; border: 2px dashed #60a5fa; background: rgba(37,99,235,.12); }
+.badge.lab { color: #bfdbfe; border-style: dashed; margin-left: 6px; }
+fieldset.env-choice { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px 10px; margin: 12px 0 4px; }
+fieldset.env-choice legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
+.env-choice label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0 0; cursor: pointer; }
+.env-choice input { width: auto; margin-top: 3px; }
+.env-choice .hint { display: block; color: var(--muted); font-size: 12px; }
+#queue-btn .count { margin-left: 6px; font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); }
+#queue-btn .count.urgent { border-color: #f87171; color: #fecaca; }
+.dlg-intro { color: var(--muted); font-size: 13px; margin: 0 0 10px; }
+#queue-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.q-item { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px 14px; background: rgba(18,34,74,.55); }
+.q-item.done { opacity: .72; }
+.q-item h4 { margin: 6px 0 2px; font-size: 14px; }
+.q-item p { margin: 4px 0; font-size: 13px; }
+.q-meta { color: var(--muted); font-size: 12px; }
+.q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.prio { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 9px 2px 6px; border-radius: 999px; border: 1px solid; }
+.prio svg { width: 12px; height: 12px; }
+.prio.p1 { color: #fecaca; border-color: #f87171; } .prio.p2 { color: #fde68a; border-color: #fbbf24; }
+.prio.p3 { color: #bfdbfe; border-color: #60a5fa; } .prio.p4 { color: #d1d5db; border-color: #9ca3af; }
+.tasklist { list-style: none; padding-left: 0; }
+.tasklist li.task { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; }
+.tasklist li.task input { width: 18px; height: 18px; margin-top: 2px; flex: none; accent-color: var(--accent-hi); }
+.tasklist li.task.done label { text-decoration: line-through; color: var(--muted); }
+.task-count { color: var(--muted); font-size: 12px; margin: 2px 0 10px; }
+.diagram-text { margin-top: 8px; font-size: 13px; }
+.diagram-text summary { cursor: pointer; color: var(--accent-ink); }
+#dlg-privacy, #dlg-queue { width: 720px; }  /* long paths and queue entries need room */
+#privacy-body table { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 12px; }
+#privacy-body th, #privacy-body td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; vertical-align: top; }
+#privacy-body td code { word-break: break-all; }
+#privacy-body h4 { margin: 14px 0 4px; font-size: 14px; }
+#privacy-body ul { margin: 4px 0 8px 18px; padding: 0; font-size: 13px; }
+#fb-form textarea { width: 100%; min-height: 110px; background: var(--bg3); border: 1px solid var(--border); color: var(--text);
+  border-radius: var(--radius-sm); padding: 10px 12px; font: inherit; resize: vertical; }
+.field-help { color: var(--muted); font-size: 12px; margin: 2px 0 8px; }
+#del-eng-typed-wrap { margin: 0 0 14px; }
+@media (max-width: 720px) {
+  #composer { flex-wrap: wrap; }
+  #composer select { flex: 1 1 40%; min-width: 0; }
+  #composer textarea { flex: 1 1 calc(100% - 64px); min-width: 0; order: 3; }
+  #composer #btn-attach { order: 0; } #composer #btn-send { order: 4; }
+  #topbar { flex-wrap: wrap; row-gap: 6px; }
+}
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 .skip-link {
   position: absolute; left: 12px; top: -48px; z-index: 100; padding: 10px 14px; border-radius: var(--radius-sm);
@@ -52,7 +102,7 @@ body {
 }
 #sidebar header { padding: 18px 16px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
 #sidebar header img { flex-shrink: 0; box-shadow: 0 0 0 1px var(--border-strong), 0 4px 14px var(--glow); }
-#sidebar header h1 { font-size: 17px; letter-spacing: .6px; font-weight: 700;
+#sidebar header .brand-name { font-size: 17px; letter-spacing: .6px; font-weight: 700;
   background: linear-gradient(90deg, #ffffff, #9cc3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #sidebar header .sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
 #sidebar .section-label { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 14px 16px 4px; }
@@ -147,6 +197,7 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 .bubble pre { background: #030817; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; overflow-x: auto; margin: 8px 0; font-size: 13px; font-family: var(--font-mono); }
 .mermaid-block { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; margin: 10px 0; overflow-x: auto; }
 .mermaid-block svg { max-width: 100%; height: auto; }
+.mermaid-block .edgeLabel, .mermaid-block .edgeLabel p, .mermaid-block .edgeLabel span, .mermaid-block .labelBkg { background-color: #0b1530 !important; color: #e8eefb !important; }  /* WCAG 1.4.3 */
 .mermaid-invalid { opacity: .75; }
 .mermaid-invalid .mermaid-src { display: block; font-family: var(--font-mono); font-size: 12px; white-space: pre-wrap; margin-top: 8px; }
 .mermaid-invalid .mermaid-notice { font-size: 11px; color: var(--muted); margin-top: 6px; }
@@ -202,8 +253,8 @@ button:disabled, button[aria-disabled="true"] { opacity: .5; cursor: not-allowed
 #input:focus-visible { outline: none; border-color: var(--accent-hi); box-shadow: 0 0 0 3px rgba(59,130,246,.35); }
 #input:disabled { opacity: .55; cursor: not-allowed; }
 .icon-btn { padding: 12px 14px; font-size: 16px; line-height: 1; border-radius: var(--radius); }
-#role-select { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 11px 11px; font-size: 13px; cursor: pointer; }
-#role-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+#role-select, #audience-select { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 11px 11px; font-size: 13px; cursor: pointer; }
+#role-select:focus-visible, #audience-select:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 #status-line { max-width: 880px; margin: 6px auto 0; font-size: 12px; color: var(--muted); min-height: 16px; }
 #status-line.is-error { color: var(--err); }
 .kbd-hint { max-width: 880px; margin: 2px auto 0; font-size: 11px; color: var(--muted); opacity: .85; }
@@ -252,13 +303,15 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 .chip { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
 .fit { font-size: 11px; color: var(--muted); }
 .fit.too-large { color: var(--warn); }
-.fit::before { content: '● '; }
+.fit::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 5px; vertical-align: 1px; }
 .fit.gpu::before { color: var(--ok); } .fit.partial::before, .fit.cpu::before { color: var(--accent-ink); }
-.fit.too-large::before { content: '⚠ '; }
+.fit.too-large::before { border-radius: 0; width: 9px; height: 8px; clip-path: polygon(50% 0, 100% 100%, 0 100%); }  /* triangle: shape, not colour alone */
 .tier-hint { font-size: 12px; color: var(--muted); margin: -2px 0 8px; }
 #model-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 6px; }
 #model-filter button { font-size: 12px; padding: 5px 11px; border-radius: 999px; }
-#model-filter button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
+#model-filter button[aria-pressed="true"], #queue-filter button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent-hi); color: #fff; }
+#queue-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+#queue-filter button { font-size: 12px; padding: 5px 11px; border-radius: 999px; }
 #dl-status.is-error { color: var(--err); }
 @media (forced-colors: active) {
   .tier-opt[aria-pressed="true"], #model-filter button[aria-pressed="true"] { outline: 2px solid Highlight; }
@@ -307,7 +360,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
   body.nav-open::after { content: ""; position: fixed; inset: 0; z-index: 15; background: rgba(2,6,20,.65); backdrop-filter: blur(2px); }
   #chat { padding: var(--space-4); }
   #composer-wrap { padding: var(--space-3); }
-  #role-select { max-width: 96px; }
+  #role-select, #audience-select { max-width: 96px; }
   .kbd-hint { display: none; }
 }
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
@@ -328,7 +381,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
   <header>
     <img src="/ui/logo.png" alt="" width="34" height="34" style="height:34px;width:34px;border-radius:8px">
     <div>
-      <h1>Fortis</h1>
+      <p class="brand-name">Fortis</p>
       <div class="sub">Cybersecurity Advisor · local</div>
     </div>
   </header>
@@ -338,17 +391,22 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <button id="btn-new-eng" class="primary">+ New engagement</button>
     <button id="btn-close-eng">Close active engagement</button>
     <button id="btn-open-reports">Open reports folder</button>
+    <button id="btn-privacy" aria-haspopup="dialog">Privacy and data</button>
+    <button id="btn-feedback" aria-haspopup="dialog">Send feedback</button>
   </footer>
 </nav>
 
 <main id="main">
+  <h1 class="sr-only">Fortis cybersecurity advisor</h1>
   <div id="topbar">
     <button id="menu-btn" class="icon-btn ghost" aria-label="Show engagements" aria-controls="sidebar" aria-expanded="false">
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
     <span id="status-wrap" role="status"><span id="status-dot" aria-hidden="true"></span><span id="status-text">Checking model…</span></span>
     <h2 class="eng-title" id="eng-title" style="font-size:14px">No engagement selected</h2>
+    <span id="env-badge" class="env-badge" hidden></span>
     <span class="spacer"></span>
+    <button id="queue-btn" aria-haspopup="dialog" title="Triaged advisories, most urgent first">Priority queue<span id="queue-count" class="count" hidden></span></button>
     <button id="clear-chat-btn" title="Delete the saved chat history for this engagement" style="display:none">Clear chat</button>
     <button id="model-btn"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010-2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Model</button>
   </div>
@@ -359,12 +417,18 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false" style="vertical-align:-2px"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
       </button>
       <label for="role-select" class="sr-only">Analyst mode</label>
-      <select id="role-select" title="Analyst mode — shapes Fortis's answer style">
+      <select id="role-select" title="Analyst mode: shapes the focus of Fortis's answers">
         <option value="general">General</option>
         <option value="grc">GRC</option>
         <option value="code">Code</option>
         <option value="osint">OSINT</option>
         <option value="cti">CTI (ATT&amp;CK)</option>
+      </select>
+      <label for="audience-select" class="sr-only">Explain for</label>
+      <select id="audience-select" title="Explain for: how much technical detail Fortis uses">
+        <option value="plain">Plain language</option>
+        <option value="analyst">Analyst</option>
+        <option value="expert">Expert</option>
       </select>
       <label for="input" class="sr-only">Message to Fortis</label>
       <textarea id="input" rows="1" aria-describedby="kbd-hint" placeholder="Ask Fortis…"></textarea>
@@ -397,6 +461,13 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <div id="ne-name-err" class="field-error"></div>
     <label for="ne-notes">Notes (optional)</label>
     <input id="ne-notes" placeholder="Scope, context…" autocomplete="off">
+    <fieldset class="env-choice">
+      <legend>What data will this engagement hold?</legend>
+      <label><input type="radio" name="ne-env" value="live" checked>
+        <span>Live client data<span class="hint">Real systems and documents. Deleting it asks you to type its name.</span></span></label>
+      <label><input type="radio" name="ne-env" value="lab">
+        <span>Lab, training or test data<span class="hint">Exercises and demos. Shown with a LAB label everywhere.</span></span></label>
+    </fieldset>
     <div class="row">
       <button type="button" onclick="dlgNewEng.close()">Cancel</button>
       <button type="submit" id="ne-create" class="primary">Create</button>
@@ -434,11 +505,71 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
   <p id="del-eng-info" style="margin-bottom:12px;font-size:14px"></p>
-  <p id="del-eng-warn" style="color:var(--muted);font-size:13px;margin-bottom:18px">This permanently deletes the engagement, its indexed documents and chunks. This cannot be undone.</p>
+  <p id="del-eng-warn" style="color:var(--muted);font-size:13px;margin-bottom:18px">This permanently deletes the engagement, its documents, search index, chat and priority queue. This cannot be undone.</p>
+  <div id="del-eng-typed-wrap" hidden>
+    <label for="del-eng-typed">This is live client data. Type the engagement name <strong id="del-eng-expected"></strong> to confirm.</label>
+    <input id="del-eng-typed" autocomplete="off" aria-describedby="del-eng-warn">
+  </div>
   <div class="row">
     <button type="button" id="del-eng-cancel" onclick="dlgDelEng.close()">Cancel</button>
     <button type="button" id="del-eng-confirm" class="danger">Delete</button>
   </div>
+</dialog>
+
+<!-- priority queue -->
+<dialog id="dlg-queue" aria-labelledby="dlg-queue-title" aria-describedby="dlg-queue-intro">
+  <div class="dlg-head">
+    <h3 id="dlg-queue-title">Priority queue</h3>
+    <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <p id="dlg-queue-intro" class="dlg-intro">Triaged advisories, most urgent first. Each one says why it matters and the one next step. Use /triage in an engagement to add one.</p>
+  <div id="queue-filter" role="group" aria-label="Show">
+    <button type="button" data-scope="open" aria-pressed="true">Open</button>
+    <button type="button" data-scope="all" aria-pressed="false">All, including done</button>
+  </div>
+  <ol id="queue-list" aria-labelledby="dlg-queue-title"></ol>
+  <div id="queue-status" role="status" aria-live="polite"></div>
+  <div class="row"><button type="button" onclick="dlgQueue.close()">Close</button></div>
+</dialog>
+
+<!-- privacy and data -->
+<dialog id="dlg-privacy" aria-labelledby="dlg-privacy-title">
+  <div class="dlg-head">
+    <h3 id="dlg-privacy-title">Privacy and data</h3>
+    <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+  </div>
+  <div id="privacy-body"><p>Loading…</p></div>
+  <div class="row"><button type="button" onclick="dlgPrivacy.close()">Close</button></div>
+</dialog>
+
+<!-- feedback -->
+<dialog id="dlg-feedback" aria-labelledby="dlg-feedback-title">
+  <form id="fb-form" novalidate>
+    <div class="dlg-head">
+      <h3 id="dlg-feedback-title">Send feedback</h3>
+      <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p class="dlg-intro">Tell us what was hard to use or understand. Feedback is saved on this computer only.</p>
+    <label for="fb-category">What is it about?</label>
+    <select id="fb-category">
+      <option value="accessibility">Accessibility (screen reader, keyboard, contrast, motion)</option>
+      <option value="usability">Hard to use or understand</option>
+      <option value="wrong-answer">A wrong or unhelpful answer</option>
+      <option value="bug">Something broke</option>
+      <option value="other">Other</option>
+    </select>
+    <label for="fb-message">What happened? <span class="req" aria-hidden="true">*</span></label>
+    <textarea id="fb-message" required aria-required="true" aria-describedby="fb-message-help fb-message-err"></textarea>
+    <p id="fb-message-help" class="field-help">For example: what you were trying to do, and what got in the way.</p>
+    <div id="fb-message-err" class="field-error"></div>
+    <label for="fb-at">Assistive technology you use (optional)</label>
+    <input id="fb-at" autocomplete="off" placeholder="For example: NVDA screen reader, keyboard only, 200% zoom">
+    <div id="fb-status" role="status" aria-live="polite" class="field-help"></div>
+    <div class="row">
+      <button type="button" onclick="dlgFeedback.close()">Cancel</button>
+      <button type="submit" class="primary">Save feedback</button>
+    </div>
+  </form>
 </dialog>
 
 <input type="file" id="file-input" multiple hidden>
@@ -475,7 +606,12 @@ if (md.linkify && md.linkify.set) md.linkify.set({ fuzzyLink: false, fuzzyEmail:
 let mermaidReady = false;
 if (window.mermaid) {
   try {
-    window.mermaid.initialize({ startOnLoad: false, securityLevel: 'strict', theme: 'dark' });
+    // Edge labels in the stock dark theme failed WCAG 1.4.3 contrast (axe-core:
+    // light grey on a mid-grey box). These colours give 15.5:1 (eval/contrast_check.py).
+    window.mermaid.initialize({
+      startOnLoad: false, securityLevel: 'strict', theme: 'dark',
+      themeVariables: { edgeLabelBackground: '#0b1530', lineColor: '#9fb3d9', textColor: '#e8eefb' },
+    });
     mermaidReady = true;
   } catch (e) { mermaidReady = false; }
 }
@@ -576,6 +712,7 @@ async function enhanceMermaid(container) {
       try {
         block.textContent = raw;
         await window.mermaid.run({ nodes: [block] });
+        addDiagramText(block, raw);
       } catch (e) {
         block.classList.add('mermaid-invalid');
         block.innerHTML = `<pre class="mermaid-src">${esc(raw)}</pre><div class="mermaid-notice">Diagram syntax could not be rendered</div>`;
@@ -616,9 +753,9 @@ function renderEngagements() {
       <button type="button" class="eng-select" ${isActive ? 'aria-current="true"' : ''}>
         <span class="client">${esc(e.client_name)}</span>
         <span class="name">${esc(e.name)}</span>
-        <span class="meta">${isActive ? '<span class="badge current">current</span>' : ''}<span class="badge ${esc(e.status)}">${e.status === 'active' ? 'open' : esc(e.status)}</span></span>
+        <span class="meta">${isActive ? '<span class="badge current">current</span>' : ''}${e.environment === 'lab' ? '<span class="badge lab">lab</span>' : ''}<span class="badge ${esc(e.status)}">${e.status === 'active' ? 'open' : esc(e.status)}</span></span>
       </button>
-      <button type="button" class="del-btn" aria-label="Delete engagement ${esc(e.client_name)} — ${esc(e.name)}" title="Delete engagement"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
+      <button type="button" class="del-btn" aria-label="Delete engagement ${esc(e.client_name)}: ${esc(e.name)}" title="Delete engagement"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>`;
     li.querySelector('.eng-select').onclick = () => { activateEngagement(e.id); closeNav(); };
     li.querySelector('.del-btn').onclick = () => confirmDeleteEngagement(e);
     box.appendChild(li);
@@ -638,7 +775,7 @@ function restoreEmptyState() {
         <button type="button" data-action="attach">Attach a config, policy or threat report for review…</button>
         <button type="button" data-action="prefill" data-q="/triage ">Triage a threat advisory: paste it after /triage (upload the asset inventory CSV first)</button>
       </div>
-      <p class="hint">${activeId ? 'Tip: drop files anywhere on the conversation to attach them.' : 'Create an engagement in the sidebar first — documents and reports are scoped to it.'}</p>
+      <p class="hint">${activeId ? 'Tip: drop files anywhere on the conversation to attach them.' : 'Create an engagement in the sidebar first. Documents and reports belong to an engagement.'}</p>
     </div>`;
   document.querySelectorAll('#empty .suggestions button').forEach(b => {
     // the attach suggestion used to send its own tip text to the model as a question
@@ -684,11 +821,12 @@ async function restoreChatHistory() {
 }
 
 async function refreshFiles() {
-  if (!activeId) { $('eng-title').textContent = 'No engagement selected'; return; }
+  if (!activeId) { $('eng-title').textContent = 'No engagement selected'; showEnvironment(null); return; }
   try {
     const detail = await api('/engagements/' + activeId);
     const files = detail.files || [];
-    $('eng-title').textContent = `${detail.client_name} — ${detail.name}` + (files.length ? `  ·  ${files.length} file(s)` : '');
+    $('eng-title').textContent = `${detail.client_name}: ${detail.name}` + (files.length ? `  ·  ${files.length} file(s)` : '');
+    showEnvironment(detail.environment || 'live');
   } catch { /* keep old title */ }
 }
 
@@ -724,12 +862,13 @@ function addMsg(role, text, cls = '') {
   bubbleEl.innerHTML = role === 'user' ? esc(text).replace(/\n/g, '<br>') : renderMd(text);
   if (role === 'assistant') {
     enhanceMermaid(bubbleEl);
+    enhanceTasks(bubbleEl);
     const copy = wrap.querySelector('.copy-btn');
     copy.setAttribute('aria-label', 'Copy this reply as Markdown');
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(bubbleEl.dataset.raw || bubbleEl.innerText);
-        copy.textContent = 'Copied ✓'; status('Reply copied to clipboard.');
+        copy.textContent = 'Copied'; status('Reply copied to clipboard.');
       } catch { copy.textContent = 'Copy failed'; }
       setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
     };
@@ -791,7 +930,7 @@ async function send() {
   try {
     const resp = await fetch('/chat/stream', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ engagement_id: activeId, message: text, history, role: currentRole }),
+      body: JSON.stringify({ engagement_id: activeId, message: text, history, role: currentRole, audience: currentAudience }),
     });
     if (!resp.ok) throw new Error(await resp.text());
     if (!resp.body) throw new Error('No response body');
@@ -802,13 +941,13 @@ async function send() {
       if (done) break;
       acc += dec.decode(value, { stream: true });
       if (bubble) {
-        bubble.innerHTML = renderMd(acc) + '<span style="opacity:.5">▍</span>';
+        bubble.innerHTML = renderMd(acc) + '<span class="caret" aria-hidden="true"></span>';
         enhanceMermaid(bubble);
         const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
         if (nearBottom) chat.scrollTop = chat.scrollHeight;
       }
     }
-    if (bubble) { bubble.innerHTML = renderMd(acc); bubble.dataset.raw = acc; enhanceMermaid(bubble); }
+    if (bubble) { bubble.innerHTML = renderMd(acc); bubble.dataset.raw = acc; enhanceMermaid(bubble); enhanceTasks(bubble); }
     const nearBottom = chat.scrollHeight - chat.scrollTop - chat.clientHeight < 120;
     if (nearBottom) chat.scrollTop = chat.scrollHeight;
     history.push({ role: 'user', content: text });
@@ -830,8 +969,8 @@ async function send() {
     }
     status('Fortis replied.');
   } catch (e) {
-    if (bubble) { bubble.innerHTML = renderMd('⚠️ ' + (e.message || 'Request failed')); enhanceMermaid(bubble); }
-    status('Request failed — check that a model is loaded (open Model).', true);
+    if (bubble) { bubble.innerHTML = renderMd('**Error:** ' + (e.message || 'Request failed')); enhanceMermaid(bubble); }
+    status('Request failed. Check that a model is loaded: open Model.', true);
   }
   busy = false;
   updateComposerState();
@@ -870,8 +1009,8 @@ async function uploadFiles(fileList) {
     fd.append('engagement_id', activeId);
     try {
       const r = await api('/upload', { method: 'POST', body: fd });
-      status(`Indexed ${file.name} — ${r.chunks_indexed} chunks.`);
-      addMsg('assistant', `📄 **${esc(file.name)}** ingested: ${r.chunks_indexed} chunks indexed. Ask me to review it.`);
+      status(`Indexed ${file.name}: ${r.chunks_indexed} chunks.`);
+      addMsg('assistant', `Document **${esc(file.name)}** ingested: ${r.chunks_indexed} chunks indexed. Ask me to review it.`);
     } catch (e) { status('Upload failed: ' + e.message, true); }
   }
   await refreshFiles();
@@ -883,12 +1022,30 @@ const dlgDelEng = $('dlg-del-eng');
 function confirmDeleteEngagement(e) {
   pendingDeleteId = e.id;
   const fileCount = e.files ? e.files.length : 0;
-  $('del-eng-info').innerHTML = `<strong>${esc(e.client_name)}</strong> — <strong>${esc(e.name)}</strong><br><span style="color:var(--muted)">Contains ${fileCount} file(s)</span>`;
+  $('del-eng-info').innerHTML = `<strong>${esc(e.client_name)}</strong>: <strong>${esc(e.name)}</strong><br><span style="color:var(--muted)">Contains ${fileCount} file(s)</span>`;
+  const live = (e.environment || 'live') === 'live';
+  pendingDeleteName = e.name;
+  $('del-eng-typed-wrap').hidden = !live;
+  $('del-eng-typed').value = '';
+  $('del-eng-expected').textContent = e.name;
+  $('del-eng-confirm').setAttribute('aria-disabled', live ? 'true' : 'false');
   dlgDelEng.showModal();
+  if (live) $('del-eng-typed').focus();
 }
 
+let pendingDeleteName = null;
+$('del-eng-typed').addEventListener('input', () => {
+  const ok = $('del-eng-typed').value.trim() === pendingDeleteName;
+  $('del-eng-confirm').setAttribute('aria-disabled', ok ? 'false' : 'true');
+});
 $('del-eng-confirm').onclick = async () => {
   if (!pendingDeleteId) return;
+  if ($('del-eng-confirm').getAttribute('aria-disabled') === 'true') {
+    // stays focusable (aria-disabled, not disabled) so the reason is reachable
+    status('To delete live client data, type the engagement name exactly as shown.', true);
+    $('del-eng-typed').focus();
+    return;
+  }
   const id = pendingDeleteId;
   const wasActive = id === activeId;
   dlgDelEng.close();
@@ -950,7 +1107,8 @@ $('ne-form').addEventListener('submit', async (ev) => {
   try {
     const eng = await api('/engagements', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ client_name: client, engagement_name: name, notes: $('ne-notes').value }),
+      body: JSON.stringify({ client_name: client, engagement_name: name, notes: $('ne-notes').value,
+                             environment: (document.querySelector('input[name="ne-env"]:checked') || {}).value || 'live' }),
     });
     dlgNewEng.close();
     $('ne-client').value = $('ne-name').value = $('ne-notes').value = '';
@@ -965,7 +1123,7 @@ $('btn-close-eng').onclick = async () => {
   if (!activeId) { status('No active engagement to close.', true); return; }
   const eng = engagements.find(e => e.id === activeId);
   if (!eng) return;
-  const confirmed = confirm(`Close engagement "${eng.client_name} — ${eng.name}"?\n\nThis marks the engagement closed. Documents and reports are kept.`);
+  const confirmed = confirm(`Close engagement "${eng.client_name}: ${eng.name}"?\n\nThis marks the engagement closed. Documents and reports are kept.`);
   if (!confirmed) return;
   try {
     await api(`/engagements/${activeId}/status`, {
@@ -1080,14 +1238,14 @@ async function refreshModelDialog() {
   const hint = document.createElement('p');
   hint.className = 'tier-hint';
   hint.textContent = local.length ? 'Choose a model to load it now; the next message answers straight away.'
-    : (st.local_models || []).length ? 'No installed model matches this filter.' : 'Nothing downloaded yet — pick one below.';
+    : (st.local_models || []).length ? 'No installed model matches this filter.' : 'Nothing downloaded yet. Pick one below.';
   list.appendChild(hint);
   for (const m of local) {
     const ready = m.active && m.loaded;
     const b = modelButton({
       key: 'local:' + m.path, title: m.label, roles: m.roles, rec: m.tier ? recommendedFor(m.tier, suggestedTiers) : [],
       active: m.active, loaded: m.loaded, fit: m.fit, note: m.note, size: m.size_gb,
-      cta: ready ? 'Ready ✓' : m.active ? 'Load now' : 'Use this model',
+      cta: ready ? 'Ready' : m.active ? 'Load now' : 'Use this model',
       disabled: modelBusy && !ready,
     });
     b.onclick = () => useModel(m, b);
@@ -1146,7 +1304,7 @@ async function useModel(m, btn) {
       body: JSON.stringify({ path: m.path }),
     });
     dlStatus(`${m.label} is ready${r.seconds ? ` (loaded in ${r.seconds} s)` : ''}. Ask away.`);
-    status(`Model: ${m.label} — ready.`);
+    status(`Model ${m.label} is ready.`);
   } catch (e) {
     dlStatus(`Could not load ${m.label}: ${e.message}`, true);
   } finally {
@@ -1158,9 +1316,13 @@ async function useModel(m, btn) {
 
 async function downloadTier(id, t, btn) {
   if (btn.getAttribute('aria-disabled') === 'true') {
-    dlStatus(t.fit === 'too-large' ? `${t.label}: ${t.note}.` : 'Another model is loading or downloading — wait for it to finish.', t.fit === 'too-large');
+    dlStatus(t.fit === 'too-large' ? `${t.label}: ${t.note}.` : 'Another model is loading or downloading. Wait for it to finish.', t.fit === 'too-large');
     return;
   }
+  const sure = confirm(`Download ${t.label}?\n\nSize: about ${t.size_gb} GB from Hugging Face. This is the only time Fortis `
+    + `uses the internet. The file is saved in the Fortis models folder and the download can take several minutes. `
+    + `When it finishes, Fortis switches to this model.`);
+  if (!sure) { dlStatus('Download cancelled. Nothing was changed.'); return; }
   modelBusy = true;
   btn.setAttribute('aria-busy', 'true');
   btn.querySelector('.t-cta').textContent = 'Downloading…';
@@ -1192,7 +1354,7 @@ async function downloadTier(id, t, btn) {
       await useModel(m, row || btn);   // downloaded: use it straight away
       return;
     }
-    dlStatus('Download complete ✓ — choose it under “On this machine”.');
+    dlStatus('Download complete. Choose it under “On this machine”.');
   } catch (e) {
     $('dl-progress').style.display = 'none';
     dlStatus('Download failed: ' + e.message, true);
@@ -1230,6 +1392,232 @@ function renderHardwareStatusLine(hwd) {
   el.style.display = 'block';
 }
 
+/* ---------- explain for: plain language / analyst / expert ---------- */
+let currentAudience = 'analyst';
+try { currentAudience = localStorage.getItem('fortis.audience') || 'analyst'; } catch { /* storage blocked: default */ }
+$('audience-select').value = currentAudience;
+$('audience-select').addEventListener('change', () => {
+  currentAudience = $('audience-select').value;
+  try { localStorage.setItem('fortis.audience', currentAudience); } catch { /* per-viewer nicety only */ }
+  const words = { plain: 'plain language with short numbered steps', analyst: 'analyst detail', expert: 'full expert detail' };
+  status(`Fortis will now answer with ${words[currentAudience]}.`);
+});
+
+/* ---------- lab vs live environment ---------- */
+function showEnvironment(env) {
+  const b = $('env-badge');
+  if (!env) { b.hidden = true; return; }
+  b.hidden = false;
+  b.className = 'env-badge ' + env;
+  // words, a border style and a stripe pattern: never colour alone
+  b.textContent = env === 'lab' ? 'LAB: training or test data' : 'LIVE CLIENT DATA';
+  b.title = env === 'lab'
+    ? 'This engagement holds training, test or demo data.'
+    : 'This engagement holds real client data. Deleting it asks you to type its name.';
+}
+
+/* ---------- checklists ("- [ ]" items become checkboxes) ---------- */
+function hashText(s) {
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+let taskSeq = 0;
+function enhanceTasks(bubble) {
+  const items = [...bubble.querySelectorAll('li')].filter((li) => {
+    const t = li.firstChild && li.firstChild.nodeType === 3 ? li.firstChild.nodeValue : '';
+    return /^\s*\[( |x)\]\s/i.test(t);
+  });
+  if (!items.length) return;
+  const key = 'fortis.tasks.' + (activeId || '') + '.' + hashText(bubble.dataset.raw || bubble.textContent);
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(key) || '{}'); } catch { state = {}; }
+  const list = items[0].parentElement;
+  list.classList.add('tasklist');
+  const counter = document.createElement('p');
+  counter.className = 'task-count';
+  counter.setAttribute('aria-live', 'polite');
+  const update = () => {
+    const done = items.filter((li) => li.querySelector('input').checked).length;
+    counter.textContent = `${done} of ${items.length} steps done`;
+  };
+  items.forEach((li, i) => {
+    const first = li.firstChild;
+    const preset = /^\s*\[x\]/i.test(first.nodeValue);
+    first.nodeValue = first.nodeValue.replace(/^\s*\[( |x)\]\s/i, '');
+    const id = `task-${++taskSeq}`;
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.id = id;
+    cb.checked = state[i] !== undefined ? !!state[i] : preset;
+    const label = document.createElement('label');
+    label.htmlFor = id;
+    while (li.firstChild) label.appendChild(li.firstChild);
+    li.append(cb, label);
+    li.classList.add('task');
+    li.classList.toggle('done', cb.checked);
+    cb.addEventListener('change', () => {
+      state[i] = cb.checked;
+      li.classList.toggle('done', cb.checked);
+      try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* ticks are a per-viewer convenience */ }
+      update();
+    });
+  });
+  list.after(counter);
+  update();
+}
+
+/* ---------- diagrams: a text alternative for screen readers ---------- */
+function diagramSentences(raw) {
+  const label = (s) => {
+    const m = s.match(/[\[\(\{>]+\s*"?([^\]\)\}"]+?)"?\s*[\]\)\}]+/);
+    return (m ? m[1] : s).replace(/^[A-Za-z0-9_]+\s*(?=$)/, (x) => x).trim();
+  };
+  const out = [];
+  for (const line of raw.split('\n')) {
+    const seq = line.match(/^\s*([^-:>]+?)\s*-+>>?\+?\s*([^:]+?)\s*:\s*(.+)$/);
+    if (seq) { out.push(`${seq[1].trim()} to ${seq[2].trim()}: ${seq[3].trim()}`); continue; }
+    const edge = line.match(/^\s*(.+?)\s*(-{2,}>|={2,}>|-\.+->|-{2,})\s*(?:\|([^|]+)\|\s*)?(.+?)\s*;?\s*$/);
+    if (edge && !/^\s*(graph|flowchart|sequenceDiagram|subgraph|end)\b/.test(line)) {
+      out.push(`${label(edge[1])} ${edge[3] ? 'to (' + edge[3].trim() + ')' : 'to'} ${label(edge[4])}`);
+    }
+  }
+  return out.slice(0, 40);
+}
+function addDiagramText(block, raw) {
+  const svg = block.querySelector('svg');
+  const sentences = diagramSentences(raw);
+  const first = (raw.split('\n')[0] || '').trim();
+  if (svg) {
+    svg.setAttribute('role', 'img');
+    svg.setAttribute('aria-label', `Diagram (${first || 'flow'}) with ${sentences.length} connection${sentences.length === 1 ? '' : 's'}. `
+      + 'A text version follows.');
+  }
+  const d = document.createElement('details');
+  d.className = 'diagram-text';
+  d.innerHTML = '<summary>Diagram as text</summary>';
+  const ul = document.createElement('ul');
+  for (const s of sentences.length ? sentences : ['No connections could be read from this diagram.']) {
+    const li = document.createElement('li');
+    li.textContent = s;
+    ul.appendChild(li);
+  }
+  d.appendChild(ul);
+  block.after(d);
+}
+
+/* ---------- priority queue ---------- */
+const dlgQueue = $('dlg-queue');
+let queueScope = 'open';
+const PRIO_WORDS = { P1: 'Act today', P2: 'Act this week', P3: 'Check and monitor', P4: 'For awareness' };
+// a different shape per priority, so the order is clear without colour
+const PRIO_SHAPES = {
+  P1: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 0l6 6-6 6-6-6z" fill="currentColor"/></svg>',
+  P2: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M6 1l5.5 10H.5z" fill="currentColor"/></svg>',
+  P3: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><circle cx="6" cy="6" r="5" fill="currentColor"/></svg>',
+  P4: '<svg viewBox="0 0 12 12" aria-hidden="true" focusable="false"><rect x="1.5" y="1.5" width="9" height="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+};
+function prioTag(p) {
+  return `<span class="prio ${p.toLowerCase()}">${PRIO_SHAPES[p] || ''}${esc(p)}: ${esc(PRIO_WORDS[p] || '')}</span>`;
+}
+async function refreshQueueCount() {
+  try {
+    const r = await api('/intel/alerts?status=open');
+    const open = r.alerts.length, urgent = r.alerts.filter((a) => a.priority === 'P1').length;
+    const c = $('queue-count');
+    c.hidden = !open;
+    c.textContent = urgent ? `${open} open, ${urgent} urgent` : `${open} open`;
+    c.classList.toggle('urgent', !!urgent);
+    $('queue-btn').setAttribute('aria-label', open ? `Priority queue: ${c.textContent}` : 'Priority queue: nothing open');
+  } catch { /* the queue is optional */ }
+}
+async function renderQueue(focusId) {
+  document.querySelectorAll('#queue-filter button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === queueScope)));
+  const list = $('queue-list');
+  let alerts = [];
+  try { alerts = (await api('/intel/alerts' + (queueScope === 'open' ? '?status=open' : ''))).alerts; }
+  catch (e) { $('queue-status').textContent = 'Could not load the queue: ' + e.message; return; }
+  list.innerHTML = '';
+  if (!alerts.length) {
+    list.innerHTML = `<li class="q-item"><p>${queueScope === 'open' ? 'Nothing needs attention right now.' : 'No advisories triaged yet.'} `
+      + 'Open an engagement, upload the asset inventory and use /triage with an advisory.</p></li>';
+  }
+  for (const a of alerts) {
+    const li = document.createElement('li');
+    li.className = 'q-item' + (a.status === 'done' ? ' done' : '');
+    li.innerHTML = `
+      <div>${prioTag(a.priority)} ${a.status === 'done' ? '<span class="badge">done</span>' : ''}
+        <span class="badge ${a.environment === 'lab' ? 'lab' : ''}">${a.environment === 'lab' ? 'lab' : 'live client'}</span></div>
+      <h4>${esc(a.title)}</h4>
+      <p class="q-meta">${esc(a.client_name)}: ${esc(a.engagement_name)}</p>
+      <p><strong>Why it matters:</strong> ${esc(a.why)}</p>
+      <p><strong>Next step:</strong> ${esc(a.next_step)}</p>
+      <div class="q-actions">
+        <button type="button" data-act="open">Open engagement</button>
+        <button type="button" data-act="toggle">${a.status === 'done' ? 'Reopen' : 'Mark as done'}</button>
+      </div>`;
+    li.querySelector('[data-act="open"]').onclick = async () => { dlgQueue.close(); await activateEngagement(a.engagement_id); };
+    const toggle = li.querySelector('[data-act="toggle"]');
+    toggle.dataset.id = a.id;
+    toggle.onclick = async () => {
+      const next = a.status === 'done' ? 'open' : 'done';
+      await api('/intel/alerts/' + a.id, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status: next }) });
+      $('queue-status').textContent = next === 'done'
+        ? `Marked "${a.title}" as done. Choose "All, including done" to reopen it.`
+        : `Reopened "${a.title}".`;
+      await renderQueue();
+      await refreshQueueCount();
+      const first = $('queue-list').querySelector('button');
+      if (first) first.focus();   // keep keyboard focus inside the list
+    };
+    list.appendChild(li);
+  }
+}
+$('queue-btn').onclick = async () => { $('queue-status').textContent = ''; await renderQueue(); dlgQueue.showModal(); };
+document.querySelectorAll('#queue-filter button').forEach((b) => {
+  b.onclick = async () => { queueScope = b.dataset.scope; await renderQueue(); };
+});
+
+/* ---------- privacy and data ---------- */
+const dlgPrivacy = $('dlg-privacy');
+$('btn-privacy').onclick = async () => {
+  dlgPrivacy.showModal();
+  try {
+    const p = await api('/api/privacy');
+    const rows = p.stored.map((s) => `<tr><td>${esc(s.what)}</td><td><code>${esc(s.where)}</code></td><td>${s.size_mb} MB</td></tr>`).join('');
+    const c = p.counts;
+    $('privacy-body').innerHTML = `
+      <p>Everything Fortis keeps stays in one folder on this computer: <code>${esc(p.data_folder)}</code></p>
+      <h4>What is stored</h4>
+      <table><caption class="sr-only">Data Fortis stores</caption>
+        <thead><tr><th scope="col">What</th><th scope="col">Where</th><th scope="col">Size</th></tr></thead><tbody>${rows}</tbody></table>
+      <p>${c.engagements} engagement(s), ${c.chat_messages} saved chat message(s), ${c.alerts} triaged advisory(ies), ${c.feedback} feedback note(s).</p>
+      <h4>Network</h4><ul>${p.network.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>
+      <h4>How to delete</h4><ul>${p.how_to_delete.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
+  } catch (e) { $('privacy-body').textContent = 'Could not load privacy information: ' + e.message; }
+};
+
+/* ---------- feedback ---------- */
+const dlgFeedback = $('dlg-feedback');
+$('btn-feedback').onclick = () => { $('fb-status').textContent = ''; setFieldError('fb-message', ''); dlgFeedback.showModal(); $('fb-category').focus(); };
+$('fb-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const message = $('fb-message').value.trim();
+  setFieldError('fb-message', message ? '' : 'Describe what happened, in your own words.');
+  if (!message) { $('fb-message').focus(); return; }
+  try {
+    await api('/api/feedback', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ category: $('fb-category').value, message, assistive_tech: $('fb-at').value,
+                             context: `width ${window.innerWidth}px, explain for ${currentAudience}` }),
+    });
+    $('fb-message').value = $('fb-at').value = '';
+    $('fb-status').textContent = 'Thank you. Your feedback is saved on this computer.';
+  } catch (e) { $('fb-status').textContent = 'Could not save feedback: ' + e.message; }
+});
+
+refreshQueueCount();
+
 /* ---------- health dot ---------- */
 async function refreshHealth() {
   try {
@@ -1239,7 +1627,7 @@ async function refreshHealth() {
     // status in words as well as colour (WCAG 1.4.1)
     $('status-text').textContent = h.status === 'ok' ? 'Model ready' : 'No model loaded';
     $('status-wrap').title = h.detail || 'Model ready';
-    if (h.status !== 'ok') status(h.detail || 'No model loaded yet — open Model.', false);
+    if (h.status !== 'ok') status(h.detail || 'No model loaded yet. Open Model to choose one.', false);
   } catch {
     $('status-dot').className = 'err';
     $('status-text').textContent = 'Server unreachable';
@@ -1263,7 +1651,7 @@ function looksLikeReportRequest(text) {
 
 function reportProgressCpuSuffix() {
   const h = hardwareInfo;
-  return (h && h.offload === 'cpu') ? '(CPU mode — this can take several minutes)' : '';
+  return (h && h.offload === 'cpu') ? '(CPU mode: this can take several minutes)' : '';
 }
 
 function startReportProgressPoll() {
