@@ -43,7 +43,7 @@ if (-not (Test-Path ".venv\Scripts\python.exe")) {
 $venvPy = ".\.venv\Scripts\python.exe"
 
 # 3. dependencies (skipped when already present)
-$probe = Invoke-Native { & $venvPy -c "import fastapi, chromadb, fitz, docx, pptx, openpyxl, reportlab, huggingface_hub, uvicorn, multipart, rank_bm25, matplotlib, webview, pytest" 2>$null }
+$probe = Invoke-Native { & $venvPy -c "import fastapi, chromadb, fitz, docx, pptx, openpyxl, reportlab, huggingface_hub, uvicorn, multipart, rank_bm25, matplotlib, webview, pytest, rapidocr_onnxruntime" 2>$null }
 if ($LASTEXITCODE -ne 0) {
     Write-Host "  [..] Installing dependencies (first run only, ~5 min)..."
     & $venvPy -m pip install --disable-pip-version-check -r requirements-dev.txt
@@ -51,6 +51,16 @@ if ($LASTEXITCODE -ne 0) {
     Write-Host "  [ok] Dependencies installed"
 } else {
     Write-Host "  [ok] Dependencies present"
+}
+
+# 3b. English OCR recogniser for screenshots (8.6 MB, SHA-256 pinned in
+#     core/ocr.py). Optional: without it, images use the bundled model.
+$haveOcr = Invoke-Native { & $venvPy -m core.ocr --check 2>$null }
+if ($LASTEXITCODE -ne 0) {
+    Invoke-Native { & $venvPy -m core.ocr --fetch } | Out-Null
+    if ($LASTEXITCODE -eq 0) { Write-Host "  [ok] OCR model downloaded" } else { Write-Host "  [!] OCR model not downloaded; screenshots will use the less accurate bundled model" -ForegroundColor Yellow }
+} else {
+    Write-Host "  [ok] OCR model present"
 }
 
 # 4. llama-cpp-python: prebuilt CUDA wheel if GPU, else prebuilt CPU wheel

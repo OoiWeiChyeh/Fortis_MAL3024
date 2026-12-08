@@ -3,6 +3,31 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## Advanced personalisation: playbooks, KEV watch, screenshot OCR (2026-12-08)
+
+Justification, alternatives, measurements and limitations: `docs/personalisation.md`.
+
+### Added
+- **SOC playbooks** (`core/playbooks/`): nine original response playbooks with ATT&CK techniques, phased steps and Malaysian reporting duties (Cyber Security Act 2024: NACSA within 6 hours; amended PDPA: PDP Commissioner within 72 hours; BNM RMiT for financial clients only), sourced and cited. Retrieved by ATT&CK metadata filter (`FORTIS_PLAYBOOKS`); added to triage briefs and to incident questions in chat.
+- **KEV watch agent** (`core/agents/kev_watch.py`): checks new CISA KEV entries against every engagement's asset inventory and raises one P1 alert per affected asset with a brief, due date and playbook. Baseline on first run, product-level matching, per-asset grouping, never alerts twice. `/watch`, a button in the priority queue, `POST/GET /intel/watch`, opt-in schedule `FORTIS_KEV_WATCH_HOURS`. Alerts in the queue now link to their brief.
+- **Screenshot and photo ingestion** (`core/ocr.py`): local RapidOCR with the English PP-OCRv3 recogniser, fetched by setup and pinned by SHA-256; image size limits; output labelled as OCR; uploads run off the event loop.
+- Benchmarks: `python -m eval playbook` (hit@1, hit@2, MRR), `python -m eval kevwatch` (date-split replay, held-out window, three matchers), `python -m eval ocr` (three image conditions, character error rate, corrupted indicators). The triage benchmark now records the end-to-end playbook hit. `eval/run_matrix.sh` re-runs every model-based suite resumably.
+- Datasets: `eval/datasets/playbook_gold.jsonl` (28 items), `eval/datasets/kev_watch_gold.json` (two labelled windows, traps and ambiguous cases).
+- Tests: `test_playbooks.py`, `test_kev_watch.py`, `test_ocr.py`.
+
+### Changed
+- `kev_catalogue()` prefers a newer catalogue downloaded by the watch agent (kept in the data folder, never in the repository), so grounding stays current.
+- The evaluation `hardened` configuration includes playbooks; a `playbooks-only` ablation was added. The earlier partial baseline run moved to `eval/results/_pilot/`, labelled as produced by an older pipeline.
+
+### Fixed (found by the new benchmarks)
+- KEV watch v1: "Internet Key Exchange" matched an Exchange server, and an entry whose product field repeats the vendor ("Microsoft | Microsoft") matched every Microsoft asset (held-out precision 0.87 to 0.96).
+- OCR v1: the angle classifier flipped upright lines (returned empty), and the bundled recogniser dropped spaces so that "from telemetry-mx[.]icu" became a wrong domain (screenshot F1 0.64 to 0.99).
+- Upload messages said "1 chunks".
+
+### Rejected
+- Repairing misread defang brackets in OCR output: photo recall rose but wrong-but-plausible indicators nearly doubled (5 to 9). Kept in `eval/ocr_bench.py` for the record only.
+- Upscaling small images before OCR: photo F1 fell from 0.34 to 0.11.
+
 ## Usability and accessibility (2026-12-07)
 
 ### Added

@@ -39,6 +39,9 @@ def extract_text(file_path: str) -> str:
         return _extract_csv(file_path)
     if ext in CODE_EXTENSIONS or ext in (".txt", ".md"):
         return _extract_plaintext(file_path)
+    from .ocr import IMAGE_EXTENSIONS, ocr_image
+    if ext in IMAGE_EXTENSIONS:
+        return ocr_image(file_path)
 
     # Fallback: try plaintext decode, otherwise refuse
     try:

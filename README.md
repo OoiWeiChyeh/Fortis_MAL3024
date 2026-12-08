@@ -97,13 +97,38 @@ Fortis replies with:
 - **Analyst detail**: the priority rule applied, a verified narrative,
   affected assets, CVEs with CISA KEV status, ATT&CK techniques with evidence,
   and defanged indicators;
+- **Response playbook**: the matching SOC playbook (contain, eradicate,
+  recover) chosen from the verified ATT&CK techniques, with the Malaysian
+  reporting duties that apply (NACSA within 6 hours under the Cyber Security
+  Act 2024, the PDP Commissioner within 72 hours under the amended PDPA, and
+  BNM RMiT for financial clients);
 - **Exports**: a STIX 2.1 bundle, Sigma rules and an ATT&CK Navigator layer.
+
+Incident questions in chat ("ransomware on the file server, what now?") get
+the same playbook as context, so the answer follows the steps in order.
 
 Each triage is added to the **Priority queue** (top bar), which lists triaged
 advisories across all engagements, most urgent first, with a shape and words
 for each priority so colour is never the only cue.
 
 ![Priority queue](docs/evidence/34-priority-queue.png)
+
+**Watch for newly exploited vulnerabilities.** `/watch`, or **Check for newly
+exploited vulnerabilities** in the priority queue, compares the CISA Known
+Exploited Vulnerabilities catalogue with every engagement's asset inventory
+and adds one P1 alert per affected asset, with a brief, the CISA due date and
+a playbook. The first check only records a starting point, so 1,790 existing
+entries do not become 1,790 alerts. It uses the catalogue on this computer;
+set `FORTIS_KEV_WATCH_HOURS=24` to download a fresh catalogue on a schedule.
+`/watch since 2026-11-01` replays recent entries.
+
+![KEV watch alerts in the priority queue](docs/evidence/45-kev-watch-alerts-in-priority-queue.png)
+
+**Screenshots and photos.** Attach a PNG or JPEG (a vendor portal capture, a
+console, an image forwarded in a chat group) and Fortis reads it with local
+OCR, then indexes it like a document; `/triage <image name>` works too. OCR
+can misread a character, so the reply reminds you to check IP addresses and
+hashes against the image before blocking them.
 
 **Slash commands**
 
@@ -113,6 +138,7 @@ for each priority so colour is never the only cue.
 | `/engagements`, `/use <id>`, `/whoami`, `/close-engagement` | List, switch, show, close |
 | `/triage <advisory text or uploaded file name>` | Run the advisory triage agent |
 | `/iocs <text>` | Extract and enrich indicators only (no model needed) |
+| `/watch [since YYYY-MM-DD] [download] [dry-run]` | Check newly exploited vulnerabilities against every asset inventory (no model needed) |
 | `/report [docx \| pptx \| pdf]` | Generate a client report for the engagement |
 
 **Lab or live.** The top bar always says LIVE CLIENT DATA or LAB in words.
@@ -131,6 +157,9 @@ accessibility feedback on this computer.
 | Security | Local API guard against cross-site reads, writes and DNS rebinding | Any web page open in the browser could otherwise poison an engagement | `core/security.py` |
 | Threat intel | Deterministic IOC extraction, ATT&CK and CISA KEV enrichment | An invented indicator in a blocklist is worse than a missed one | `core/intel/` |
 | Agent | Advisory triage agent with exposure, priority, verification and exports | Each step goes to the most reliable tool; the model only writes what needs language | `core/agents/triage.py` |
+| Response | SOC playbooks with Malaysian reporting duties, retrieved by ATT&CK metadata filter | An analyst mid-incident needs the next step and the legal clock, not a control name | `core/playbooks/` |
+| Agent | KEV watch: autonomous check of newly exploited vulnerabilities against every inventory | The most urgent event reaches the queue without anyone pasting an advisory | `core/agents/kev_watch.py` |
+| Ingestion | Local OCR for screenshots and photos | Threat intel often arrives as a picture | `core/ocr.py` |
 | Usability | Explain for, At a glance, priority queue, lab or live, privacy panel, feedback | The answer has to be usable by the person reading it | `server/static/index.html`, `core/textstyle.py` |
 | Accessibility | WCAG 2.2 audit, keyboard walkthrough, contrast check, text alternatives | Measured, not assumed | `eval/ui_audit.py`, `docs/accessibility.md` |
 | Operations | One-click model loading, honest hardware notes, fixed GPU detection | Setup failures were the first thing users hit | `engine/`, `setup.ps1` |
@@ -153,11 +182,17 @@ python -m eval qa      --model qwen3.5-4b --config baseline   # upstream behavio
 python -m eval qa      --model qwen3.5-4b --config hardened   # this fork
 python -m eval redteam --model qwen3.5-4b                     # prompt-injection mutations
 python -m eval triage  --model qwen3.5-4b                     # agent vs single prompt
+python -m eval playbook                                       # playbook retrieval: semantic vs metadata filter
+python -m eval kevwatch                                       # KEV watch replay against labelled exposures
+python -m eval ocr                                            # indicators read from images vs from text
 python -m eval summarize                                      # tables and figures
-python -m pytest desktop/tests                                # 428 offline tests
+python -m pytest desktop/tests                                # offline test suite
+bash eval/run_matrix.sh                                       # every model-based suite, resumable
 ```
 
-Findings so far (the baseline run is partial: 33 of 53 questions):
+Findings so far. The identifier figures come from a pilot baseline run (33 of 53 questions) on an
+earlier pipeline, kept in `eval/results/_pilot/`; the full re-run on the final pipeline is
+`eval/run_matrix.sh`.
 
 - Without grounding, Qwen3.5-4B put a wrong name or vendor on **14 of 40**
   identifiers it cited, including four well-known exploited CVEs (Citrix Bleed
@@ -167,6 +202,16 @@ Findings so far (the baseline run is partial: 33 of 53 questions):
   recall 1.00, no invented indicators.
 - The triage agent's priority and exposure match the analyst's gold answer on
   all 12 advisories with the model removed (code decides those parts).
+- Playbook retrieval: with the advisory's ATT&CK techniques, the metadata
+  filter picks the right playbook first for 11 of 12 advisories (semantic
+  search alone: 8 of 12), and for 16 of 16 analyst questions.
+- KEV watch, on a held-out eight-month window labelled before the matcher
+  was run on it: precision 0.87, recall 0.96 (F1 0.91). Vendor-level matching
+  would have raised 63 wrong P1 alerts (F1 0.34); exact string matching
+  missed 18 of 27 real exposures (F1 0.50).
+- Screenshot OCR: indicators read from a screenshot match the text version
+  (F1 0.988 both); from a phone photo of a screen they do not (F1 0.34, with
+  misread indicators), which is why the reply warns.
 - Accessibility: 0 axe-core violations across 8 UI states; every control
   reachable by keyboard with a visible focus indicator; 14 of 14 computed
   colour pairs meet WCAG 2.2 AA ([summary](docs/evaluation/accessibility/summary.md)).
@@ -174,7 +219,10 @@ Findings so far (the baseline run is partial: 33 of 53 questions):
 Original datasets in `eval/datasets/`: a 53-item SOC question set (frameworks,
 ATT&CK, false premises, CVEs, incident response, the training labs, prompt
 injection), 12 advisories for a fictional Malaysian financial client with
-gold labels, the client's asset inventory, and four poisoned documents.
+gold labels, the client's asset inventory, four poisoned documents, a
+28-item playbook gold set and a labelled KEV replay set. The nine SOC
+playbooks are in `core/playbooks/`. How these were built, the alternatives
+considered and their limits: [docs/personalisation.md](docs/personalisation.md).
 
 ## Deployment notes
 
@@ -211,7 +259,11 @@ cross-encoder re-ranker when the machine has 8 GB or more of RAM).
 
 Switches for the trust features, all on by default: `FORTIS_INTEL_GROUNDING`,
 `FORTIS_VERIFY_IDS`, `FORTIS_SPOTLIGHT`, `FORTIS_LEAK_GUARD`,
-`FORTIS_PLAIN_TEXT`.
+`FORTIS_PLAIN_TEXT`, `FORTIS_PLAYBOOKS`. `FORTIS_KEV_WATCH_HOURS` (off by
+default) downloads the CISA KEV catalogue on a schedule.
+
+Screenshots are read by RapidOCR (Apache-2.0) with PaddleOCR's English
+recogniser, fetched once by setup and checked against a pinned SHA-256.
 
 ## Architecture
 
@@ -222,7 +274,9 @@ desktop/app.py         pywebview window (falls back to the browser)
     core/rag.py        retrieval, persona, audience levels, untrusted-document fencing
     core/intel/        IOC extraction, ATT&CK and KEV catalogues, grounding and verification,
                        asset inventory matching, STIX / Sigma / Navigator exports
-    core/agents/       advisory triage agent and plain-language guidance
+    core/agents/       advisory triage agent, plain-language guidance, KEV watch agent
+    core/playbooks/    SOC playbooks (Malaysian reporting duties), metadata-filtered retrieval
+    core/ocr.py        local OCR for screenshots and photos
     core/guard.py      system-prompt leak guard (also mid-stream)
     core/textstyle.py  plain-text house style
     core/security.py   loopback host, origin and fetch-site checks
@@ -236,7 +290,9 @@ eval/                  evaluation harness, datasets, UI and contrast audits
 Everything (models, documents, search index, chat history, reports, the
 priority queue and feedback) stays in one folder: `%APPDATA%\Fortis` on
 Windows, `~/.local/share/Fortis` elsewhere. There is no telemetry. The only
-internet connection is a model download you start yourself. The **Privacy and
+internet connections are model downloads you start yourself and, if you
+turn it on, the scheduled CISA KEV download (`FORTIS_KEV_WATCH_HOURS`);
+nothing about your engagements is sent. The **Privacy and
 data** panel shows the exact paths and sizes.
 
 What Fortis is: a document, configuration and advisory review assistant that
@@ -252,7 +308,7 @@ core/                      backend library (see Architecture)
 engine/                    model runtime and catalogue
 server/                    FastAPI app and the single-page UI (server/static/index.html)
 desktop/app.py             desktop launcher
-desktop/tests/             428 offline tests (no GPU, no network, no model)
+desktop/tests/             offline tests (no GPU, no network, no model)
 eval/                      harness, datasets, results, ui_audit.py, contrast_check.py
 docs/                      deployment, evaluation, accessibility, evidence screenshots
 training/                  workshop guides and lab documents (upstream)
@@ -266,6 +322,7 @@ training/                  workshop guides and lab documents (upstream)
 | [docs/evaluation.md](docs/evaluation.md) | Datasets, metrics, scoring design, detector audits, threats to validity |
 | [docs/evaluation/results.md](docs/evaluation/results.md) | Generated results tables and figures |
 | [docs/accessibility.md](docs/accessibility.md) | Each usability and accessibility requirement, how it was checked, limits, test protocol |
-| [docs/evidence/README.md](docs/evidence/README.md) | Index of 40 screenshots and logs |
+| [docs/personalisation.md](docs/personalisation.md) | SOC playbooks, KEV watch agent and screenshot OCR: justification, alternatives, measurements, limitations, sources |
+| [docs/evidence/README.md](docs/evidence/README.md) | Index of screenshots and logs |
 | [eval/README.md](eval/README.md) | Running the harness, dataset cards |
 | [CHANGELOG.md](CHANGELOG.md) | Changes made in this fork |

@@ -1,0 +1,47 @@
+{
+ "commit": "3bde38c",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "sentence-transformers",
+ "suite": "playbook",
+ "summary": {
+  "advisory/semantic": {
+   "hit1": 0.667,
+   "hit2": 1.0,
+   "rr": 0.833,
+   "n": 12
+  },
+  "advisory/filtered_text_ids": {
+   "hit1": 0.667,
+   "hit2": 1.0,
+   "rr": 0.833,
+   "n": 12
+  },
+  "advisory/filtered_gold_techniques": {
+   "hit1": 0.917,
+   "hit2": 1.0,
+   "rr": 0.958,
+   "n": 12
+  },
+  "question/semantic": {
+   "hit1": 0.938,
+   "hit2": 1.0,
+   "rr": 0.969,
+   "n": 16
+  },
+  "question/filtered_text_ids": {
+   "hit1": 1.0,
+   "hit2": 1.0,
+   "rr": 1.0,
+   "n": 16
+  }
+ }
+}

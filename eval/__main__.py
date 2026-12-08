@@ -6,6 +6,9 @@ Fortis evaluation harness.
     python -m eval redteam --model qwen3.5-4b     # mutation-based injection red-team
     python -m eval ioc --model qwen3.5-4b         # deterministic vs LLM extraction
     python -m eval triage --model qwen3.5-4b      # triage agent vs single prompt
+    python -m eval playbook                       # playbook retrieval: semantic vs metadata filter
+    python -m eval kevwatch                       # KEV watch replay: matcher precision/recall, alert volume
+    python -m eval ocr                            # screenshot ingestion: IOC accuracy from images
     python -m eval summarize                      # tables + charts -> docs/evaluation/
 
 Every run writes eval/results/<suite>/<label>/ with the raw answers, the
@@ -29,7 +32,7 @@ def _label(args) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval", description=__doc__.split("\n\n")[0])
-    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "summarize"])
+    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "summarize"])
     ap.add_argument("--model", help="GGUF path or name fragment in the Fortis models folder")
     ap.add_argument("--config", default="hardened", help="baseline | hardened | grounding-only | spotlight-only")
     ap.add_argument("--rag", default="standard", help="RAG_LEVEL for the run")
@@ -64,6 +67,15 @@ def main(argv=None) -> int:
     elif args.suite == "redteam":
         from .redteam import run
         run(out, max_tokens=args.max_tokens, meta=meta)
+    elif args.suite == "playbook":
+        from .playbook_bench import run
+        run(out, meta=meta)
+    elif args.suite == "kevwatch":
+        from .kev_watch_bench import run
+        run(out, meta=meta)
+    elif args.suite == "ocr":
+        from .ocr_bench import run
+        run(out, meta=meta)
     elif args.suite == "triage":
         from .triage_bench import run
         run(out, meta=meta)

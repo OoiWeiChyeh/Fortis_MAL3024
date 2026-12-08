@@ -131,6 +131,11 @@ def build_context_block(engagement_id: str, query: str, grounding_texts: List[st
             suffix = f" ({version})" if version else ""
             parts.append(f"[{tag}{suffix}] {h['text']}")
 
+    if settings.playbooks:
+        section = playbook_context(query, list(grounding_texts or []) + [h["text"] for h in user_hits])
+        if section:
+            parts.append("\n" + section)
+
     if settings.intel_grounding:
         from .intel.grounding import intel_context
 
@@ -142,6 +147,25 @@ def build_context_block(engagement_id: str, query: str, grounding_texts: List[st
             parts.append("\n" + facts)
 
     return "\n\n".join(parts)
+
+
+def playbook_context(query: str, texts: List[str]) -> str:
+    """The best-matching SOC playbook for an incident-handling question,
+    filtered by any ATT&CK ids in the question or excerpts (core/playbooks)."""
+    from . import playbooks as pbs
+
+    ids = pbs.technique_ids([query] + texts)
+    if not ids and not pbs.is_incident_question(query):
+        return ""
+    try:
+        hits = pbs.find(query, ids, k=1)
+    except Exception:  # retrieval is optional context, never a failure
+        return ""
+    if not hits:
+        return ""
+    pb = hits[0]
+    return ("=== Response playbook (Fortis SOC playbooks; follow these steps, in order, when advising) ===\n"
+            + pbs.render(pb, duties=pbs.duties_for(pb)))
 
 
 _LLM_HISTORY_WINDOW = 16  # messages sent to the model, regardless of archive size

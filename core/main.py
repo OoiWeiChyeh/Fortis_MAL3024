@@ -31,6 +31,15 @@ async def startup():
     init_db()
     logger.info("Seeding framework reference corpus: %s", FRAMEWORK_NAMES)
     seed_all_frameworks()
+    from .config import settings
+    if settings.playbooks:
+        from .playbooks import seed as seed_playbooks
+        logger.info("Indexing SOC playbooks: %d chunks", seed_playbooks())
+    if settings.kev_watch_hours > 0:
+        import asyncio
+        from .agents.kev_watch import scheduled
+        asyncio.get_running_loop().create_task(scheduled(settings.kev_watch_hours))
+        logger.info("KEV watch: checking CISA KEV every %.1f hours", settings.kev_watch_hours)
     warning = await check_model_available()
     if warning:
         logger.warning(warning)

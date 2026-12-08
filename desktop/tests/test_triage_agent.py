@@ -114,7 +114,7 @@ def test_advisory_is_fenced_and_cannot_change_priority():
 def test_markdown_defangs_indicators_and_shows_trace():
     r = _run(_adv("ADV-03"), FakeLLM(), infer=False)
     assert "cdn-lintasfreight[.]site" in r.markdown and "cdn-lintasfreight.site" not in r.markdown
-    assert "Agent trace" in r.markdown and len(r.steps) == 5
+    assert "Agent trace" in r.markdown and len(r.steps) == 6  # + playbook match
 
 
 # ---- exports ----------------------------------------------------------------

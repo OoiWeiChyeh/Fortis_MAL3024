@@ -11,6 +11,8 @@ pymupdf
 python-docx
 python-pptx
 openpyxl
+# local OCR for screenshots and photos (Apache-2.0, CPU, models bundled; core/ocr.py)
+rapidocr_onnxruntime>=1.4
 
 reportlab
 markdown-it-py

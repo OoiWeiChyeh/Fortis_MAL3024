@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 import uuid
@@ -49,7 +50,8 @@ async def upload_file(
         f.write(contents)
 
     try:
-        text = extract_text(save_path)
+        # off the event loop: OCR of an image takes seconds on a CPU
+        text = await asyncio.to_thread(extract_text, save_path)
     except ValueError as e:
         raise HTTPException(400, str(e))
     except Exception as e:
@@ -66,6 +68,7 @@ async def upload_file(
         "filename": display_name,
         "chunks_indexed": n_added,
         "characters_extracted": len(text),
+        "ocr": text.startswith("[Text read from an image"),
         "engagement_id": engagement_id,
     }
 

@@ -129,6 +129,53 @@ def ioc() -> Dict[str, List[Dict]]:
     return out
 
 
+def _run_json(suite: str) -> Dict[str, Dict]:
+    out = {}
+    for d in sorted((RES / suite).glob("*")):
+        f = d / "run.json"
+        if f.exists():
+            out[d.name] = json.loads(f.read_text(encoding="utf-8"))
+    return out
+
+
+def _deterministic_sections(summary: Dict) -> List[str]:
+    """Playbook retrieval, KEV watch replay and screenshot OCR (no model in
+    the loop; see docs/personalisation.md)."""
+    md: List[str] = []
+    pb = _run_json("playbook")
+    if pb:
+        run = next(iter(pb.values()))
+        md += ["## 5. Playbook retrieval: semantic search vs ATT&CK metadata filter", "",
+               "| Set / condition | n | hit@1 | hit@2 | MRR |", "|---|---|---|---|---|"]
+        md += [f"| {k} | {v['n']} | {v['hit1']:.2f} | {v['hit2']:.2f} | {v['rr']:.2f} |" for k, v in run["summary"].items()]
+        md.append("")
+        summary["playbook"] = run["summary"]
+    kw = _run_json("kevwatch")
+    if kw:
+        md += ["## 6. KEV watch replay (Bayu Capital inventory, labelled windows)", "",
+               "The held-out window was labelled before the matcher ran on it; v1 is the unbiased estimate.", "",
+               "| Run | Window / matcher | Precision | Recall | F1 | Daily alerts | Wrong alerts |", "|---|---|---|---|---|---|---|"]
+        for name, run in kw.items():
+            for k, v in run["summary"].items():
+                md.append(f"| {name} | {k} | {v['precision']:.2f} | {v['recall']:.2f} | {v['f1']:.2f} | "
+                          f"{v['alerts_daily']} | {v['wrong_alerts_daily']} |")
+            summary.setdefault("kevwatch", {})[name] = run["summary"]
+        md.append("")
+    oc = _run_json("ocr")
+    if oc:
+        run = next(iter(oc.values()))
+        md += ["## 7. Screenshot OCR: indicators from images vs from text", "",
+               f"Text ceiling F1 {run['summary']['text']['f1']:.3f}.", "",
+               "| Variant / condition | Precision | Recall | F1 | CER | Corrupted | Seconds |", "|---|---|---|---|---|---|---|"]
+        for k, v in run["summary"].items():
+            if k != "text":
+                md.append(f"| {k} | {v['precision']:.2f} | {v['recall']:.2f} | {v['f1']:.2f} | {v['cer']:.3f} | "
+                          f"{v['corrupted_indicators']} | {v['seconds']:.1f} |")
+        md.append("")
+        summary["ocr"] = run["summary"]
+    return md
+
+
 def _micro(rows, key):
     rs = [r[key] for r in rows if key in r]
     tp, fp, fn = (sum(r[k] for r in rs) for k in ("tp", "fp", "fn"))
@@ -287,7 +334,12 @@ def main() -> int:
                f"| mean latency | {lat['single_prompt']:.0f}s | {lat['agent']:.0f}s |",
                f"| narratives repaired | – | {sum(r['agent']['repaired'] for r in tr)} |",
                f"| identifier issues left after repair | – | {sum(len(r['agent']['narrative_issues']) for r in tr)} |", "",
-               f"Priority correct: single-prompt-only {pa['a_only']}, agent-only {pa['b_only']} (McNemar p = {pa['p']:.3f}).", "",
+               f"Priority correct: single-prompt-only {pa['a_only']}, agent-only {pa['b_only']} (McNemar p = {pa['p']:.3f}).", ""]
+        pbr = [r["agent"]["playbook_hit1"] for r in tr if "playbook_hit1" in r["agent"]]
+        if pbr:
+            md += [f"End to end, the playbook chosen from the agent's own verified techniques was a gold playbook "
+                   f"for {sum(pbr)} of {len(pbr)} advisories (hit@1 {sum(pbr) / len(pbr):.2f}).", ""]
+        md += [
                "| Advisory | Gold | Single prompt | Agent |", "|---|---|---|---|"]
         md += [f"| {r['id']} | {r['gold_priority']} | {r['single_prompt']['priority'] or '–'} | {r['agent']['priority']} |" for r in tr]
         md.append("")
@@ -318,6 +370,7 @@ def main() -> int:
             md += ["", "Invented by the LLM: " + ", ".join(f"{i} `{x}`" for i, x in inv[:20])]
         md.append("")
 
+    md += _deterministic_sections(summary)
     (OUT / "results.md").write_text("\n".join(md) + "\n", encoding="utf-8")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8")
     print(f"wrote {OUT / 'results.md'}")

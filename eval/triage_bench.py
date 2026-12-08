@@ -26,6 +26,8 @@ from .metrics import prf, technique_match
 
 INVENTORY = Path(__file__).parent / "datasets" / "docs" / "bayu-capital-asset-inventory.csv"
 CLIENT = "Bayu Capital Berhad, a Malaysian financial services firm (investment banking and stock brokerage)"
+PLAYBOOK_GOLD = {d["advisory"]: d["gold"] for d in map(json.loads, (Path(__file__).parent / "datasets" / "playbook_gold.jsonl")
+                                                       .read_text(encoding="utf-8").splitlines()) if d.get("advisory")}
 
 BASELINE = """You are Fortis, a senior SOC analyst. Triage the threat advisory for the client.
 
@@ -104,7 +106,10 @@ def run(out_dir: Path, *, meta: Dict = None) -> Path:
             agent.update({"latency_s": round(agent_s, 1), "repaired": r.repaired,
                           "narrative_issues": r.verification.get("issues_after", []),
                           "rejected_techniques": r.dropped_techniques, "narrative": r.narrative,
-                          "steps": [s.__dict__ for s in r.steps]})
+                          "steps": [s.__dict__ for s in r.steps],
+                          # end to end: playbook chosen from the techniques the model inferred
+                          "playbooks": [p["id"] for p in r.playbooks],
+                          "playbook_hit1": bool(r.playbooks) and r.playbooks[0]["id"] in PLAYBOOK_GOLD.get(g["id"], [])})
             t0 = time.perf_counter()
             b = asyncio.run(_baseline(text, inv_text))
             base_s = time.perf_counter() - t0

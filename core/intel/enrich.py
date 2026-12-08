@@ -25,7 +25,20 @@ def attack_catalogue() -> dict:
 
 @lru_cache(maxsize=1)
 def kev_catalogue() -> dict:
-    return json.loads((DATA_DIR / "cisa_kev.json").read_text(encoding="utf-8"))
+    """The vendored snapshot, unless the KEV watch agent has downloaded a
+    newer catalogue into the data folder (core/agents/kev_watch.py)."""
+    vendored = json.loads((DATA_DIR / "cisa_kev.json").read_text(encoding="utf-8"))
+    try:
+        from ..config import DATA_DIR as USER_DATA
+
+        local = Path(USER_DATA) / "intel" / "cisa_kev.json"
+        if local.exists():
+            newer = json.loads(local.read_text(encoding="utf-8"))
+            if str(newer.get("date_released", "")) > str(vendored.get("date_released", "")) and newer.get("vulnerabilities"):
+                return newer
+    except (OSError, ValueError):
+        pass
+    return vendored
 
 
 def technique_status(tid: str) -> str:

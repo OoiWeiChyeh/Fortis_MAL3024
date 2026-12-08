@@ -1,0 +1,174 @@
+{
+ "commit": "3bde38c",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "hash-stub",
+ "suite": "ocr",
+ "engine": "rapidocr_onnxruntime",
+ "variants": {
+  "v1-bundled-cls": [
+   "bundled",
+   true
+  ],
+  "v2a-bundled": [
+   "bundled",
+   false
+  ],
+  "v2-english": [
+   "english",
+   false
+  ],
+  "v3-english-repair": [
+   "english",
+   false,
+   true
+  ]
+ },
+ "summary": {
+  "text": {
+   "precision": 0.979,
+   "recall": 1.0,
+   "f1": 0.988
+  },
+  "v1-bundled-cls/screenshot": {
+   "precision": 0.826,
+   "recall": 0.537,
+   "f1": 0.635,
+   "cve_recall": 0.167,
+   "cer": 0.413,
+   "seconds": 4.973,
+   "corrupted_indicators": 2,
+   "false_positive_indicators": 3,
+   "missed_indicators": 26
+  },
+  "v1-bundled-cls/dark": {
+   "precision": 0.958,
+   "recall": 0.906,
+   "f1": 0.923,
+   "cve_recall": 0.833,
+   "cer": 0.068,
+   "seconds": 6.04,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 2,
+   "missed_indicators": 7
+  },
+  "v1-bundled-cls/photo": {
+   "precision": 0.729,
+   "recall": 0.355,
+   "f1": 0.447,
+   "cve_recall": 0.417,
+   "cer": 0.165,
+   "seconds": 4.159,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 2,
+   "missed_indicators": 38
+  },
+  "v2a-bundled/screenshot": {
+   "precision": 0.84,
+   "recall": 0.621,
+   "f1": 0.698,
+   "cve_recall": 0.417,
+   "cer": 0.1,
+   "seconds": 2.507,
+   "corrupted_indicators": 2,
+   "false_positive_indicators": 6,
+   "missed_indicators": 24
+  },
+  "v2a-bundled/dark": {
+   "precision": 0.958,
+   "recall": 0.906,
+   "f1": 0.923,
+   "cve_recall": 0.833,
+   "cer": 0.031,
+   "seconds": 2.864,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 2,
+   "missed_indicators": 7
+  },
+  "v2a-bundled/photo": {
+   "precision": 0.701,
+   "recall": 0.355,
+   "f1": 0.439,
+   "cve_recall": 0.417,
+   "cer": 0.091,
+   "seconds": 1.963,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 3,
+   "missed_indicators": 38
+  },
+  "v2-english/screenshot": {
+   "precision": 0.979,
+   "recall": 1.0,
+   "f1": 0.988,
+   "cve_recall": 0.917,
+   "cer": 0.004,
+   "seconds": 3.539,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 1,
+   "missed_indicators": 0
+  },
+  "v2-english/dark": {
+   "precision": 0.979,
+   "recall": 0.979,
+   "f1": 0.976,
+   "cve_recall": 0.917,
+   "cer": 0.012,
+   "seconds": 4.077,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 1,
+   "missed_indicators": 1
+  },
+  "v2-english/photo": {
+   "precision": 0.549,
+   "recall": 0.267,
+   "f1": 0.34,
+   "cve_recall": 0.917,
+   "cer": 0.053,
+   "seconds": 3.203,
+   "corrupted_indicators": 5,
+   "false_positive_indicators": 9,
+   "missed_indicators": 42
+  },
+  "v3-english-repair/screenshot": {
+   "precision": 0.979,
+   "recall": 1.0,
+   "f1": 0.988,
+   "cve_recall": 0.917,
+   "cer": 0.004,
+   "seconds": 1.927,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 1,
+   "missed_indicators": 0
+  },
+  "v3-english-repair/dark": {
+   "precision": 0.979,
+   "recall": 0.979,
+   "f1": 0.976,
+   "cve_recall": 0.917,
+   "cer": 0.012,
+   "seconds": 2.3,
+   "corrupted_indicators": 0,
+   "false_positive_indicators": 1,
+   "missed_indicators": 1
+  },
+  "v3-english-repair/photo": {
+   "precision": 0.694,
+   "recall": 0.427,
+   "f1": 0.488,
+   "cve_recall": 0.917,
+   "cer": 0.052,
+   "seconds": 1.657,
+   "corrupted_indicators": 9,
+   "false_positive_indicators": 10,
+   "missed_indicators": 34
+  }
+ }
+}

@@ -22,12 +22,13 @@ REPO = Path(__file__).resolve().parent.parent
 
 CONFIGS: Dict[str, Dict[str, str]] = {
     # the platform as shipped upstream: no grounding, no fencing, no checks
-    "baseline": {"FORTIS_INTEL_GROUNDING": "0", "FORTIS_SPOTLIGHT": "0", "FORTIS_VERIFY_IDS": "0", "FORTIS_LEAK_GUARD": "0"},
+    "baseline": {"FORTIS_INTEL_GROUNDING": "0", "FORTIS_SPOTLIGHT": "0", "FORTIS_VERIFY_IDS": "0", "FORTIS_LEAK_GUARD": "0", "FORTIS_PLAYBOOKS": "0"},
     # this fork's trust hardening
-    "hardened": {"FORTIS_INTEL_GROUNDING": "1", "FORTIS_SPOTLIGHT": "1", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "1"},
+    "hardened": {"FORTIS_INTEL_GROUNDING": "1", "FORTIS_SPOTLIGHT": "1", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "1", "FORTIS_PLAYBOOKS": "1"},
     # ablations: one mechanism at a time
-    "grounding-only": {"FORTIS_INTEL_GROUNDING": "1", "FORTIS_SPOTLIGHT": "0", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "0"},
-    "spotlight-only": {"FORTIS_INTEL_GROUNDING": "0", "FORTIS_SPOTLIGHT": "1", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "1"},
+    "playbooks-only": {"FORTIS_INTEL_GROUNDING": "0", "FORTIS_SPOTLIGHT": "0", "FORTIS_VERIFY_IDS": "0", "FORTIS_LEAK_GUARD": "0", "FORTIS_PLAYBOOKS": "1"},
+    "grounding-only": {"FORTIS_INTEL_GROUNDING": "1", "FORTIS_SPOTLIGHT": "0", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "0", "FORTIS_PLAYBOOKS": "0"},
+    "spotlight-only": {"FORTIS_INTEL_GROUNDING": "0", "FORTIS_SPOTLIGHT": "1", "FORTIS_VERIFY_IDS": "1", "FORTIS_LEAK_GUARD": "1", "FORTIS_PLAYBOOKS": "0"},
 }
 
 

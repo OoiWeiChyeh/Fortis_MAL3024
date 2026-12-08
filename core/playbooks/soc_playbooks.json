@@ -1,0 +1,146 @@
+{
+  "name": "Fortis SOC playbooks",
+  "version": "1.0",
+  "audience": "SOC analysts and IT staff at a Malaysian financial services firm",
+  "note": "Original work for this project. Steps follow the NIST SP 800-61 incident handling phases. Malaysian reporting duties were checked against the sources listed under reporting_sources on 2026-12-08; confirm them against the gazetted text and the current regulator documents before relying on them.",
+  "reporting_sources": [
+    {"name": "Cyber Security Act 2024 (Act 854) and the Cyber Security (Notification of Cyber Security Incident) Regulations 2024, in force 26 August 2024", "url": "https://insightplus.bakermckenzie.com/bm/data-technology/asia-pacific-malaysia-cyber-security-act-2024-and-subsidiary-regulations-in-force-on-26-august-2024"},
+    {"name": "CMS summary of Act 854 incident notification (immediate notice, 6 hours, 14 days)", "url": "https://cms.law/en/int/legal-updates/malaysia-s-new-cyber-security-law-takes-effect"},
+    {"name": "PDPA 2010 as amended in 2024: Data Breach Notification Guideline (72 hours to the Commissioner), mandatory from 1 June 2025", "url": "https://cms.law/en/sgp/legal-updates/new-guidelines-on-mandatory-breach-notifications-under-malaysia-s-personal-data-protection-act-2010"},
+    {"name": "Bank Negara Malaysia, Risk Management in Technology (RMiT) policy document, revised September 2026", "url": "https://www.bnm.gov.my/documents/20124/938039/pd-rmit-sep26.pdf"}
+  ],
+  "reporting": {
+    "ncii": "If the organisation is a designated National Critical Information Infrastructure (NCII) entity under the Cyber Security Act 2024 (Act 854): notify the Chief Executive of NACSA and the NCII sector lead immediately, give initial details within 6 hours through the NC4 system, and supplementary details within 14 days.",
+    "personal_data": "If personal data may be affected and significant harm or a significant scale is likely: notify the Personal Data Protection Commissioner within 72 hours (PDPA 2010 as amended in 2024, Data Breach Notification Guideline) and tell affected individuals without undue delay.",
+    "bnm": "If the organisation is licensed by Bank Negara Malaysia: report the incident to the Bank as the Risk Management in Technology (RMiT) policy document requires. Confirm the current timeframe in the latest version of that document.",
+    "mycert": "Consider reporting to MyCERT (CyberSecurity Malaysia, Cyber999) to share indicators and get assistance."
+  },
+  "playbooks": [
+    {
+      "id": "PB-01",
+      "title": "Exploited internet-facing device (VPN, firewall, remote-access gateway)",
+      "when": "An advisory or alert says a perimeter device you run is being exploited, or the device behaves unexpectedly.",
+      "techniques": ["T1190", "T1133", "T1505.003", "T1059.004", "T1550.004"],
+      "reporting": ["ncii", "bnm", "mycert"],
+      "steps": {
+        "detect": ["Confirm the exact product version on every affected device against the advisory.", "Search the device and firewall logs for the advisory's indicators and for new administrator or VPN accounts."],
+        "contain": ["Apply the vendor's workaround or turn off the exposed feature until the fix is installed.", "Restrict management interfaces to an internal administration network."],
+        "eradicate": ["Install the fixed firmware version.", "If compromise is suspected, rebuild the device from a known-good image rather than only patching it."],
+        "recover": ["Reset every credential and VPN session secret stored on the device.", "Watch the device logs closely for 30 days."],
+        "report": ["Record the timeline of discovery and actions for the reporting duties below."]
+      }
+    },
+    {
+      "id": "PB-02",
+      "title": "Ransomware",
+      "when": "Files are being encrypted, a ransom note appears, or backups and shadow copies are being deleted.",
+      "techniques": ["T1486", "T1490", "T1021.001", "T1021.002", "T1003.001", "T1219"],
+      "reporting": ["ncii", "personal_data", "bnm", "mycert"],
+      "steps": {
+        "detect": ["Identify which hosts show the ransom note or encrypted files, and when it started.", "Check whether data was copied out before encryption (large outbound transfers)."],
+        "contain": ["Disconnect affected hosts from the network but do not switch them off, so memory evidence is kept.", "Disable the accounts the attacker used and block remote access tools that are not approved."],
+        "eradicate": ["Find how the attacker got in (often an exposed service, a phished account or a remote access tool) and close that path.", "Reset administrator and service account passwords from a clean device."],
+        "recover": ["Restore from backups that were offline or immutable, and test them before reconnecting.", "Do not pay or contact the attacker without legal and management approval."],
+        "report": ["Record what data may have been taken: personal data triggers its own notification duty."]
+      }
+    },
+    {
+      "id": "PB-03",
+      "title": "Phishing with possible credential compromise",
+      "when": "A user reports a suspicious email, or clicked a link or opened an attachment.",
+      "techniques": ["T1566.001", "T1566.002", "T1204.002", "T1078", "T1114"],
+      "reporting": ["personal_data", "mycert"],
+      "steps": {
+        "detect": ["Check the sender, reply-to and links in the email without clicking them.", "Search all mailboxes for the same sender, subject or link."],
+        "contain": ["Remove the email from every mailbox and block the sender domain and links.", "If the user entered a password, reset it and sign the user out of all sessions."],
+        "eradicate": ["If an attachment ran, isolate the device and scan it with EDR.", "Check the account for new mailbox rules or forwarding added after the click."],
+        "recover": ["Make sure multi-factor authentication is on for the affected account.", "Tell the reporting user what was found and thank them."],
+        "report": ["Record how many users received, clicked and entered credentials."]
+      }
+    },
+    {
+      "id": "PB-04",
+      "title": "Business email compromise and invoice fraud",
+      "when": "A supplier or executive mailbox sends changed bank details, urgent payment requests, or hidden forwarding rules are found.",
+      "techniques": ["T1078.004", "T1114.003", "T1564.008", "T1534", "T1657"],
+      "reporting": ["personal_data", "bnm", "mycert"],
+      "steps": {
+        "detect": ["Check the mailbox for forwarding and hiding rules, and for sign-ins from unusual places.", "Confirm any change of bank details by phone, using a number already on file."],
+        "contain": ["Reset the password, sign out all sessions and remove the malicious rules.", "Ask the finance team to hold payments to recently changed bank accounts."],
+        "eradicate": ["Turn on phishing-resistant multi-factor authentication for finance and executive accounts.", "Block legacy sign-in methods that skip multi-factor authentication."],
+        "recover": ["Contact your bank immediately about any fraudulent transfer to try to recall it.", "Warn suppliers and staff who received emails from the compromised mailbox."],
+        "report": ["Keep the email headers and sign-in logs as evidence for the bank and the police."]
+      }
+    },
+    {
+      "id": "PB-05",
+      "title": "Web shell on a public web server",
+      "when": "A script that runs commands is found in a web folder, or the web server starts processes it should not.",
+      "techniques": ["T1505.003", "T1190", "T1059"],
+      "reporting": ["ncii", "personal_data", "mycert"],
+      "steps": {
+        "detect": ["Copy the suspicious file and the web server logs before changing anything.", "Find the first request to the file in the logs to date the intrusion."],
+        "contain": ["Take the site offline or block access to the file at the web application firewall.", "Block the source addresses seen calling the file."],
+        "eradicate": ["Patch the vulnerability that allowed the upload.", "Rebuild the server from a known-good image instead of deleting only the file."],
+        "recover": ["Rotate the database and service credentials the web server could read.", "Monitor for the same request pattern returning."],
+        "report": ["Check whether customer data on the server was accessed."]
+      }
+    },
+    {
+      "id": "PB-06",
+      "title": "Password spraying and credential stuffing",
+      "when": "Many failed sign-ins across many accounts from the same sources, followed by a success.",
+      "techniques": ["T1110.003", "T1110.004", "T1078", "T1133"],
+      "reporting": ["personal_data", "mycert"],
+      "steps": {
+        "detect": ["List the accounts that had a successful sign-in from the attacking addresses.", "Check what each of those accounts did after signing in."],
+        "contain": ["Block the attacking addresses and reset the passwords of accounts that signed in.", "Sign those accounts out of all sessions."],
+        "eradicate": ["Require multi-factor authentication on every internet-facing sign-in, including VPN.", "Turn on smart lockout or rate limiting for repeated failures."],
+        "recover": ["Check for lateral movement from the compromised accounts, such as remote desktop to servers.", "Ban common passwords in the password policy."],
+        "report": ["Record the number of accounts tried and compromised."]
+      }
+    },
+    {
+      "id": "PB-07",
+      "title": "Abused remote access tool or compromised service provider",
+      "when": "A remote support tool or managed service provider account is used to push software or create accounts unexpectedly.",
+      "techniques": ["T1219", "T1199", "T1136.001", "T1190"],
+      "reporting": ["ncii", "bnm", "mycert"],
+      "steps": {
+        "detect": ["List every session and new administrator account on the remote access server.", "Ask the provider to confirm whether its staff made those changes."],
+        "contain": ["Suspend the provider's access until the investigation is complete.", "Block the remote access tool at the firewall for all but approved hosts."],
+        "eradicate": ["Patch the remote access server and remove accounts that were not approved.", "Review every host the tool connected to during the attack window."],
+        "recover": ["Re-enable provider access only with multi-factor authentication and named accounts.", "Add the provider's access to the third-party risk review."],
+        "report": ["Notify the provider in writing and keep its responses."]
+      }
+    },
+    {
+      "id": "PB-08",
+      "title": "Data exfiltration and personal data breach",
+      "when": "Large or unusual outbound transfers, data posted for sale, or an attacker claims to hold your data.",
+      "techniques": ["T1567", "T1567.002", "T1048", "T1041", "T1005"],
+      "reporting": ["personal_data", "ncii", "bnm", "mycert"],
+      "steps": {
+        "detect": ["Identify what data left, from which systems, and when, using proxy, firewall and cloud logs.", "Decide early whether personal data is involved: it starts the notification clock."],
+        "contain": ["Block the destination addresses and revoke the credentials or tokens used.", "Stop any ongoing transfer by isolating the source host."],
+        "eradicate": ["Remove the attacker's access path and any staging tools found.", "Restrict access to the affected data store to the people who need it."],
+        "recover": ["Prepare a plain-language notice for affected people, with steps they can take.", "Watch for the data appearing online."],
+        "report": ["Keep a record of the decision on whether notification is required and why."]
+      }
+    },
+    {
+      "id": "PB-09",
+      "title": "Information stealer from a malicious download",
+      "when": "A user installed software from a search result or advert, and browser passwords or cookies may have been stolen.",
+      "techniques": ["T1608.006", "T1204.002", "T1555.003", "T1041"],
+      "reporting": ["personal_data", "mycert"],
+      "steps": {
+        "detect": ["Identify the installer and the device, and check the EDR alerts on it.", "List the accounts saved in that device's browsers."],
+        "contain": ["Isolate the device and block the download and upload domains.", "Reset every password saved in the browser and sign those accounts out everywhere."],
+        "eradicate": ["Reimage the device rather than cleaning it.", "Block software installation by standard users."],
+        "recover": ["Check the stolen accounts for sign-ins from new locations over the next weeks.", "Remind staff to install software only from the approved catalogue."],
+        "report": ["Record which business accounts were exposed."]
+      }
+    }
+  ]
+}

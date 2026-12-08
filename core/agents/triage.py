@@ -81,6 +81,8 @@ class TriageResult:
     steps: List[Step] = field(default_factory=list)
     markdown: str = ""
     guidance: Dict = field(default_factory=dict)
+    playbooks: List[Dict] = field(default_factory=list)
+    client_sector: str = ""
 
     def to_dict(self) -> Dict:
         d = asdict(self)
@@ -449,6 +451,14 @@ async def triage(text: str, *, llm: Optional[LLM] = None, inventory: Optional[Li
     step("narrative + verify", "LLM + grounding.verify_text", t0,
          ("repaired once; " if r.repaired else "") + (f"{len(r.verification['issues_after'])} issue(s) remain"
                                                     if r.verification["issues_after"] else "all identifiers verified"))
+    from .. import playbooks as pbs
+
+    t0 = time.perf_counter()
+    chosen = pbs.select_for_techniques([t["id"] for t in r.techniques], k=2)
+    r.playbooks = [{"id": p["id"], "title": p["title"], "score": p["score"]} for p in chosen]
+    step("playbook", "technique metadata match", t0,
+         ", ".join(f"{p['id']} (score {p['score']:g})" for p in chosen) or "no playbook matches these techniques")
+    r.client_sector = sector
     r.guidance = plain_guidance(r)
     r.markdown = render_markdown(r)
     return r
@@ -502,6 +512,21 @@ def render_markdown(r: TriageResult, links: Optional[Dict[str, str]] = None) -> 
     if r.iocs:
         out += [f"### Indicators ({len(r.iocs)}, defanged)", "", "| Type | Indicator | Notes |", "|---|---|---|"]
         out += [f"| {i['type']} | `{defang(i['value'], i['type'])}` | {_cell(', '.join(i.get('notes', [])))} |" for i in r.iocs]
+        out.append("")
+    if r.playbooks:
+        from .. import playbooks as pbs
+
+        first = pbs.by_id(r.playbooks[0]["id"])
+        out += [f"### Response playbook: {first['id']} {first['title']}", "",
+                "_Chosen by matching this advisory's ATT&CK techniques to the Fortis SOC playbooks._", ""]
+        for ph in ("contain", "eradicate", "recover"):
+            out += [f"- **{ph.capitalize()}:** {s}" for s in first["steps"].get(ph, [])]
+        rep = pbs.load()["reporting"]
+        duties = pbs.duties_for(first, financial=r.client_sector == "financial")
+        if duties:
+            out += ["", "**Reporting duties (Malaysia)**", ""] + [f"- {rep[d]}" for d in duties]
+        if len(r.playbooks) > 1:
+            out += ["", f"_Also relevant: {r.playbooks[1]['id']} {r.playbooks[1]['title']}._"]
         out.append("")
     if links:
         out += ["### Exports", ""] + [f"- [{k}]({u})" for k, u in links.items()] + [""]

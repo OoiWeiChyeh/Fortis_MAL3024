@@ -141,7 +141,32 @@ class Orchestrator:
             return self._triage_cmd(t[len("/triage"):])
         if low.startswith("/iocs"):
             return self._iocs_cmd(t[len("/iocs"):])
+        if low.startswith("/watch"):
+            return self._watch_cmd(t[len("/watch"):])
         return None
+
+    def _watch_cmd(self, body: str) -> str:
+        """/watch [download] [since YYYY-MM-DD] [dry-run]: KEV watch agent."""
+        from datetime import date
+        from core.agents import kev_watch
+
+        words = body.lower().split()
+        since = None
+        m = re.search(r"since\s+(\d{4}-\d{2}-\d{2})", body, re.I)
+        if m:
+            try:
+                since = date.fromisoformat(m.group(1)).isoformat()
+            except ValueError:
+                return "Usage: `/watch [download] [since YYYY-MM-DD] [dry-run]`. The date was not valid."
+        elif any(w not in ("download", "dry-run", "local") for w in words):
+            return ("Usage: `/watch [download] [since YYYY-MM-DD] [dry-run]` - checks newly exploited vulnerabilities "
+                    "(CISA KEV) against every engagement's asset inventory and adds alerts to the priority queue.")
+        try:
+            r = kev_watch.run_watch(source="download" if "download" in words else "local", since=since,
+                                    dry_run="dry-run" in words)
+        except OSError as e:
+            return f"Could not fetch the CISA KEV feed ({e.__class__.__name__}). The local catalogue is unchanged."
+        return kev_watch.render_report(r)
 
     def _iocs_cmd(self, body: str) -> str:
         from core.intel.enrich import enrich_text, catalogue_versions

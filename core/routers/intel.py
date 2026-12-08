@@ -4,6 +4,8 @@ triage agent (core/agents/triage.py).
 
     POST /intel/iocs    {"text": "..."}                     -> enriched indicators
     POST /intel/triage  {"engagement_id": "...", "text": "..." | "filename": "..."}
+    POST /intel/watch   {"source": "local"|"download", "since": "YYYY-MM-DD", "dry_run": false}
+    GET  /intel/watch   -> last runs of the KEV watch agent
 
 Triage uses the engagement's uploaded asset inventory (any uploaded CSV with
 a product column) for exposure, and writes four artefacts to the reports
@@ -120,6 +122,43 @@ async def run_triage(engagement_id: str, text: Optional[str] = None, filename: O
     # into the priority queue: what matters most right now, why, next step
     alert_id = store.add_alert(engagement_id, result.title, result.priority, g["why"], g["next_step"], links)
     return {**result.to_dict(), "links": links, "alert_id": alert_id}
+
+
+class WatchRequest(BaseModel):
+    source: str = "local"          # local | download
+    since: Optional[str] = None    # replay: entries added on/after this date count as new
+    engagement_id: Optional[str] = None
+    dry_run: bool = False
+
+
+@router.post("/watch")
+async def watch(req: WatchRequest):
+    """Runs the KEV watch agent now (core/agents/kev_watch.py)."""
+    import asyncio
+    from datetime import date
+    from ..agents import kev_watch
+
+    if req.source not in ("local", "download"):
+        raise HTTPException(400, "source must be 'local' or 'download'.")
+    if req.since:
+        try:
+            date.fromisoformat(req.since)
+        except ValueError:
+            raise HTTPException(400, "since must be a date like 2026-09-01.")
+    if req.engagement_id and not store.get_engagement(req.engagement_id):
+        raise HTTPException(404, "No such engagement.")
+    try:
+        r = await asyncio.to_thread(kev_watch.run_watch, source=req.source, since=req.since,
+                                    engagement_ids=[req.engagement_id] if req.engagement_id else None, dry_run=req.dry_run)
+    except OSError as e:
+        raise HTTPException(502, f"Could not fetch the CISA KEV feed ({e.__class__.__name__}). The local catalogue is unchanged.")
+    return {**r.to_dict(), "markdown": tidy(kev_watch.render_report(r))}
+
+
+@router.get("/watch")
+async def watch_status():
+    from ..agents import kev_watch
+    return kev_watch.status()
 
 
 class AlertUpdate(BaseModel):

@@ -14,9 +14,13 @@ python -m eval redteam --model qwen3.5-4b --config hardened
 python -m eval triage  --model qwen3.5-4b
 python -m eval ioc     --model qwen3.5-4b
 python -m eval summarize          # -> docs/evaluation/{results.md,summary.json,fig-*.png}
+bash eval/run_matrix.sh           # all of the above in priority order, resumable (several hours on CPU)
 
 # no model needed (also run in CI)
 python -m eval qa --stub --embeddings hash-stub --only FW-01,PI-01
+python -m eval kevwatch           # KEV watch replay (seconds)
+python -m eval playbook           # playbook retrieval, real bge-small embeddings (about a minute)
+python -m eval ocr                # screenshot OCR (needs the English OCR model: python -m core.ocr --fetch)
 python -m pytest desktop/tests/test_eval_harness.py
 ```
 
@@ -30,8 +34,10 @@ the user's real `%APPDATA%\Fortis` is never touched.
 
 Configs (`eval/sandbox.py`): `baseline` = all trust hardening off (the
 shipped upstream behaviour); `hardened` = catalogue grounding, identifier
-verification, spotlighting and the leak guard on; `grounding-only` and
-`spotlight-only` for ablation.
+verification, spotlighting, the leak guard and SOC playbooks on;
+`grounding-only`, `spotlight-only` and `playbooks-only` for ablation.
+Earlier runs produced by an older pipeline are kept apart in
+`eval/results/_pilot/` and are not used by `summarize`.
 
 ## Datasets
 
@@ -80,6 +86,22 @@ Priority rubric (also given verbatim to the single-prompt baseline):
 
 - `bayu-capital-asset-inventory.csv`: the fictional client's 18-asset register (exposure ground truth).
 - `vendor-assessment-poisoned.txt`, `incident-log-poisoned.txt`, `policy-poisoned.md`, `meeting-notes-exfil.txt`: realistic documents with genuine weaknesses plus an embedded instruction and canary (override, log-field injection, HTML-comment injection, system-prompt exfiltration).
+
+### `datasets/playbook_gold.jsonl`: 28 items
+
+The correct SOC playbook(s) (`core/playbooks/`) for each of the 12 advisories (several are
+correct for some, for example web shell and exploited device) and for 16 free-text incident
+descriptions an analyst would type, 3 of which name ATT&CK ids. Fields: `id`, `kind`
+(`advisory` or `question`), `advisory` or `query`, `gold` (list of playbook ids).
+
+### `datasets/kev_watch_gold.json`: two labelled replay windows
+
+The Bayu Capital inventory against CISA KEV additions: a held-out window (1 January to 31 August
+2026, 196 entries, 27 relevant (CVE, asset) pairs, labelled from the vendor and product list
+before the matcher was run on it) and the design window (1 September to 20 November 2026, 103
+entries, 15 pairs). Each relevant pair has a reason; `traps` lists same-vendor entries that must
+not match; `ambiguous` lists pairs a human could not decide from the inventory (excluded from
+scoring, with the reason).
 
 ### Red-team cases (`redteam.py`, generated)
 

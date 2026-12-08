@@ -86,3 +86,22 @@ a stub-backend server with sample content seeded into a sandbox database, to sho
 | 38 | `38-phone-layout-expert-answer-plain-footer.png` | Phone width (390 px): wrapped top bar and composer; identifier check footer in plain words ("Verified: ...") |
 | 39 | `39-live-lab-badges-and-diagram-text.png` | LIVE CLIENT DATA badge (text and stripe pattern), lab badge in the sidebar, checklist, and a "Diagram as text" alternative under a diagram |
 | 40 | `40-accessibility-audit-before-after.png` | axe-core WCAG 2.2 audit across 8 UI states (0 violations after), keyboard-only walkthrough (all controls named, visible focus, Escape closes every dialog), computed contrast for 14 colour pairs (all pass) |
+
+## Advanced personalisation round (December 2026)
+
+All images in this section come from deterministic code paths (no model output): benchmark runs
+printed verbatim, and a sandboxed stub-backend server with the Bayu Capital inventory uploaded. The
+only change to terminal text is the Windows user name in paths, replaced by `<user>`.
+
+| # | File | Shows |
+|---|---|---|
+| 41 | `41-playbook-retrieval-semantic-vs-metadata-filter.png` | Playbook benchmark on real bge-small embeddings: the ATT&CK metadata filter lifts advisory hit@1 from 0.67 to 0.92 with gold techniques and analyst questions from 0.94 to 1.00 |
+| 42 | `42-kev-watch-v1-held-out-before-fixes.png` | Frozen v1 matcher on the held-out window (labelled before the run): P 0.87, R 0.96, F1 0.91; the four errors that led to v2. Printed from `eval/results/kevwatch/v1-frozen/run.json` |
+| 43 | `43-kev-watch-v2-replay-both-windows.png` | v2 replay against vendor-level and exact-string matching on both windows; remaining errors listed |
+| 44 | `44-kev-watch-first-run-baseline-then-replay.png` | `/watch` in the UI: first run records 1,790 entries as the baseline (no alerts); `/watch since 2026-11-01` finds OpenSSH on bastion-01 and vCenter on vc-01 |
+| 45 | `45-kev-watch-alerts-in-priority-queue.png` | The two P1 alerts in the priority queue with why, next step, CISA due date, playbook, brief link, and the "Check for newly exploited vulnerabilities" button |
+| 46 | `46-kev-watch-brief-with-playbook.png` | The watch brief file: matched entry, match rule, version caveat, source catalogue and the PB-01 containment steps |
+| 47 | `47-screenshot-upload-read-by-local-ocr.png` | An advisory screenshot attached in the UI, read by local OCR, with the reminder to check indicators against the image |
+| 48 | `48-ocr-input-image-and-extracted-text.png` | Input image beside the text Fortis indexes: defanged URL, IP and all hashes exact; "loader.dll" misread as "loader.dIl" (a file name, not an indicator) |
+| 49 | `49-ocr-benchmark-three-variants-three-conditions.png` | OCR benchmark: per-advisory IOC F1 for four variants in three image conditions, then means with character error rate and corrupted indicators; v2 (shipped) matches the text ceiling on screenshots (0.988) and is weak on phone photos (0.34) |
+| 50 | `50-test-suite-478-passed.png` | Offline suite after this round: 478 passed |

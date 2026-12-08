@@ -1,0 +1,282 @@
+{
+ "name": "KEV watch replay: Bayu Capital inventory against CISA KEV additions in 2026",
+ "inventory": "docs/bayu-capital-asset-inventory.csv",
+ "catalogue": "core/intel/data/cisa_kev.json (catalogVersion 2026.11.20)",
+ "labelling_rule": "A (CVE, asset) pair is relevant when the KEV entry concerns the product the asset runs, judged from the entry's vendor, product and description by a human reader. Version ranges are not judged (the inventory match only says the client runs the product). Products the client may run but did not list (for example Microsoft Office) are not relevant: the inventory is the ground truth. Pairs marked ambiguous are left out of scoring.",
+ "windows": [
+  {
+   "name": "held-out",
+   "from": "2026-01-01",
+   "to": "2026-08-31",
+   "note": "Labelled from the vendor and product list before the matcher was run on it; the first run's scores are the unbiased estimate.",
+   "relevant": {
+    "CVE-2026-20805": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Desktop Window Manager."
+    },
+    "CVE-2026-21510": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Shell."
+    },
+    "CVE-2026-21513": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "MSHTML, listed under product Windows."
+    },
+    "CVE-2026-21519": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Desktop Window Manager."
+    },
+    "CVE-2026-21525": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Remote Access Connection Manager."
+    },
+    "CVE-2026-21533": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Remote Desktop Services."
+    },
+    "CVE-2008-0015": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Video ActiveX control; old, but the inventory match does not judge versions."
+    },
+    "CVE-2023-36424": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Common Log File System driver."
+    },
+    "CVE-2025-60710": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows link following."
+    },
+    "CVE-2026-32202": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Shell."
+    },
+    "CVE-2008-4250": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Server service."
+    },
+    "CVE-2026-68820": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Windows Ancillary Function Driver for WinSock."
+    },
+    "CVE-2026-33824": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Internet Key Exchange (IKE) Service Extensions, a Windows service; the KEV product field does not say Windows."
+    },
+    "CVE-2023-21529": {
+     "assets": [
+      "exch-01"
+     ],
+     "why": "Exchange Server."
+    },
+    "CVE-2026-42897": {
+     "assets": [
+      "exch-01"
+     ],
+     "why": "Exchange Server OWA; the KEV product field says only 'Microsoft'."
+    },
+    "CVE-2019-1068": {
+     "assets": [
+      "sql-core-01"
+     ],
+     "why": "SQL Server."
+    },
+    "CVE-2024-37079": {
+     "assets": [
+      "vc-01"
+     ],
+     "why": "VMware vCenter Server."
+    },
+    "CVE-2026-59310": {
+     "assets": [
+      "vc-01"
+     ],
+     "why": "VMware vCenter."
+    },
+    "CVE-2026-24858": {
+     "assets": [
+      "fgt-branch-jb",
+      "fgt-branch-pg"
+     ],
+     "why": "Fortinet Multiple Products; the description names FortiOS."
+    },
+    "CVE-2025-68686": {
+     "assets": [
+      "fgt-branch-jb",
+      "fgt-branch-pg"
+     ],
+     "why": "FortiOS."
+    },
+    "CVE-2026-3055": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "NetScaler ADC."
+    },
+    "CVE-2026-8452": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "NetScaler ADC and Gateway."
+    },
+    "CVE-2024-1708": {
+     "assets": [
+      "msp-remote-01"
+     ],
+     "why": "ScreenConnect."
+    },
+    "CVE-2026-0300": {
+     "assets": [
+      "fw-edge-01"
+     ],
+     "why": "PAN-OS."
+    },
+    "CVE-2026-0257": {
+     "assets": [
+      "fw-edge-01"
+     ],
+     "why": "PAN-OS."
+    }
+   },
+   "traps": {
+    "CVE-2008-4128": "Cisco IOS 12.4 (classic IOS), not the IOS XE that core-sw-01 runs.",
+    "CVE-2026-35616": "Fortinet FortiClient EMS, not FortiOS.",
+    "CVE-2026-25089": "Fortinet FortiSandbox, not FortiOS.",
+    "CVE-2026-22719": "Broadcom VMware Aria Operations, not vCenter.",
+    "CVE-2024-43468": "Microsoft Configuration Manager, not in the inventory.",
+    "CVE-2026-21509": "Microsoft Office, not in the inventory."
+   },
+   "ambiguous": {
+    "CVE-2026-33825": "Microsoft Defender: ships with Windows Server 2022, but the inventory names CrowdStrike Falcon as the EDR, so Defender may be passive or removed.",
+    "CVE-2026-41091": "Microsoft Defender, as above.",
+    "CVE-2026-45498": "Microsoft Defender, as above.",
+    "CVE-2009-1537": "DirectX: a Windows component, but this flaw is in a codec absent from current server builds.",
+    "CVE-2010-0249": "Internet Explorer: retired, not present on Windows Server 2022 by default.",
+    "CVE-2010-0806": "Internet Explorer, as above.",
+    "CVE-2026-56155": "AD FS: a Windows Server role; not known whether dc01 runs it."
+   }
+  },
+  {
+   "name": "design",
+   "from": "2026-09-01",
+   "to": "2026-11-20",
+   "note": "The matcher rules were written while reading this window, so scores on it are optimistic.",
+   "relevant": {
+    "CVE-2026-81963": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Microsoft Windows privilege escalation; dc01 runs Windows Server 2022."
+    },
+    "CVE-2026-85880": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Microsoft Windows ALPC overflow; dc01 runs Windows Server 2022."
+    },
+    "CVE-2026-96951": {
+     "assets": [
+      "dc01"
+     ],
+     "why": "Microsoft Windows Shell command injection; dc01 runs Windows Server 2022."
+    },
+    "CVE-2025-25249": {
+     "assets": [
+      "fgt-branch-jb",
+      "fgt-branch-pg"
+     ],
+     "why": "Fortinet Multiple Products; the description names FortiOS."
+    },
+    "CVE-2025-61624": {
+     "assets": [
+      "fgt-branch-jb",
+      "fgt-branch-pg"
+     ],
+     "why": "Fortinet Multiple Products; the description names FortiOS."
+    },
+    "CVE-2026-19490": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "Citrix NetScaler ADC and Gateway authentication bypass."
+    },
+    "CVE-2026-88771": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "Citrix NetScaler."
+    },
+    "CVE-2026-88772": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "Citrix NetScaler."
+    },
+    "CVE-2026-88779": {
+     "assets": [
+      "adc-dmz-01"
+     ],
+     "why": "Citrix NetScaler."
+    },
+    "CVE-2026-84869": {
+     "assets": [
+      "msp-remote-01"
+     ],
+     "why": "ConnectWise ScreenConnect, the MSP remote support server."
+    },
+    "CVE-2026-0322": {
+     "assets": [
+      "fw-edge-01"
+     ],
+     "why": "Palo Alto Networks PAN-OS code injection."
+    },
+    "CVE-2026-123158": {
+     "assets": [
+      "bastion-01"
+     ],
+     "why": "OpenSSH authentication bypass; bastion-01 runs OpenSSH."
+    },
+    "CVE-2026-123890": {
+     "assets": [
+      "vc-01"
+     ],
+     "why": "Broadcom VMware vCenter authentication bypass; vc-01 runs vCenter Server (vendor renamed after the Broadcom acquisition)."
+    }
+   },
+   "traps": {
+    "CVE-2026-124194": "Microsoft Office: same vendor as dc01, exch-01 and sql-core-01, but no Office asset is listed.",
+    "CVE-2026-65660": "Microsoft SharePoint: same vendor, product not run.",
+    "CVE-2026-104286": "Fortinet FortiMail: same vendor as the FortiOS branch firewalls, different product.",
+    "CVE-2026-41709": "Broadcom VMware ESX: same vendor as vc-01, but the hypervisor is not in the inventory.",
+    "CVE-2026-111560": "Barracuda Multiple Products: the description mentions an Application Delivery Controller (ADC), which must not match the Citrix NetScaler ADC.",
+    "CVE-2026-76461": "Cisco Secure Email Gateway: same vendor as core-sw-01 (IOS XE), different product. Six other Cisco entries in the window are the same trap."
+   },
+   "ambiguous": {}
+  }
+ ]
+}

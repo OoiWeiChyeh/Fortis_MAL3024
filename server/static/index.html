@@ -58,6 +58,9 @@ fieldset.env-choice legend { font-size: 13px; font-weight: 600; padding: 0 4px; 
 .q-item p { margin: 4px 0; font-size: 13px; }
 .q-meta { color: var(--muted); font-size: 12px; }
 .q-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.q-links a { margin-right: 12px; }
+.q-watch { margin: 0 0 12px; }
+.q-watch p { margin: 6px 0 0; }
 .prio { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; padding: 2px 9px 2px 6px; border-radius: 999px; border: 1px solid; }
 .prio svg { width: 12px; height: 12px; }
 .prio.p1 { color: #fecaca; border-color: #f87171; } .prio.p2 { color: #fde68a; border-color: #fbbf24; }
@@ -522,10 +525,14 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <h3 id="dlg-queue-title">Priority queue</h3>
     <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
   </div>
-  <p id="dlg-queue-intro" class="dlg-intro">Triaged advisories, most urgent first. Each one says why it matters and the one next step. Use /triage in an engagement to add one.</p>
+  <p id="dlg-queue-intro" class="dlg-intro">Triaged advisories and KEV watch alerts, most urgent first. Each one says why it matters and the one next step. Use /triage in an engagement to add one.</p>
   <div id="queue-filter" role="group" aria-label="Show">
     <button type="button" data-scope="open" aria-pressed="true">Open</button>
     <button type="button" data-scope="all" aria-pressed="false">All, including done</button>
+  </div>
+  <div class="q-watch">
+    <button type="button" id="watch-btn" aria-describedby="watch-help">Check for newly exploited vulnerabilities</button>
+    <p id="watch-help" class="q-meta">Compares the CISA Known Exploited Vulnerabilities catalogue with every engagement's uploaded asset inventory. Uses the catalogue on this computer; nothing is sent anywhere. <span id="watch-last"></span></p>
   </div>
   <ol id="queue-list" aria-labelledby="dlg-queue-title"></ol>
   <div id="queue-status" role="status" aria-live="polite"></div>
@@ -906,6 +913,7 @@ async function send() {
         body: JSON.stringify({ text }),
       });
       addMsg('assistant', r.text);
+      if (/^\/(watch|triage)/i.test(text)) refreshQueueCount();  // both can add alerts
       // Reload the transcript only when the command switched engagement
       // (/use, /new-engagement, /close-engagement). Restoring it after every
       // command wiped replies that are not persisted (/iocs, /whoami,
@@ -1003,14 +1011,16 @@ async function uploadFiles(fileList) {
   if (!requireEngagement()) return;
   const files = Array.from(fileList || []);
   for (const file of files) {
-    status('Ingesting ' + file.name + '…');
+    status((/\.(png|jpe?g|bmp|webp|tiff?|gif)$/i.test(file.name) ? 'Reading text from image ' : 'Ingesting ') + file.name + '…');
     const fd = new FormData();
     fd.append('file', file);
     fd.append('engagement_id', activeId);
     try {
       const r = await api('/upload', { method: 'POST', body: fd });
-      status(`Indexed ${file.name}: ${r.chunks_indexed} chunks.`);
-      addMsg('assistant', `Document **${esc(file.name)}** ingested: ${r.chunks_indexed} chunks indexed. Ask me to review it.`);
+      status(`Indexed ${file.name}: ${r.chunks_indexed} chunk${r.chunks_indexed === 1 ? '' : 's'}.`);
+      addMsg('assistant', r.ocr
+        ? `Image **${esc(file.name)}** read with local OCR: ${r.chunks_indexed} chunk${r.chunks_indexed === 1 ? '' : 's'} indexed. OCR can misread characters, so check IP addresses and hashes against the image before blocking them. Ask me to review it, or use /triage ${esc(file.name)}.`
+        : `Document **${esc(file.name)}** ingested: ${r.chunks_indexed} chunk${r.chunks_indexed === 1 ? '' : 's'} indexed. Ask me to review it.`);
     } catch (e) { status('Upload failed: ' + e.message, true); }
   }
   await refreshFiles();
@@ -1540,7 +1550,7 @@ async function renderQueue(focusId) {
   list.innerHTML = '';
   if (!alerts.length) {
     list.innerHTML = `<li class="q-item"><p>${queueScope === 'open' ? 'Nothing needs attention right now.' : 'No advisories triaged yet.'} `
-      + 'Open an engagement, upload the asset inventory and use /triage with an advisory.</p></li>';
+      + 'Open an engagement, upload the asset inventory and use /triage with an advisory, or check for newly exploited vulnerabilities above.</p></li>';
   }
   for (const a of alerts) {
     const li = document.createElement('li');
@@ -1552,6 +1562,8 @@ async function renderQueue(focusId) {
       <p class="q-meta">${esc(a.client_name)}: ${esc(a.engagement_name)}</p>
       <p><strong>Why it matters:</strong> ${esc(a.why)}</p>
       <p><strong>Next step:</strong> ${esc(a.next_step)}</p>
+      ${Object.keys(a.links || {}).length ? '<p class="q-links">' + Object.entries(a.links).map(([label, url]) =>
+        `<a href="${escapeAttr(url)}" download>${esc(label)}<span class="sr-only"> for ${esc(a.title)}</span></a>`).join(' ') + '</p>' : ''}
       <div class="q-actions">
         <button type="button" data-act="open">Open engagement</button>
         <button type="button" data-act="toggle">${a.status === 'done' ? 'Reopen' : 'Mark as done'}</button>
@@ -1573,7 +1585,28 @@ async function renderQueue(focusId) {
     list.appendChild(li);
   }
 }
-$('queue-btn').onclick = async () => { $('queue-status').textContent = ''; await renderQueue(); dlgQueue.showModal(); };
+async function showWatchStatus() {
+  try {
+    const st = await api('/intel/watch');
+    const last = st.runs && st.runs[0];
+    $('watch-last').textContent = last
+      ? `Last check: ${new Date(last.at).toLocaleString()} (CISA KEV ${last.catalog_version}, ${last.alerts} new alert${last.alerts === 1 ? '' : 's'}).`
+      : 'Not checked yet. The first check records the current catalogue as the starting point.';
+  } catch { $('watch-last').textContent = ''; }
+}
+$('watch-btn').onclick = async () => {
+  const b = $('watch-btn');
+  b.disabled = true; b.setAttribute('aria-busy', 'true');
+  $('queue-status').textContent = 'Checking the catalogue against every asset inventory...';
+  try {
+    const r = await api('/intel/watch', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ source: 'local' }) });
+    $('queue-status').textContent = r.mode === 'baseline' ? r.note
+      : `${r.new_entries} new exploited vulnerabilit${r.new_entries === 1 ? 'y' : 'ies'} checked. ${r.alerts} new alert${r.alerts === 1 ? '' : 's'} added.`;
+    await renderQueue(); await refreshQueueCount(); await showWatchStatus();
+  } catch (e) { $('queue-status').textContent = 'The check failed: ' + e.message; }
+  finally { b.disabled = false; b.removeAttribute('aria-busy'); b.focus(); }
+};
+$('queue-btn').onclick = async () => { $('queue-status').textContent = ''; await renderQueue(); showWatchStatus(); dlgQueue.showModal(); };
 document.querySelectorAll('#queue-filter button').forEach((b) => {
   b.onclick = async () => { queueScope = b.dataset.scope; await renderQueue(); };
 });

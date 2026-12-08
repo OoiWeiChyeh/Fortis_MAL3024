@@ -136,6 +136,14 @@ class Settings:
     # leak_guard: withhold reply text that reproduces the system prompt
     #   (core/guard.py), including mid-stream.
     leak_guard: bool = os.getenv("FORTIS_LEAK_GUARD", "1") != "0"
+    # playbooks: add the matching SOC response playbook (core/playbooks) to
+    #   incident-handling questions, retrieved by ATT&CK metadata filter.
+    playbooks: bool = os.getenv("FORTIS_PLAYBOOKS", "1") != "0"
+    # kev_watch_hours: download the CISA KEV catalogue every N hours and
+    #   alert on newly exploited products in any engagement's inventory
+    #   (core/agents/kev_watch.py). 0 (default) keeps Fortis fully offline;
+    #   /watch and the Alerts panel still check the local catalogue on demand.
+    kev_watch_hours: float = float(os.getenv("FORTIS_KEV_WATCH_HOURS", "0") or 0)
 
 
 def _normalize_rag_level(value: str) -> str:

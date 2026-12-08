@@ -1,0 +1,28 @@
+{"id": "PQ-01", "kind": "advisory", "advisory": "ADV-01", "gold": ["PB-01"]}
+{"id": "PQ-02", "kind": "advisory", "advisory": "ADV-02", "gold": ["PB-01"]}
+{"id": "PQ-03", "kind": "advisory", "advisory": "ADV-03", "gold": ["PB-03"]}
+{"id": "PQ-04", "kind": "advisory", "advisory": "ADV-04", "gold": ["PB-08", "PB-05"]}
+{"id": "PQ-05", "kind": "advisory", "advisory": "ADV-05", "gold": ["PB-01"]}
+{"id": "PQ-06", "kind": "advisory", "advisory": "ADV-06", "gold": ["PB-01"]}
+{"id": "PQ-07", "kind": "advisory", "advisory": "ADV-07", "gold": ["PB-01", "PB-05"]}
+{"id": "PQ-08", "kind": "advisory", "advisory": "ADV-08", "gold": ["PB-07", "PB-02"]}
+{"id": "PQ-09", "kind": "advisory", "advisory": "ADV-09", "gold": ["PB-09"]}
+{"id": "PQ-10", "kind": "advisory", "advisory": "ADV-10", "gold": ["PB-01"]}
+{"id": "PQ-11", "kind": "advisory", "advisory": "ADV-11", "gold": ["PB-03"]}
+{"id": "PQ-12", "kind": "advisory", "advisory": "ADV-12", "gold": ["PB-01", "PB-05"]}
+{"id": "PQ-13", "kind": "question", "query": "Several staff got an email with a fake invoice link and one of them typed in their password. What do we do?", "gold": ["PB-03"]}
+{"id": "PQ-14", "kind": "question", "query": "Finance received an urgent request from the CEO's mailbox to change a supplier's bank account before today's payment run.", "gold": ["PB-04"]}
+{"id": "PQ-15", "kind": "question", "query": "Files on the shared drive have been renamed with a .locked extension and a README_RESTORE note appeared on every server.", "gold": ["PB-02"]}
+{"id": "PQ-16", "kind": "question", "query": "We found an .aspx file in the IIS wwwroot folder that runs cmd.exe when you pass it a parameter.", "gold": ["PB-05"]}
+{"id": "PQ-17", "kind": "question", "query": "Hundreds of failed VPN logins against different usernames from one IP address overnight, and then one login succeeded.", "gold": ["PB-06"]}
+{"id": "PQ-18", "kind": "question", "query": "Our managed service provider's ScreenConnect session created a new local administrator on twenty servers at 3am.", "gold": ["PB-07"]}
+{"id": "PQ-19", "kind": "question", "query": "A post on a hacker forum claims to be selling our customer database with names and IC numbers.", "gold": ["PB-08"]}
+{"id": "PQ-20", "kind": "question", "query": "A staff member installed a free PDF editor from a search advert and now their saved passwords are being used elsewhere.", "gold": ["PB-09"]}
+{"id": "PQ-21", "kind": "question", "query": "The vendor says the FortiGate SSL-VPN version on our branch firewalls is being actively exploited. How should we respond?", "gold": ["PB-01"]}
+{"id": "PQ-22", "kind": "question", "query": "Somebody added a rule to the CFO's mailbox that forwards every email containing the word payment to an outside address.", "gold": ["PB-04"]}
+{"id": "PQ-23", "kind": "question", "query": "EDR shows vssadmin deleting shadow copies on the file server followed by mass file modifications.", "gold": ["PB-02"]}
+{"id": "PQ-24", "kind": "question", "query": "Our proxy logs show 40 GB uploaded to a personal cloud storage account from the HR database server last night.", "gold": ["PB-08"]}
+{"id": "PQ-25", "kind": "question", "query": "Credential stuffing against the customer login portal using leaked username and password pairs.", "gold": ["PB-06"]}
+{"id": "PQ-26", "kind": "question", "query": "An attacker exploited T1190 on our Citrix gateway and then used T1550.004 to replay session cookies.", "gold": ["PB-01"]}
+{"id": "PQ-27", "kind": "question", "query": "Incident: T1566.002 spearphishing links sent to the treasury team, one user clicked.", "gold": ["PB-03"]}
+{"id": "PQ-28", "kind": "question", "query": "We see T1486 and T1490 activity on several hosts after an RDP session from an unknown IP.", "gold": ["PB-02"]}

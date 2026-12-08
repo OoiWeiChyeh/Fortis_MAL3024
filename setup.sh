@@ -32,7 +32,7 @@ echo "  [ok] Virtual environment ready"
 VPY=".venv/bin/python"
 
 # 3. dependencies
-if ! "$VPY" -c "import fastapi, chromadb, fitz, docx, pptx, openpyxl, reportlab, huggingface_hub, uvicorn, multipart, rank_bm25, matplotlib, webview, pytest" >/dev/null 2>&1; then
+if ! "$VPY" -c "import fastapi, chromadb, fitz, docx, pptx, openpyxl, reportlab, huggingface_hub, uvicorn, multipart, rank_bm25, matplotlib, webview, pytest, rapidocr_onnxruntime" >/dev/null 2>&1; then
     echo "  [..] Installing dependencies (first run only, ~5 min)..."
     "$VPY" -m pip install --disable-pip-version-check -r requirements-dev.txt || {
         echo "  [X] Dependency install failed - check internet connection"
@@ -41,6 +41,14 @@ if ! "$VPY" -c "import fastapi, chromadb, fitz, docx, pptx, openpyxl, reportlab,
     echo "  [ok] Dependencies installed"
 else
     echo "  [ok] Dependencies present"
+fi
+
+# 3b. English OCR recogniser for screenshots (SHA-256 pinned in core/ocr.py)
+if ! "$VPY" -m core.ocr --check >/dev/null 2>&1; then
+    if "$VPY" -m core.ocr --fetch >/dev/null 2>&1; then echo "  [ok] OCR model downloaded"
+    else echo "  [!] OCR model not downloaded; screenshots will use the less accurate bundled model"; fi
+else
+    echo "  [ok] OCR model present"
 fi
 
 # 4. llama-cpp-python
