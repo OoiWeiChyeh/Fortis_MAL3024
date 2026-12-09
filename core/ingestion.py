@@ -50,12 +50,50 @@ def extract_text(file_path: str) -> str:
         raise ValueError(f"Unsupported or binary file type: {ext}")
 
 
-def _extract_pdf(path: str) -> str:
-    text_parts = []
+def _extract_pdf(path: str, ocr_scans: bool = True) -> str:
+    """Text layer of every page. Pages that are scanned images (no text
+    layer) are read by local OCR (core/ocr.py) and the result says which
+    pages those were, so the analyst and the model treat them with care."""
+    from . import ocr
+
+    text_parts, scanned, skipped, low = [], [], [], 0
+    can_ocr = ocr_scans and ocr.available()
     with pymupdf.open(path) as doc:
         for page_num, page in enumerate(doc, start=1):
-            text_parts.append(f"\n--- Page {page_num} ---\n{page.get_text()}")
-    return "".join(text_parts)
+            text = page.get_text()
+            if ocr.is_scanned(page):
+                if can_ocr and len(scanned) < ocr.MAX_PDF_PAGES:
+                    lines, n_low = ocr.read_array(ocr.pdf_page_image(doc, page))
+                    if lines:
+                        text = "\n".join(lines)
+                        scanned.append(page_num)
+                        low += n_low
+                else:
+                    skipped.append(page_num)
+            text_parts.append(f"\n--- Page {page_num} ---\n{text}")
+    notes = []
+    if scanned:
+        notes.append(f"[Pages {_pages(scanned)} of this PDF are scanned images; their text was read by local OCR "
+                     "(RapidOCR). Characters can be misread: check indicators such as IP addresses and hashes "
+                     "against the original document."
+                     + (f" {low} line(s) were read with low confidence." if low else "") + "]")
+    if skipped:
+        why = (f"only the first {ocr.MAX_PDF_PAGES} scanned pages are read" if can_ocr
+               else "the optional OCR engine is not installed (pip install rapidocr_onnxruntime)")
+        notes.append(f"[Pages {_pages(skipped)} are scanned images with no text layer and were not read: {why}.]")
+    return ("\n".join(notes) + "\n" if notes else "") + "".join(text_parts)
+
+
+def _pages(nums: List[int]) -> str:
+    """[1, 2, 3, 7] -> '1-3, 7'"""
+    out, start = [], None
+    for i, n in enumerate(nums):
+        if start is None:
+            start = n
+        if i + 1 == len(nums) or nums[i + 1] != n + 1:
+            out.append(str(start) if start == n else f"{start}-{n}")
+            start = None
+    return ", ".join(out)
 
 
 def _extract_docx(path: str) -> str:

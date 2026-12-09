@@ -143,7 +143,27 @@ class Orchestrator:
             return self._iocs_cmd(t[len("/iocs"):])
         if low.startswith("/watch"):
             return self._watch_cmd(t[len("/watch"):])
+        if low.startswith("/export"):
+            return self._export_cmd(t[len("/export"):])
         return None
+
+    def _export_cmd(self, body: str) -> str:
+        """/export [pdf|docx|md]: the case file for the active engagement,
+        the keyboard route to the Export button. No model needed."""
+        from core import exporter
+
+        fmt = (body.strip().split() or ["pdf"])[0].lower().lstrip(".")
+        if fmt == "word":
+            fmt = "docx"
+        if fmt not in exporter.FORMATS:
+            return "Usage: `/export [pdf|docx|md]`. The Export button also exports a single reply or the full report."
+        eng = self.active_engagement()
+        if not eng:
+            return "No active engagement. Use `/new-engagement Client :: Name` or the + button."
+        r = exporter.export_markdown(exporter.case_file(eng["id"]), fmt, title=f"Case file: {eng['client_name']}, {eng['name']}",
+                                     tlp=exporter.default_tlp(eng), name_hint=f"{eng['id']}-case-file")
+        return (f"**Case file exported** ({fmt.upper()}, marked {r['tlp']}, {r['defanged_indicators']} indicator(s) defanged).\n\n"
+                f"- [Download {r['filename']}]({r['download_url']})")
 
     def _watch_cmd(self, body: str) -> str:
         """/watch [download] [since YYYY-MM-DD] [dry-run]: KEV watch agent."""
@@ -231,7 +251,9 @@ class Orchestrator:
         fmt = (parts[0].lower() if parts else "docx")
         if fmt in ("pptx", "powerpoint"):
             fmt = "pptx"
-        if fmt not in ("docx", "pptx", "pdf"):
+        if fmt in ("markdown", ".md"):
+            fmt = "md"
+        if fmt not in ("docx", "pptx", "pdf", "md"):
             fmt = "docx"
         eng = self.active_engagement()
         if not eng:

@@ -9,6 +9,9 @@ Fortis evaluation harness.
     python -m eval playbook                       # playbook retrieval: semantic vs metadata filter
     python -m eval kevwatch                       # KEV watch replay: matcher precision/recall, alert volume
     python -m eval ocr                            # screenshot ingestion: IOC accuracy from images
+    python -m eval scanpdf                        # scanned PDFs: text layer only vs OCR fallback
+    python -m eval export                         # export fidelity: indicators kept, none left clickable
+    python -m eval charts                         # default vs personalised comparison charts
     python -m eval summarize                      # tables + charts -> docs/evaluation/
 
 Every run writes eval/results/<suite>/<label>/ with the raw answers, the
@@ -32,7 +35,7 @@ def _label(args) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval", description=__doc__.split("\n\n")[0])
-    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "summarize"])
+    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "scanpdf", "export", "charts", "summarize"])
     ap.add_argument("--model", help="GGUF path or name fragment in the Fortis models folder")
     ap.add_argument("--config", default="hardened", help="baseline | hardened | grounding-only | spotlight-only")
     ap.add_argument("--rag", default="standard", help="RAG_LEVEL for the run")
@@ -46,6 +49,9 @@ def main(argv=None) -> int:
     if args.suite == "summarize":
         from .summarize import main as summarize
         return summarize()
+    if args.suite == "charts":
+        from .charts import main as charts
+        return charts()
 
     from . import sandbox
 
@@ -75,6 +81,12 @@ def main(argv=None) -> int:
         run(out, meta=meta)
     elif args.suite == "ocr":
         from .ocr_bench import run
+        run(out, meta=meta)
+    elif args.suite == "scanpdf":
+        from .scanned_pdf_bench import run
+        run(out, meta=meta)
+    elif args.suite == "export":
+        from .export_bench import run
         run(out, meta=meta)
     elif args.suite == "triage":
         from .triage_bench import run

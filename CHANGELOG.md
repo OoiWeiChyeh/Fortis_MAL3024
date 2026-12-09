@@ -3,6 +3,27 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## Export, scanned PDFs, comparison charts and gates (2026-12-09)
+
+Justification, alternatives, measurements and limitations: `docs/personalisation.md` sections 5 to 8.
+
+### Added
+- **Export button** (`core/exporter.py`, `POST /export`, `GET /export/options`): in the top bar (Ctrl+Shift+E) and beside every reply. Exports the **case file** (saved conversation, open alerts, indicator appendix, and every CVE and ATT&CK id checked against the local CISA KEV and ATT&CK catalogues), **one reply**, or the model-written **security report**, as **PDF, Word or Markdown**. Every file carries a Traffic Light Protocol 2.0 label on each page (default from the engagement: TLP:AMBER+STRICT for live data, TLP:CLEAR for lab) and indicators are defanged outside code blocks. The dialog then offers Open file and Show in reports folder. `/export [pdf|docx|md]` does the same from the keyboard; `/report md` now works.
+- **Scanned PDF pages** are read by the local OCR (`core/ingestion.py`, `core/ocr.py`): the embedded scan is used at its own resolution, at most 40 pages per document, and the indexed text names the scanned pages. Without the OCR engine the text says the pages were not read, where before it said nothing.
+- Benchmarks: `python -m eval export` (indicator recall, broken and live indicators after a round trip through each format), `python -m eval scanpdf` (text layer only vs OCR fallback).
+- **Comparison charts** (`python -m eval charts`): default vs personalised Fortis for each enhancement, generated from the benchmark results into `docs/evaluation/charts/`, with the same numbers as tables in `docs/evaluation/charts.md`. Colour-blind-safe palette checked with a validator; values are printed on every bar.
+- **Regression gates** (`eval/gates.json`, `desktop/tests/test_eval_harness.py`): playbook selection hit@1, KEV watch held-out F1, export indicator recall and live indicators now fail CI if they regress.
+- Tests: `test_export.py` (23), scanned PDF tests in `test_ocr.py`, gate tests. Offline suite: 507 passed.
+
+### Changed
+- The keyboard hint shows Ctrl+Shift+E export instead of `/report pdf`.
+- `/api/open-path` opens only exported documents inside the reports folder. Before, it would hand any existing path to the operating system, which runs programs as well as documents.
+- Download links in slash-command replies open outside the app window, like links in chat replies.
+
+### Fixed (found while building the export)
+- `tidy()` collapsed leading spaces, which flattened nested Markdown lists in every reply and report (the second level became the first).
+- Export first build: equal-width PDF table columns split a SHA-256 across two lines, so the read-back hash no longer matched (recall 0.983); columns are now sized by content and by their longest word.
+
 ## Advanced personalisation: playbooks, KEV watch, screenshot OCR (2026-12-08)
 
 Justification, alternatives, measurements and limitations: `docs/personalisation.md`.

@@ -54,7 +54,9 @@ def _tidy_prose(s: str) -> str:
 
     s = _SPACED_DASH.sub(dash, s)
     s = s.replace("\u2012", "-")  # figure dash
-    return re.sub(r"[ \t]{2,}", " ", s)
+    # collapse runs inside a line only: leading indentation is Markdown
+    # structure (a nested list item), and flattening it un-nests the list
+    return re.sub(r"(?<=\S)[ \t]{2,}", " ", s)
 
 
 def tidy(text: str) -> str:

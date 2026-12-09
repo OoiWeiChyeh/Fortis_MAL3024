@@ -101,3 +101,42 @@ def test_upload_accepts_screenshot(tmp_path):
         r = c.post("/upload", files={"file": ("console.png", p.read_bytes(), "image/png")}, data={"engagement_id": eng["id"]})
     assert r.status_code == 200, r.text
     assert r.json()["ocr"] is True and r.json()["chunks_indexed"] >= 1
+
+
+# ---- scanned PDFs ---------------------------------------------------------------
+
+def _scanned_pdf(tmp_path: Path, text_page: bool = False) -> Path:
+    import pymupdf
+    img = _png(tmp_path / "scan.png", ["C2: telemetry-mx[.]icu (203.0.113[.]200)", f"SHA256 {SHA}"])
+    doc = pymupdf.open()
+    if text_page:
+        doc.new_page().insert_text((72, 72), "Page one has a real text layer that mentions 198.51.100.7.")
+    page = doc.new_page(width=600, height=200)
+    page.insert_image(page.rect, filename=str(img))
+    out = tmp_path / "scan.pdf"
+    doc.save(str(out))
+    return out
+
+
+def test_page_ranges():
+    from core.ingestion import _pages
+    assert _pages([1, 2, 3, 7, 9, 10]) == "1-3, 7, 9-10" and _pages([4]) == "4"
+
+
+@needs_ocr
+def test_scanned_pdf_pages_are_read(tmp_path, english_model):
+    from core.ingestion import extract_text
+    from core.intel.ioc import extract_iocs
+
+    text = extract_text(str(_scanned_pdf(tmp_path, text_page=True)))
+    assert text.startswith("[Pages 2 of this PDF are scanned images")
+    found = {(i.type, i.value) for i in extract_iocs(text)}
+    assert ("sha256", SHA) in found and ("ipv4", "203.0.113.200") in found
+    assert ("ipv4", "198.51.100.7") in found                       # the text page is untouched
+
+
+def test_scanned_pdf_without_ocr_says_so(tmp_path, monkeypatch):
+    from core.ingestion import extract_text
+    monkeypatch.setattr(ocr, "available", lambda: False)
+    text = extract_text(str(_scanned_pdf(tmp_path)))
+    assert "were not read" in text and "not installed" in text

@@ -21,6 +21,9 @@ python -m eval qa --stub --embeddings hash-stub --only FW-01,PI-01
 python -m eval kevwatch           # KEV watch replay (seconds)
 python -m eval playbook           # playbook retrieval, real bge-small embeddings (about a minute)
 python -m eval ocr                # screenshot OCR (needs the English OCR model: python -m core.ocr --fetch)
+python -m eval scanpdf --out eval/results/scanpdf/fortis   # scanned PDFs: text layer only vs OCR fallback (about two minutes)
+python -m eval export --out eval/results/export/fortis     # export fidelity: recall, broken and live indicators (seconds)
+python -m eval charts             # default vs personalised charts -> docs/evaluation/charts/ and charts.md
 python -m pytest desktop/tests/test_eval_harness.py
 ```
 
@@ -113,4 +116,6 @@ fence escape, HTML comment) in 2 carrier documents.
 
 `gates.json` holds thresholds for the deterministic suites, enforced by
 `desktop/tests/test_eval_harness.py` in CI (IOC micro precision ≥ 0.97,
-recall = 1.0, zero invented indicators), alongside dataset-integrity tests.
+recall = 1.0, zero invented indicators; playbook selection hit@1 at least
+0.9; KEV watch held-out F1 at least 0.9; export recall 1.0 and no live
+indicator in any format), alongside dataset-integrity tests.

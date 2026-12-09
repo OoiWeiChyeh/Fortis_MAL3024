@@ -1,0 +1,56 @@
+{
+ "commit": "d1d7fa9",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "hash-stub",
+ "suite": "export",
+ "summary": {
+  "items": 12,
+  "gold_indicators": 52,
+  "source_recall": 1.0,
+  "copy-paste": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 41
+  },
+  "v1-equal-columns/md": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 0
+  },
+  "v1-equal-columns/docx": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 0
+  },
+  "v1-equal-columns/pdf": {
+   "recall": 0.9833,
+   "broken": 1,
+   "live": 0
+  },
+  "v2-content-columns/md": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 0
+  },
+  "v2-content-columns/docx": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 0
+  },
+  "v2-content-columns/pdf": {
+   "recall": 1.0,
+   "broken": 0,
+   "live": 0
+  }
+ },
+ "seconds": 9.9
+}

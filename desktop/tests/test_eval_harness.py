@@ -133,3 +133,45 @@ def test_gate_deterministic_ioc_extraction():
     assert recall >= GATES["ioc_micro_recall"], recall
     assert sum(len(r["invented"]) for r in rows) <= GATES["ioc_invented_max"]
     assert all(r["cve"]["recall"] == 1.0 for r in rows)
+
+
+def test_gate_playbook_selection_from_techniques():
+    """Triage path: the deterministic technique-overlap choice of playbook."""
+    from core import playbooks as pbs
+    items = [json.loads(l) for l in (DS / "playbook_gold.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    adv = {g["id"]: g for g in GOLD}
+    hits = [((pbs.select_for_techniques(adv[i["advisory"]]["techniques"]) or [{"id": None}])[0]["id"] in i["gold"])
+            for i in items if i["kind"] == "advisory"]
+    assert sum(hits) / len(hits) >= GATES["playbook_select_hit1_min"], hits
+
+
+def test_gate_kev_watch_held_out():
+    from core.agents import kev_watch as W
+    from core.intel.enrich import kev_catalogue
+    from core.intel.inventory import parse_inventory
+    gold = json.loads((DS / "kev_watch_gold.json").read_text(encoding="utf-8"))
+    w = next(x for x in gold["windows"] if x["name"] == "held-out")
+    cat = kev_catalogue()["vulnerabilities"]
+    new = [dict(v, cve=c) for c, v in cat.items() if w["from"] <= v["date_added"] <= w["to"] and c not in w["ambiguous"]]
+    assets = parse_inventory((DS / "docs" / "bayu-capital-asset-inventory.csv").read_text(encoding="utf-8"))
+    pairs = {(h.cve, h.asset) for h in W.match_inventory(new, assets, "fortis")}
+    truth = {(c, a) for c, g in w["relevant"].items() for a in g["assets"]}
+    p, r = len(pairs & truth) / len(pairs), len(pairs & truth) / len(truth)
+    assert 2 * p * r / (p + r) >= GATES["kev_watch_heldout_f1_min"]
+
+
+def test_gate_export_fidelity(tmp_path):
+    """Every gold indicator survives export to PDF, Word and Markdown, and
+    none is left clickable (eval/export_bench.py, shipped settings)."""
+    from eval import export_bench as X
+    from core import exporter
+    from core.intel.ioc import refang
+    from eval.ioc_bench import deterministic, score
+    for g in GOLD:
+        text = (DS / "advisories" / f"{g['id']}.md").read_text(encoding="utf-8")
+        md = X.source_markdown(refang(text))
+        for fmt in exporter.FORMATS:
+            r = exporter.export_markdown(md, fmt, title=g["id"], tlp="TLP:AMBER", name_hint="gate")
+            back = X.read_back(r["path"], fmt)
+            assert score(deterministic(back), g, text)["recall"] >= GATES["export_indicator_recall_min"], (g["id"], fmt)
+            assert len(X.live_indicators(back)) <= GATES["export_live_indicators_max"], (g["id"], fmt)

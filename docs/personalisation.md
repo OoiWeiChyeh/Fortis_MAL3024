@@ -1,6 +1,6 @@
-# Advanced personalisation: SOC playbooks, KEV watch agent, screenshot OCR
+# Advanced personalisation: SOC playbooks, KEV watch agent, OCR, export
 
-This document covers the third round of enhancements to this Fortis fork: what was built, why, what
+This document covers the third and fourth rounds of enhancements to this Fortis fork: what was built, why, what
 else was considered, what it costs, how it was measured, and where it still fails. The earlier rounds
 (trust layer, triage agent, usability and accessibility) are described in the [README](../README.md),
 [evaluation.md](evaluation.md) and [accessibility.md](accessibility.md).
@@ -17,8 +17,11 @@ client were:
 | Fortis only acted when an analyst pasted an advisory | "Attackers are exploiting something we run" appears first as a CISA KEV entry, often days before an advisory | Built: autonomous KEV watch agent (section 3) |
 | Images were refused at upload | Threat intel arrives as screenshots and phone photos in chat groups; indicators were retyped by hand | Built: local OCR ingestion (section 4) |
 | Retrieval was purely semantic | Advisory text is dominated by product names and versions, far from playbook wording | Built: ATT&CK metadata filter (section 2) |
-| Full evaluation on the final pipeline | The earlier baseline run was partial (33 of 53) and predates later changes | Re-run in progress (section 6) |
-| MISP, TAXII, NVD API integration | Common in commercial tools | Deliberately not built: section 5 |
+| Full evaluation on the final pipeline | The earlier baseline run was partial (33 of 53) and predates later changes | Re-run in progress (section 10) |
+| Sharing results meant typing `/report pdf`, waiting for the model, and pasting replies by hand | Copied text carries live malicious links and no handling label; nothing exported one reply or the conversation | Built: Export with TLP 2.0 and defanging (section 5) |
+| Scanned PDFs were indexed as empty, without a warning | A silent gap: questions about the document were answered from nothing | Built: OCR fallback for scanned pages (section 6) |
+| Deterministic results could regress unnoticed; comparisons lived only in tables | A reviewer needs to see default against personalised at a glance | Built: regression gates and comparison charts (section 7) |
+| MISP, TAXII, NVD API integration | Common in commercial tools | Deliberately not built: section 9 |
 
 ## 2. SOC playbooks with metadata-filtered retrieval
 
@@ -187,7 +190,144 @@ confidence scores do not separate the bad lines (0.89 to 0.96, like good ones), 
 instead of guessing. Handwriting, non-Latin scripts and upside-down scans are not supported. The
 benchmark images are rendered, not real photographs.
 
-## 5. Deliberately not built
+## 5. Export: PDF, Word and Markdown with TLP marking and defanging
+
+**What.** An **Export** button in the top bar (Ctrl+Shift+E) and beside every reply replaces typing
+`/report pdf`. The dialog asks two questions in plain words: what to export, and in which format.
+
+| What | Contents | Model needed |
+|---|---|---|
+| Case file | Saved conversation, open priority-queue alerts, an appendix of every indicator found (deterministic extractor), and every CVE and ATT&CK id checked against the local CISA KEV and ATT&CK catalogues | No, about one second |
+| This reply only | One answer (a triage brief, a KEV watch report) as its own document | No |
+| Security report | The existing model-written report | Yes, several minutes |
+
+Formats: PDF (reportlab), Word (python-docx) and Markdown. All three are rendered from one Markdown
+source through one parser (markdown-it), so they cannot drift apart. After saving, the dialog offers
+**Open file** and **Show in reports folder**, so the file is one click away.
+
+**Why it is a security feature as well as a usability one.** Exported files leave the analyst's
+machine: they are emailed to the client, attached to tickets and pasted into chat. Three controls
+apply to every export:
+
+- **Traffic Light Protocol 2.0** (FIRST). The label sits on the first line and in the header and
+  footer of every page, in its colour on black at 12 point, as the standard asks. The default
+  follows the engagement: live client data is TLP:AMBER+STRICT (the recipient's organisation only),
+  a lab engagement is TLP:CLEAR. The analyst can change it; the meaning of the chosen label is
+  shown under the selector.
+- **Defanging.** URLs, domains, IPv4 addresses and email addresses are rewritten (`hxxps://`,
+  `[.]`, `[@]`) outside code blocks, so nobody can click a malicious link in the file. Code blocks
+  are left alone because they may be detection rules or commands.
+- **Identifier check on export.** The case file lists every CVE with its KEV status, due date and
+  ransomware use, and every ATT&CK id with its catalogue name, and marks ids that do not exist as
+  "not an ATT&CK id, possibly invented". The verification that runs in chat therefore travels with
+  the file to a reader who never saw the chat.
+
+`/api/open-path`, which the Open file button uses, was also hardened: before, it passed any
+existing path to the operating system, which runs programs as well as opening documents. It now
+opens only document types inside the reports folder.
+
+**Measured: export fidelity** (`python -m eval export`, `eval/export_bench.py`). The 12 gold
+advisories, with every indicator refanged (the worst case: a model reply or a pasted log usually
+carries indicators live), plus the case-file indicator appendix, were exported to each format and
+read back the way a recipient's tooling would read them (text layer of the PDF, paragraphs and
+table cells of the .docx, the .md as text). The same deterministic extractor then scored them
+against the 52 gold indicators.
+
+| Condition | Indicator recall | Broken (altered) | Live (clickable) |
+|---|---|---|---|
+| Before: Copy button, pasted into a document | 1.000 | 0 | 41 |
+| Export, first build, PDF | 0.983 | 1 | 0 |
+| Export, shipped, PDF | 1.000 | 0 | 0 |
+| Export, shipped, Word | 1.000 | 0 | 0 |
+| Export, shipped, Markdown | 1.000 | 0 | 0 |
+
+**Iteration.** The first build gave every PDF table column the same width. In ADV-01 the SHA-256
+in the indicator appendix wrapped across two lines of a cell, and the text read back from the PDF
+held two fragments that no longer matched the hash: a silent failure, because a SIEM search on the
+fragment finds nothing. Columns are now sized by their content and never narrower than their
+longest word, and the benchmark is a CI gate (recall 1.0, live 0). Rendering the first real case
+file also showed that `tidy()`, the plain-text house style, collapsed leading spaces and so
+flattened every nested Markdown list in every reply and report; it now collapses only runs inside a
+line.
+
+**Alternatives considered.** Converting the chat HTML to PDF with a headless browser (faithful to
+the screen, but a 100 MB browser dependency and no control over page headers or table widths);
+pandoc (excellent output, but a system binary that setup would have to manage on Windows); keeping
+`/report pdf` only (needs the model, minutes per file, and nothing exports a single reply).
+**Trade-offs.** The PDF uses the DejaVu fonts that ship with matplotlib, which cover accented
+Latin, Greek and Cyrillic but not Chinese or Tamil script: those characters render as boxes in the
+PDF, while Word and Markdown keep them. Defanging changes the text: an analyst who wants live
+indicators for a blocklist should use the STIX or Sigma exports, which are meant for machines.
+**Limitations.** The case file includes the last 500 saved messages (the chat history cap); replies
+that are not saved (`/iocs`, `/whoami`) are exported with the per-reply button instead. Mermaid
+diagrams are exported as their source code, not as pictures.
+
+## 6. Scanned PDFs
+
+**What.** A PDF page with no text layer and an image on it (a signed incident letter, a faxed
+police report, an advisory printed to an image) is now read by the same local OCR as screenshots.
+When the page is a single unrotated image, the embedded scan is used at its own resolution, since
+the OCR benchmark showed that resampling costs accuracy; otherwise the page is rendered at 200 dpi.
+At most 40 scanned pages are read per document, and the indexed text opens with a note naming the
+scanned pages and the low-confidence line count. Without the OCR engine, the note says the pages
+were not read and why.
+
+**Why.** Default Fortis returned an empty string for such pages and indexed the document as if it
+had been read. Nothing told the analyst, so a question about the document was answered from
+nothing: the worst kind of failure, because it is silent.
+
+**Measured** (`python -m eval scanpdf`, `eval/scanned_pdf_bench.py`). Each gold advisory as a
+one-page image-only PDF, in two qualities; "before" is the original extractor, copied into the
+benchmark unchanged.
+
+| Condition | Recall before | Recall after | F1 after | Corrupted after | Pages flagged as scanned | Seconds per page |
+|---|---|---|---|---|---|---|
+| Clean scan | 0.083 | 1.000 | 0.988 | 0 | 12 of 12 (before: 0) | 5.1 |
+| Poor scan (photo quality) | 0.083 | 0.267 | 0.340 | 5 | 12 of 12 (before: 0) | 4.4 |
+
+The 0.083 before is ADV-06 alone, which has no indicators and scores as a perfect empty match; no
+indicator was recovered from any scanned advisory. Poor scans behave like phone photos in section 4
+(same engine, same numbers), and the same warning applies. **Limitations:** about five seconds per
+page on a CPU, so a 40-page scan takes several minutes at upload; handwriting and rotated scans are
+not supported.
+
+## 7. Harness engineering: regression gates and comparison charts
+
+**Regression gates.** `eval/gates.json` now holds thresholds for every deterministic benchmark of
+this round, and `desktop/tests/test_eval_harness.py` fails CI when one regresses: playbook
+selection from the gold techniques (hit@1 at least 0.9), the KEV watch held-out window (F1 at least
+0.9), and export fidelity (recall 1.0, no live indicators in any format). Thresholds may be raised,
+never lowered without a written reason in the commit.
+
+**Comparison charts** (`python -m eval charts`, `eval/charts.py`). One figure per enhancement,
+default Fortis against the personalised build, generated from the `run.json` files of the
+benchmarks, so re-running a benchmark and then the script updates the figure. The same numbers are
+in tables in [evaluation/charts.md](evaluation/charts.md), the table view for readers who cannot
+use colour. Design rules: one colour per entity in every chart (orange default, blue personalised,
+aqua a second baseline or an earlier build), a colour set checked for colour-blind separation with
+a validator, a value printed on every bar, and one axis per panel (two measures of different scale
+are two panels, never a dual axis).
+
+![Default vs personalised Fortis](evaluation/charts/00-overview.png)
+
+The overview compares unlike metrics on one percent scale, so it shows direction and size of each
+change, not a ranking of features. "Default" means the closest thing default Fortis did: semantic
+search for playbooks, vendor-name matching for the KEV watcher (default Fortis had no watcher),
+refusing images, reading only the PDF text layer, and copy and paste for sharing.
+
+## 8. Coverage of the enhancement categories
+
+| Category | What this fork now does |
+|---|---|
+| Harness engineering | Evaluation harness on the real API in a sandbox; deterministic scoring; resumable model matrix; regression gates in CI; comparison charts with table views |
+| Knowledge evaluation | 53-item SOC QA set; 12 gold advisories; 28-item playbook gold set; labelled KEV replay windows; ATT&CK and KEV identifier verification |
+| Threat intelligence integration | Local ATT&CK and CISA KEV catalogues, optional scheduled KEV download; STIX 2.1, Sigma and Navigator exports; KEV and ATT&CK check in every exported case file |
+| AI agent engineering | Triage agent (tools for facts, model for language); autonomous KEV watch agent with baseline, de-duplication and schedule |
+| RAG improvements | Hybrid retrieval with re-ranking; untrusted-document fencing; ATT&CK metadata filter for playbooks |
+| Multimodal improvements | PDF, Office and CSV ingestion; OCR for screenshots, photos and scanned PDF pages; diagram text alternatives; deterministic IOC extraction |
+| Analyst productivity | At a glance, priority queue, Explain for, playbooks with legal clocks, one-click Export of case file, reply or report as PDF, Word or Markdown |
+
+## 9. Deliberately not built
 
 | Option | Why not |
 |---|---|
@@ -196,7 +336,7 @@ benchmark images are rendered, not real photographs.
 | NVD API lookups | API key, rate limits and network calls per question; the vendored CISA KEV catalogue answers the question that drives priority (is it exploited?) |
 | Vision-language model for images | Several GB of extra weights on a CPU laptop; OCR adds about 150 MB (mostly OpenCV), runs in seconds and is measurable with the existing gold labels |
 
-## 6. Evaluation re-run on the final pipeline
+## 10. Evaluation re-run on the final pipeline
 
 `eval/run_matrix.sh` re-runs every model-based suite on the final pipeline, resumably: SOC Q&A on
 Qwen3.5-4B (baseline and hardened, 53 items each), the injection red team (both configurations),
@@ -205,15 +345,15 @@ extraction, a playbooks-only ablation and the 2B model. On a CPU-only laptop it 
 The earlier partial baseline is kept in `eval/results/_pilot/` and labelled as produced by an older
 pipeline; it is not mixed with the new results. Results: [evaluation/results.md](evaluation/results.md).
 
-## 7. Mapping to the brief's minimum requirements
+## 11. Mapping to the brief's minimum requirements
 
 | Requirement | Where it is met in this round |
 |---|---|
-| Engineering enhancement | KEV watch agent (scheduler, state, de-duplication, API, command, UI); OCR ingestion moved off the event loop; resumable evaluation matrix |
-| Security enhancement | Feeds and images parsed as untrusted input; SHA-256-pinned model download; offline by default; product-level matching that keeps false P1 alerts out of the queue |
-| Innovation enhancement | Technique-metadata retrieval of playbooks carrying Malaysian legal reporting clocks; an autonomous watcher evaluated by date-split replay with a held-out window |
+| Engineering enhancement | KEV watch agent (scheduler, state, de-duplication, API, command, UI); OCR ingestion moved off the event loop; one Markdown source rendered to PDF, Word and Markdown; resumable evaluation matrix; regression gates; generated comparison charts |
+| Security enhancement | Feeds and images parsed as untrusted input; SHA-256-pinned model download; offline by default; product-level matching that keeps false P1 alerts out of the queue; TLP 2.0 marking and defanging on every export; `/api/open-path` restricted to exported documents |
+| Innovation enhancement | Technique-metadata retrieval of playbooks carrying Malaysian legal reporting clocks; an autonomous watcher evaluated by date-split replay with a held-out window; a case file that carries its own identifier verification to readers outside Fortis |
 | Original dataset | 9 SOC playbooks; 28-item playbook gold set; labelled KEV replay set (2 windows, 42 relevant pairs, traps and ambiguous cases documented) |
-| Additional evaluation metric | hit@1, hit@2 and MRR for retrieval; pair precision, recall and wrong-alert counts for the watcher; character error rate and corrupted-indicator counts for OCR |
+| Additional evaluation metric | hit@1, hit@2 and MRR for retrieval; pair precision, recall and wrong-alert counts for the watcher; character error rate and corrupted-indicator counts for OCR; export fidelity (indicator recall, broken and live indicators after a round trip through each format) |
 
 ## Sources
 
@@ -226,3 +366,4 @@ pipeline; it is not mixed with the new results. Results: [evaluation/results.md]
 - Chambers, Data Protection and Privacy 2026, Malaysia: https://chambers.com/practice-guides/guides/data-protection-privacy-2026/malaysia/trends-and-developments
 - CISA Known Exploited Vulnerabilities catalogue: https://www.cisa.gov/known-exploited-vulnerabilities-catalog
 - RapidOCR: https://github.com/RapidAI/RapidOCR
+- FIRST, Traffic Light Protocol (TLP) version 2.0: https://www.first.org/tlp/

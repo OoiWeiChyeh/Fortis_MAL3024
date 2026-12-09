@@ -47,7 +47,7 @@ async def command(req: CommandRequest):
     """Slash-command passthrough from the UI (also usable headless)."""
     reply = orch.handle_command(req.text)
     if reply is None:
-        raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement, /report, /triage, /iocs, /watch.")
+        raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement, /report, /triage, /iocs, /watch, /export.")
     return {"text": tidy(reply)}
 
 
@@ -314,6 +314,17 @@ async def open_path(req: dict):
     path = req.get("path", "")
     if not path or not os.path.exists(path):
         raise HTTPException(404, "Path not found")
+    # os.startfile runs whatever it is given (an .exe, a .bat, a shortcut).
+    # Only files Fortis itself wrote into the reports folder may be opened,
+    # and only document types, so this route cannot launch a program.
+    real, root = os.path.realpath(path), os.path.realpath(settings.report_dir)
+    try:
+        inside = os.path.commonpath([real, root]) == root
+    except ValueError:  # different drive on Windows
+        inside = False
+    if (not os.path.isfile(real) or not inside
+            or os.path.splitext(real)[1].lower() not in (".pdf", ".docx", ".pptx", ".md", ".json", ".yml", ".csv")):
+        raise HTTPException(400, "Only exported reports in the Fortis reports folder can be opened.")
     try:
         if sys.platform == "win32":
             os.startfile(path)  # type: ignore[attr-defined]

@@ -43,6 +43,14 @@ body {
   background: repeating-linear-gradient(135deg, rgba(245,158,11,.22) 0 6px, rgba(245,158,11,.06) 6px 12px); }
 .env-badge.lab { color: #bfdbfe; border: 2px dashed #60a5fa; background: rgba(37,99,235,.12); }
 .badge.lab { color: #bfdbfe; border-style: dashed; margin-left: 6px; }
+.check-row { display: flex; gap: 8px; align-items: center; font-weight: 400; margin-top: 10px; }
+.check-row input { width: auto; margin: 0; }
+.export-formats { display: flex; gap: 8px; flex-wrap: wrap; }
+.export-formats label { flex: 1 1 0; min-width: 120px; border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; margin: 6px 0 0; }
+.export-formats label:has(input:checked) { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.export-result { margin-top: 10px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.export-result[hidden] { display: none; }
+.export-result .file { flex: 1 1 100%; font-size: 12px; color: var(--muted); word-break: break-all; }
 fieldset.env-choice { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 12px 10px; margin: 12px 0 4px; }
 fieldset.env-choice legend { font-size: 13px; font-weight: 600; padding: 0 4px; }
 .env-choice label { display: flex; gap: 8px; align-items: flex-start; font-weight: 400; margin: 6px 0 0; cursor: pointer; }
@@ -410,6 +418,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <span id="env-badge" class="env-badge" hidden></span>
     <span class="spacer"></span>
     <button id="queue-btn" aria-haspopup="dialog" title="Triaged advisories, most urgent first">Priority queue<span id="queue-count" class="count" hidden></span></button>
+    <button id="export-btn" aria-haspopup="dialog" title="Save this engagement as PDF, Word or Markdown (Ctrl+Shift+E)" style="display:none">Export</button>
     <button id="clear-chat-btn" title="Delete the saved chat history for this engagement" style="display:none">Clear chat</button>
     <button id="model-btn"><svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-2px;margin-right:6px"><path d="M12 15a3 3 0 100-6 3 3 0 000 6z"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83 0 2 2 0 010-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 010-2.83 2 2 0 012.83 0l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 0 2 2 0 010-2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Model</button>
   </div>
@@ -445,7 +454,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
       <div id="report-progress-detail"></div>
     </div>
     <div id="status-line" role="status" aria-live="polite"></div>
-    <div id="kbd-hint" class="kbd-hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>/</kbd> focus · <kbd>/report pdf</kbd> export</div>
+    <div id="kbd-hint" class="kbd-hint"><kbd>Enter</kbd> send · <kbd>Shift</kbd>+<kbd>Enter</kbd> new line · <kbd>/</kbd> focus · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>E</kbd> export</div>
   </div>
 </main>
 
@@ -537,6 +546,53 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
   <ol id="queue-list" aria-labelledby="dlg-queue-title"></ol>
   <div id="queue-status" role="status" aria-live="polite"></div>
   <div class="row"><button type="button" onclick="dlgQueue.close()">Close</button></div>
+</dialog>
+
+<!-- export -->
+<dialog id="dlg-export" aria-labelledby="dlg-export-title" aria-describedby="dlg-export-intro">
+  <form id="export-form" novalidate>
+    <div class="dlg-head">
+      <h3 id="dlg-export-title">Export</h3>
+      <button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+    <p id="dlg-export-intro" class="dlg-intro">Saves a file to the reports folder on this computer. Nothing is uploaded.</p>
+    <fieldset class="env-choice">
+      <legend>What to export</legend>
+      <label id="ex-kind-message-row" hidden><input type="radio" name="ex-kind" value="message">
+        <span>This reply only<span class="hint" id="ex-message-hint">The reply you chose, as its own document.</span></span></label>
+      <label><input type="radio" name="ex-kind" value="conversation" checked>
+        <span>Case file<span class="hint">The saved conversation, open alerts and an appendix of every indicator found in it. No model needed, ready in seconds.</span></span></label>
+      <label><input type="radio" name="ex-kind" value="report">
+        <span>Security report<span class="hint">The model reads this engagement's documents and writes findings with severity and remediation. Takes several minutes on a laptop.</span></span></label>
+    </fieldset>
+    <fieldset class="env-choice">
+      <legend>Format</legend>
+      <div class="export-formats">
+        <label><input type="radio" name="ex-format" value="pdf" checked> <span>PDF<span class="hint">To send or print</span></span></label>
+        <label><input type="radio" name="ex-format" value="docx"> <span>Word (.docx)<span class="hint">To edit before sending</span></span></label>
+        <label><input type="radio" name="ex-format" value="md"> <span>Markdown (.md)<span class="hint">For a ticket, wiki or Git</span></span></label>
+      </div>
+    </fieldset>
+    <label for="ex-tlp">Sharing label (Traffic Light Protocol)</label>
+    <select id="ex-tlp" aria-describedby="ex-tlp-help"></select>
+    <p id="ex-tlp-help" class="field-help"></p>
+    <label class="check-row"><input type="checkbox" id="ex-defang" checked aria-describedby="ex-defang-help"> Defang indicators</label>
+    <p id="ex-defang-help" class="field-help">Writes hxxp:// and [.] so nobody can click a malicious link in the file. Code blocks are left unchanged.</p>
+    <div id="ex-focus-row" hidden>
+      <label for="ex-focus">Focus for the report (optional)</label>
+      <input id="ex-focus" autocomplete="off" placeholder="For example: internet-facing systems and PDPA obligations">
+    </div>
+    <div id="ex-status" role="status" aria-live="polite" class="field-help"></div>
+    <div id="ex-result" class="export-result" hidden>
+      <span class="file" id="ex-file"></span>
+      <button type="button" id="ex-open" class="primary">Open file</button>
+      <button type="button" id="ex-folder">Show in reports folder</button>
+    </div>
+    <div class="row">
+      <button type="button" onclick="dlgExport.close()">Close</button>
+      <button type="submit" id="ex-go" class="primary">Export</button>
+    </div>
+  </form>
 </dialog>
 
 <!-- privacy and data -->
@@ -847,6 +903,7 @@ function updateComposerState() {
   $('btn-attach').disabled = !activeId;
   $('chat').setAttribute('aria-busy', busy ? 'true' : 'false');
   $('clear-chat-btn').style.display = activeId ? '' : 'none';
+  $('export-btn').style.display = activeId ? '' : 'none';
 }
 
 function requireEngagement() {
@@ -862,7 +919,7 @@ function addMsg(role, text, cls = '') {
   const wrap = document.createElement('div');
   wrap.className = 'msg ' + role;
   wrap.innerHTML = `<div class="who"><span>${role === 'user' ? 'You' : 'Fortis'}</span>${
-    role === 'assistant' ? '<span class="msg-actions"><button type="button" class="ghost copy-btn">Copy</button></span>' : ''}</div>
+    role === 'assistant' ? '<span class="msg-actions"><button type="button" class="ghost copy-btn">Copy</button><button type="button" class="ghost export-msg-btn">Export</button></span>' : ''}</div>
     <div class="bubble ${cls}"></div>`;
   const bubbleEl = wrap.querySelector('.bubble');
   bubbleEl.dataset.raw = text;
@@ -872,6 +929,10 @@ function addMsg(role, text, cls = '') {
     enhanceTasks(bubbleEl);
     const copy = wrap.querySelector('.copy-btn');
     copy.setAttribute('aria-label', 'Copy this reply as Markdown');
+    const exp = wrap.querySelector('.export-msg-btn');
+    exp.setAttribute('aria-label', 'Export this reply as PDF, Word or Markdown');
+    exp.setAttribute('aria-haspopup', 'dialog');
+    exp.onclick = () => openExport({ text: bubbleEl.dataset.raw || bubbleEl.innerText, opener: exp });
     copy.onclick = async () => {
       try {
         await navigator.clipboard.writeText(bubbleEl.dataset.raw || bubbleEl.innerText);
@@ -1611,6 +1672,107 @@ document.querySelectorAll('#queue-filter button').forEach((b) => {
   b.onclick = async () => { queueScope = b.dataset.scope; await renderQueue(); };
 });
 
+/* ---------- export ---------- */
+// any download link in the conversation (slash-command replies included)
+// leaves the app shell: in pywebview a plain navigation would replace the UI
+$('chat-inner').addEventListener('click', (ev) => {
+  const a = ev.target.closest('a[href^="/report/download/"]');
+  if (!a || ev.defaultPrevented) return;
+  ev.preventDefault();
+  fetch('/api/open-external', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url: location.origin + a.getAttribute('href') }),
+  }).then((r) => { if (!r.ok) throw new Error(); }).catch(() => { location.href = a.getAttribute('href'); });
+});
+
+const dlgExport = $('dlg-export');
+let exportText = null;      // the reply text when exporting a single reply
+let exportOpener = null;
+let exportLast = null;
+const exKind = () => document.querySelector('input[name="ex-kind"]:checked').value;
+const exFormat = () => document.querySelector('input[name="ex-format"]:checked').value;
+
+function exportTitleOf(text) {
+  const h = (text || '').match(/^#{1,6}\s+(.+)$/m);
+  return h ? h[1].replace(/[*_`]/g, '').trim().slice(0, 80) : 'Fortis reply';
+}
+
+function syncExportForm() {
+  const kind = exKind();
+  $('ex-focus-row').hidden = kind !== 'report';
+  $('ex-go').textContent = kind === 'report' ? 'Write and export report' : 'Export';
+  const opt = $('ex-tlp').selectedOptions[0];
+  $('ex-tlp-help').textContent = opt ? opt.dataset.meaning : '';
+}
+
+async function openExport({ text = null, opener = null } = {}) {
+  if (!requireEngagement()) return;
+  exportText = text; exportOpener = opener || $('export-btn');
+  $('ex-kind-message-row').hidden = !text;
+  if (text) $('ex-message-hint').textContent = 'Exports "' + exportTitleOf(text) + '" as its own document.';
+  document.querySelector(`input[name="ex-kind"][value="${text ? 'message' : 'conversation'}"]`).checked = true;
+  const fmt = localStorage.getItem('fortis_export_format') || 'pdf';
+  const fmtInput = document.querySelector(`input[name="ex-format"][value="${fmt}"]`);
+  if (fmtInput) fmtInput.checked = true;
+  $('ex-status').textContent = ''; $('ex-result').hidden = true;
+  try {
+    const o = await api('/export/options?engagement_id=' + encodeURIComponent(activeId));
+    $('ex-tlp').innerHTML = o.tlp.map((t) => `<option value="${esc(t.label)}" data-meaning="${esc(t.meaning)}">${esc(t.label)}</option>`).join('');
+    $('ex-tlp').value = o.default_tlp;
+  } catch (e) { $('ex-status').textContent = 'Could not load export options: ' + e.message; }
+  syncExportForm();
+  dlgExport.showModal();
+  document.querySelector('input[name="ex-kind"]:checked').focus();
+}
+
+document.querySelectorAll('input[name="ex-kind"]').forEach((r) => r.addEventListener('change', syncExportForm));
+document.querySelectorAll('input[name="ex-format"]').forEach((r) => r.addEventListener('change', () => localStorage.setItem('fortis_export_format', exFormat())));
+$('ex-tlp').addEventListener('change', syncExportForm);
+dlgExport.addEventListener('close', () => { if (exportOpener) exportOpener.focus(); });
+$('export-btn').onclick = () => openExport();
+
+$('export-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const kind = exKind(), format = exFormat(), go = $('ex-go');
+  const names = { pdf: 'PDF', docx: 'Word document', md: 'Markdown file' };
+  go.disabled = true; go.setAttribute('aria-busy', 'true'); $('ex-result').hidden = true;
+  $('ex-status').textContent = kind === 'report'
+    ? 'The model is writing the report. This takes several minutes; you can keep this window open.'
+    : 'Exporting...';
+  if (kind === 'report') startReportProgressPoll();
+  try {
+    const body = { engagement_id: activeId, kind, format, tlp: $('ex-tlp').value, defang: $('ex-defang').checked,
+                   focus_instructions: $('ex-focus').value.trim() };
+    if (kind === 'message') { body.text = exportText; body.title = exportTitleOf(exportText); }
+    const r = await api('/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    exportLast = r;
+    const extra = r.defanged_indicators ? ` ${r.defanged_indicators} indicator${r.defanged_indicators === 1 ? '' : 's'} defanged.` : '';
+    $('ex-status').textContent = `${names[r.format] || r.format} saved${r.tlp ? ', marked ' + r.tlp : ''}.${extra}`;
+    $('ex-file').textContent = r.filename;
+    $('ex-result').hidden = false;
+    $('ex-open').focus();
+    status(`Exported ${r.filename}.`);
+  } catch (e) {
+    $('ex-status').textContent = 'Export failed: ' + e.message;
+  } finally { go.disabled = false; go.removeAttribute('aria-busy'); }
+});
+
+$('ex-open').onclick = async () => {
+  if (!exportLast) return;
+  try {
+    if (exportLast.path) await api('/api/open-path', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ path: exportLast.path }) });
+    else await api('/api/open-external', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url: location.origin + exportLast.download_url }) });
+    $('ex-status').textContent = 'Opened ' + exportLast.filename + '.';
+  } catch (e) {
+    // no desktop shell (browser mode): download it instead
+    location.href = exportLast.download_url;
+  }
+};
+$('ex-folder').onclick = async () => {
+  try { await api('/api/reports/open-folder', { method: 'POST' }); $('ex-status').textContent = 'Reports folder opened.'; }
+  catch (e) { $('ex-status').textContent = 'Could not open the reports folder: ' + e.message; }
+};
+
 /* ---------- privacy and data ---------- */
 const dlgPrivacy = $('dlg-privacy');
 $('btn-privacy').onclick = async () => {
@@ -1789,6 +1951,9 @@ document.addEventListener('keydown', (e) => {
   }
   const t = e.target;
   const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if ((e.key === 'E' || e.key === 'e') && e.ctrlKey && e.shiftKey && !document.querySelector('dialog[open]') && activeId) {
+    e.preventDefault(); openExport();
+  }
   if (e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey && !document.querySelector('dialog[open]') && !$('input').disabled) {
     e.preventDefault(); $('input').focus();
   }

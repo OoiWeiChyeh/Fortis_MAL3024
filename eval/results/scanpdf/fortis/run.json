@@ -1,0 +1,49 @@
+{
+ "commit": "d1d7fa9",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "hash-stub",
+ "suite": "scanpdf",
+ "summary": {
+  "before/screenshot": {
+   "precision": 0.083,
+   "recall": 0.083,
+   "f1": 0.083,
+   "seconds": 0.023,
+   "corrupted_indicators": 0,
+   "flagged_as_scanned": 0
+  },
+  "after/screenshot": {
+   "precision": 0.979,
+   "recall": 1.0,
+   "f1": 0.988,
+   "seconds": 5.074,
+   "corrupted_indicators": 0,
+   "flagged_as_scanned": 12
+  },
+  "before/photo": {
+   "precision": 0.083,
+   "recall": 0.083,
+   "f1": 0.083,
+   "seconds": 0.02,
+   "corrupted_indicators": 0,
+   "flagged_as_scanned": 0
+  },
+  "after/photo": {
+   "precision": 0.549,
+   "recall": 0.267,
+   "f1": 0.34,
+   "seconds": 4.358,
+   "corrupted_indicators": 5,
+   "flagged_as_scanned": 12
+  }
+ }
+}

@@ -12,6 +12,7 @@ from ..textstyle import tidy_obj
 from ..reports.docx_report import render_docx
 from ..reports.pptx_report import render_pptx
 from ..reports.pdf_report import render_pdf
+from ..exporter import render_report_md
 
 router = APIRouter(prefix="/report", tags=["report"])
 
@@ -19,6 +20,7 @@ _RENDERERS = {
     "docx": (render_docx, "application/vnd.openxmlformats-officedocument.wordprocessingml.document"),
     "pptx": (render_pptx, "application/vnd.openxmlformats-officedocument.presentationml.presentation"),
     "pdf": (render_pdf, "application/pdf"),
+    "md": (render_report_md, "text/markdown; charset=utf-8"),
 }
 for _fmt, (_renderer, _media) in _RENDERERS.items():
     report_intent.register_renderer(_fmt, _renderer)
@@ -30,7 +32,7 @@ def _media_type_for(fmt: str) -> str:
 
 class ReportRequest(BaseModel):
     engagement_id: str
-    format: str = "docx"  # docx | pptx | pdf
+    format: str = "docx"  # docx | pptx | pdf | md
     focus_instructions: str = ""
     allow_stub: bool = False
 

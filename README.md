@@ -128,7 +128,28 @@ set `FORTIS_KEV_WATCH_HOURS=24` to download a fresh catalogue on a schedule.
 console, an image forwarded in a chat group) and Fortis reads it with local
 OCR, then indexes it like a document; `/triage <image name>` works too. OCR
 can misread a character, so the reply reminds you to check IP addresses and
-hashes against the image before blocking them.
+hashes against the image before blocking them. Scanned PDFs (a signed letter,
+a faxed report, an advisory printed to an image) are read the same way, page by
+page; the indexed text says which pages were scanned.
+
+**Export.** The **Export** button in the top bar (or Ctrl+Shift+E), or
+**Export** beside any reply, saves a file to the reports folder and offers to
+open it. Choose what to export:
+
+- **Case file**: the saved conversation, open alerts, an appendix of every
+  indicator found in it, and every CVE and ATT&CK id checked against the local
+  CISA KEV and ATT&CK catalogues (flagging ids that do not exist). No model
+  needed, ready in about a second;
+- **This reply only**: one answer, such as a triage brief, as its own document;
+- **Security report**: the model-written report (several minutes on a laptop).
+
+Then a format: **PDF** to send or print, **Word** to edit, **Markdown** for a
+ticket, wiki or Git. Every file carries a Traffic Light Protocol 2.0 label on
+each page (TLP:AMBER+STRICT by default for live client data, TLP:CLEAR for a
+lab engagement) and indicators are **defanged** (`hxxp://`, `[.]`) so nobody
+can click a malicious link in it.
+
+![Export dialog](docs/evidence/52-export-dialog-format-tlp-defang.png)
 
 **Slash commands**
 
@@ -139,7 +160,8 @@ hashes against the image before blocking them.
 | `/triage <advisory text or uploaded file name>` | Run the advisory triage agent |
 | `/iocs <text>` | Extract and enrich indicators only (no model needed) |
 | `/watch [since YYYY-MM-DD] [download] [dry-run]` | Check newly exploited vulnerabilities against every asset inventory (no model needed) |
-| `/report [docx \| pptx \| pdf]` | Generate a client report for the engagement |
+| `/export [pdf \| docx \| md]` | Export the case file for the engagement (no model needed) |
+| `/report [docx \| pptx \| pdf \| md]` | Generate the model-written client report |
 
 **Lab or live.** The top bar always says LIVE CLIENT DATA or LAB in words.
 Deleting a live engagement asks you to type its name.
@@ -159,11 +181,12 @@ accessibility feedback on this computer.
 | Agent | Advisory triage agent with exposure, priority, verification and exports | Each step goes to the most reliable tool; the model only writes what needs language | `core/agents/triage.py` |
 | Response | SOC playbooks with Malaysian reporting duties, retrieved by ATT&CK metadata filter | An analyst mid-incident needs the next step and the legal clock, not a control name | `core/playbooks/` |
 | Agent | KEV watch: autonomous check of newly exploited vulnerabilities against every inventory | The most urgent event reaches the queue without anyone pasting an advisory | `core/agents/kev_watch.py` |
-| Ingestion | Local OCR for screenshots and photos | Threat intel often arrives as a picture | `core/ocr.py` |
+| Ingestion | Local OCR for screenshots, photos and scanned PDF pages | Threat intel often arrives as a picture; a scanned PDF used to be indexed as empty without a warning | `core/ocr.py`, `core/ingestion.py` |
+| Productivity | Export button: case file, single reply or report as PDF, Word or Markdown, TLP 2.0 marked, indicators defanged, ids checked against KEV and ATT&CK | The work has to leave Fortis safely: a shared file must not carry a clickable malicious link or an invented identifier | `core/exporter.py`, `core/routers/export.py` |
 | Usability | Explain for, At a glance, priority queue, lab or live, privacy panel, feedback | The answer has to be usable by the person reading it | `server/static/index.html`, `core/textstyle.py` |
 | Accessibility | WCAG 2.2 audit, keyboard walkthrough, contrast check, text alternatives | Measured, not assumed | `eval/ui_audit.py`, `docs/accessibility.md` |
 | Operations | One-click model loading, honest hardware notes, fixed GPU detection | Setup failures were the first thing users hit | `engine/`, `setup.ps1` |
-| Engineering | Evaluation harness, original datasets, CI on Linux and Windows | Every claim above is tested | `eval/`, `.github/workflows/ci.yml` |
+| Engineering | Evaluation harness, original datasets, regression gates, comparison charts, CI on Linux and Windows | Every claim above is tested, and a regression fails the build | `eval/`, `eval/gates.json`, `.github/workflows/ci.yml` |
 
 House style is enforced in code, not only requested from the model: replies,
 reports, slash-command answers and triage briefs contain no emoji and no em
@@ -185,6 +208,9 @@ python -m eval triage  --model qwen3.5-4b                     # agent vs single 
 python -m eval playbook                                       # playbook retrieval: semantic vs metadata filter
 python -m eval kevwatch                                       # KEV watch replay against labelled exposures
 python -m eval ocr                                            # indicators read from images vs from text
+python -m eval scanpdf                                        # scanned PDFs: text layer only vs OCR fallback
+python -m eval export                                         # exported files: indicators kept, none clickable
+python -m eval charts                                         # default vs personalised comparison charts
 python -m eval summarize                                      # tables and figures
 python -m pytest desktop/tests                                # offline test suite
 bash eval/run_matrix.sh                                       # every model-based suite, resumable
@@ -212,6 +238,19 @@ earlier pipeline, kept in `eval/results/_pilot/`; the full re-run on the final p
 - Screenshot OCR: indicators read from a screenshot match the text version
   (F1 0.988 both); from a phone photo of a screen they do not (F1 0.34, with
   misread indicators), which is why the reply warns.
+- Scanned PDFs: default Fortis read the text layer only, so an image-only
+  advisory gave no indicators and no warning; with the OCR fallback, clean
+  scans reach F1 0.988 and every scanned page is flagged.
+- Export: with every indicator live in the source (as a model reply quotes
+  them), pasting the Copy text into a document leaves 41 clickable malicious
+  indicators across 12 advisories; every export format leaves 0 and keeps all
+  52 gold indicators. The first build split one SHA-256 across two lines of a
+  PDF table, found by this benchmark and fixed.
+- Comparison charts of default against personalised Fortis for each of these
+  are in [docs/evaluation/charts.md](docs/evaluation/charts.md).
+
+![Default vs personalised Fortis](docs/evaluation/charts/00-overview.png)
+
 - Accessibility: 0 axe-core violations across 8 UI states; every control
   reachable by keyboard with a visible focus indicator; 14 of 14 computed
   colour pairs meet WCAG 2.2 AA ([summary](docs/evaluation/accessibility/summary.md)).
@@ -270,19 +309,20 @@ recogniser, fetched once by setup and checked against a pinned SHA-256.
 ```
 desktop/app.py         pywebview window (falls back to the browser)
   server/app.py        FastAPI on 127.0.0.1: UI, slash commands, model, privacy, feedback
-    core/routers/      engagements, upload, chat, report, intel (IOCs, triage, priority queue)
+    core/routers/      engagements, upload, chat, report, export, intel (IOCs, triage, priority queue)
     core/rag.py        retrieval, persona, audience levels, untrusted-document fencing
     core/intel/        IOC extraction, ATT&CK and KEV catalogues, grounding and verification,
                        asset inventory matching, STIX / Sigma / Navigator exports
     core/agents/       advisory triage agent, plain-language guidance, KEV watch agent
     core/playbooks/    SOC playbooks (Malaysian reporting duties), metadata-filtered retrieval
-    core/ocr.py        local OCR for screenshots and photos
+    core/ocr.py        local OCR for screenshots, photos and scanned PDF pages
+    core/exporter.py   PDF / Word / Markdown export, TLP 2.0 marking, defanging, case file
     core/guard.py      system-prompt leak guard (also mid-stream)
     core/textstyle.py  plain-text house style
     core/security.py   loopback host, origin and fetch-site checks
     core/store.py      SQLite: engagements, chat, priority queue, feedback
   engine/              llama.cpp runtime, model catalogue, hardware detection
-eval/                  evaluation harness, datasets, UI and contrast audits
+eval/                  evaluation harness, datasets, gates, comparison charts, UI and contrast audits
 ```
 
 ## Privacy
@@ -321,8 +361,9 @@ training/                  workshop guides and lab documents (upstream)
 | [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F7 with root causes |
 | [docs/evaluation.md](docs/evaluation.md) | Datasets, metrics, scoring design, detector audits, threats to validity |
 | [docs/evaluation/results.md](docs/evaluation/results.md) | Generated results tables and figures |
+| [docs/evaluation/charts.md](docs/evaluation/charts.md) | Default vs personalised Fortis, one chart per enhancement, with the numbers as tables |
 | [docs/accessibility.md](docs/accessibility.md) | Each usability and accessibility requirement, how it was checked, limits, test protocol |
-| [docs/personalisation.md](docs/personalisation.md) | SOC playbooks, KEV watch agent and screenshot OCR: justification, alternatives, measurements, limitations, sources |
+| [docs/personalisation.md](docs/personalisation.md) | SOC playbooks, KEV watch agent, screenshot and scanned PDF OCR, export: justification, alternatives, measurements, limitations, sources |
 | [docs/evidence/README.md](docs/evidence/README.md) | Index of screenshots and logs |
 | [eval/README.md](eval/README.md) | Running the harness, dataset cards |
 | [CHANGELOG.md](CHANGELOG.md) | Changes made in this fork |

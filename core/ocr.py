@@ -138,6 +138,63 @@ def _lines(result) -> List[Tuple[str, float]]:
     return out
 
 
+def read_array(bgr) -> Tuple[List[str], int]:
+    """(lines in reading order, lines read with low confidence) for a BGR
+    image array."""
+    result, _ = _engine()(bgr, use_cls=False)  # the classifier flipped upright lines
+    lines = _lines(result)
+    return [t for t, _ in lines], sum(1 for _, c in lines if c < LOW_CONFIDENCE)
+
+
+# ---- scanned PDFs -------------------------------------------------------------
+# A scanned PDF (a signed incident letter, a faxed police report, a vendor
+# advisory "printed to PDF" as an image) has pages with no text layer, so
+# PyMuPDF returns nothing and Fortis indexed an empty document without a word
+# of warning. Such pages now go through the same OCR as a screenshot.
+
+MAX_PDF_PAGES = 40           # pages OCR'd per document; more are reported, not read
+SCANNED_MIN_CHARS = 40       # a page with less text than this and an image is a scan
+PDF_RENDER_DPI = 200
+
+
+def pdf_page_image(doc, page):
+    """BGR array of a scanned page. When the page is one image and not
+    rotated, the embedded scan is used at its own resolution: rendering the
+    page instead resamples it, and the benchmark found resampling costs
+    accuracy. Otherwise the page is rendered at PDF_RENDER_DPI."""
+    import numpy as np
+    import pymupdf
+
+    imgs = page.get_images(full=True)
+    pix = None
+    if len(imgs) == 1 and not page.rotation:
+        try:
+            pix = pymupdf.Pixmap(doc, imgs[0][0])
+            if pix.width * pix.height > MAX_PIXELS:
+                raise ValueError(f"Scanned page {page.number + 1} is too large to read.")
+            if not pix.colorspace or pix.colorspace.n != 3:
+                pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        except ValueError:
+            raise
+        except Exception:
+            pix = None   # an image format PyMuPDF cannot decode alone (JBIG2, masks)
+    if pix is None:
+        pix = page.get_pixmap(dpi=PDF_RENDER_DPI, colorspace=pymupdf.csRGB, alpha=False)
+    if pix.alpha:
+        pix = pymupdf.Pixmap(pix, 0)
+    arr = np.frombuffer(pix.samples, dtype=np.uint8).reshape(pix.height, pix.width, pix.n)[:, :, :3]
+    if max(pix.width, pix.height) > MAX_SIDE:
+        from PIL import Image
+        im = Image.fromarray(arr)
+        im.thumbnail((MAX_SIDE, MAX_SIDE))
+        arr = np.asarray(im)
+    return arr[:, :, ::-1].copy()
+
+
+def is_scanned(page) -> bool:
+    return len(page.get_text().strip()) < SCANNED_MIN_CHARS and bool(page.get_images(full=False))
+
+
 def ocr_image(path: str) -> str:
     if not available():
         raise ValueError("This is an image. Reading text from images needs the optional OCR engine: "

@@ -105,3 +105,27 @@ only change to terminal text is the Windows user name in paths, replaced by `<us
 | 48 | `48-ocr-input-image-and-extracted-text.png` | Input image beside the text Fortis indexes: defanged URL, IP and all hashes exact; "loader.dll" misread as "loader.dIl" (a file name, not an indicator) |
 | 49 | `49-ocr-benchmark-three-variants-three-conditions.png` | OCR benchmark: per-advisory IOC F1 for four variants in three image conditions, then means with character error rate and corrupted indicators; v2 (shipped) matches the text ceiling on screenshots (0.988) and is weak on phone photos (0.34) |
 | 50 | `50-test-suite-478-passed.png` | Offline suite after this round: 478 passed |
+
+## Export, scanned PDFs and comparison charts (December 2026, second round)
+
+UI images come from a sandboxed stub-backend server. The engagement was seeded with a short,
+hand-written sample conversation so that the export has something to show; it is not model output.
+Terminal images are printed verbatim (user name in paths replaced by `<user>`). Charts are generated
+by `python -m eval charts` from the `run.json` files of the benchmarks, not drawn by hand.
+
+| # | File | Shows |
+|---|---|---|
+| 51 | `51-export-button-in-top-bar-and-on-each-reply.png` | Export button in the top bar and on each Fortis reply (beside Copy); keyboard hint Ctrl+Shift+E replaces "/report pdf" |
+| 52 | `52-export-dialog-format-tlp-defang.png` | Export dialog: what to export (this reply, case file, security report), format (PDF, Word, Markdown), TLP 2.0 label with its meaning, defang option |
+| 53 | `53-export-saved-open-file.png` | After export: "PDF saved, marked TLP:AMBER+STRICT. 4 indicators defanged." with Open file and Show in reports folder |
+| 54 | `54-case-file-pdf-word-markdown.png` | The same case file as PDF, as Word renders the .docx, and as Markdown: TLP label on every page, open alerts, defanged indicators, demoted reply headings |
+| 55 | `55-case-file-threat-intel-appendix.png` | PDF page 2: indicator appendix (deterministic extractor, defanged) and every ATT&CK id checked against the local ATT&CK v20.1 catalogue |
+| 56 | `56-export-fidelity-benchmark.png` | Export fidelity on 12 advisories with every indicator live: copy and paste leaves 41 clickable indicators, every export leaves 0; the first build lost one SHA-256 to a wrapped PDF table cell, the shipped build loses none |
+| 57 | `57-scanned-pdf-benchmark.png` | Scanned PDF benchmark: text layer only (default) recovers no indicators and gives no warning; the OCR fallback reaches F1 0.988 on clean scans and 0.34 on photo-quality scans, and flags every scanned page |
+| 58 | `58-chart-overview.png` | One headline metric per enhancement, default Fortis (orange) vs personalised Fortis (blue) |
+| 59 | `59-chart-playbook-retrieval.png` | Playbook hit@1 and MRR, semantic search vs technique metadata filter, advisories and analyst questions |
+| 60 | `60-chart-kev-watch.png` | KEV watch held-out F1 and wrong P1 alerts: vendor match, exact match, Fortis |
+| 61 | `61-chart-screenshot-ocr.png` | Indicator F1 from images: default (refused), first OCR build, shipped build, in three image conditions |
+| 62 | `62-chart-scanned-pdf.png` | Scanned PDF indicator recall and scanned-page warnings, before and after |
+| 63 | `63-chart-export-fidelity.png` | Clickable indicators left in the file and indicators lost, copy and paste vs export |
+| 64 | `64-test-suite-507-passed.png` | Offline suite after this round: 507 passed |
