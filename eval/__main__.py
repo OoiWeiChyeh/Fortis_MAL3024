@@ -10,6 +10,11 @@ Fortis evaluation harness.
     python -m eval kevwatch                       # KEV watch replay: matcher precision/recall, alert volume
     python -m eval ocr                            # screenshot ingestion: IOC accuracy from images
     python -m eval scanpdf                        # scanned PDFs: text layer only vs OCR fallback
+    python -m eval malay                          # Bahasa Melayu and mixed questions: is the playbook found?
+    python -m eval mutants                        # seeded faults: do the tests notice?
+    python -m eval redact                         # saved chats: secrets masked, evidence kept
+    python -m eval evidence                       # report findings: is the quoted evidence in the document?
+    python -m eval hunt                           # are an advisory's indicators already in the logs?
     python -m eval export                         # export fidelity: indicators kept, none left clickable
     python -m eval charts                         # default vs personalised comparison charts
     python -m eval summarize                      # tables + charts -> docs/evaluation/
@@ -35,7 +40,7 @@ def _label(args) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval", description=__doc__.split("\n\n")[0])
-    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "scanpdf", "export", "charts", "summarize"])
+    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "scanpdf", "export", "hunt", "evidence", "redact", "mutants", "malay", "charts", "summarize"])
     ap.add_argument("--model", help="GGUF path or name fragment in the Fortis models folder")
     ap.add_argument("--config", default="hardened", help="baseline | hardened | grounding-only | spotlight-only")
     ap.add_argument("--rag", default="standard", help="RAG_LEVEL for the run")
@@ -52,6 +57,12 @@ def main(argv=None) -> int:
     if args.suite == "charts":
         from .charts import main as charts
         return charts()
+
+    if args.suite == "mutants":
+        from .mutants import run
+        from .sandbox import provenance
+        run(Path(args.out or RESULTS / "mutants" / "latest"), meta=provenance(), only=args.only.split(",") if args.only else None)
+        return 0
 
     from . import sandbox
 
@@ -84,6 +95,18 @@ def main(argv=None) -> int:
         run(out, meta=meta)
     elif args.suite == "scanpdf":
         from .scanned_pdf_bench import run
+        run(out, meta=meta)
+    elif args.suite == "evidence":
+        from .evidence_bench import run
+        run(out, meta={**meta, "show": "all"})
+    elif args.suite == "redact":
+        from .redact_bench import run
+        run(out, meta={**meta, "show": "all"})
+    elif args.suite == "malay":
+        from .malay_bench import run
+        run(out, meta=meta)
+    elif args.suite == "hunt":
+        from .hunt_bench import run
         run(out, meta=meta)
     elif args.suite == "export":
         from .export_bench import run

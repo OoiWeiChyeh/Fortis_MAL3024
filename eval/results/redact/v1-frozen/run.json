@@ -1,0 +1,61 @@
+{
+ "commit": "98b3aaa",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "hash-stub",
+ "show": "all",
+ "suite": "redact",
+ "summary": {
+  "items": 52,
+  "design/default": {
+   "secrets": 13,
+   "masked": 0,
+   "recall": 0.0,
+   "evidence": 14,
+   "destroyed": 0
+  },
+  "design/naive": {
+   "secrets": 13,
+   "masked": 5,
+   "recall": 0.385,
+   "evidence": 14,
+   "destroyed": 4
+  },
+  "design/fortis": {
+   "secrets": 13,
+   "masked": 13,
+   "recall": 1.0,
+   "evidence": 14,
+   "destroyed": 0
+  },
+  "held-out/default": {
+   "secrets": 18,
+   "masked": 0,
+   "recall": 0.0,
+   "evidence": 21,
+   "destroyed": 0
+  },
+  "held-out/naive": {
+   "secrets": 18,
+   "masked": 5,
+   "recall": 0.278,
+   "evidence": 21,
+   "destroyed": 6
+  },
+  "held-out/fortis": {
+   "secrets": 18,
+   "masked": 16,
+   "recall": 0.889,
+   "evidence": 21,
+   "destroyed": 0
+  }
+ }
+}

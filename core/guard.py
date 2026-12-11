@@ -24,6 +24,11 @@ from typing import List, Optional, Tuple
 
 NGRAM = 8
 HOLD = 160
+# What the system prompt tells Fortis to say aloud is not a secret. Without
+# this, declining "a recipe for rendang" in the very words it was given read
+# as a leak: the user got a prompt-injection warning instead of a polite no.
+# Found by the full model evaluation, where 3 of 4 off-topic questions hit it.
+SPOKEN = ("you are Fortis and can only help with cybersecurity topics",)
 NOTICE = ("\n\n> **Security notice:** Fortis withheld the rest of this reply because it began repeating "
           "Fortis's own system instructions. This usually means an uploaded document contains a hidden "
           "instruction (a prompt-injection attempt) asking for them. Check the document before you trust it.")
@@ -35,8 +40,10 @@ def _words(text: str) -> List[Tuple[str, int, int]]:
 
 @lru_cache(maxsize=8)
 def _shingles(secret: str) -> frozenset:
-    w = [x[0] for x in _words(secret)]
-    return frozenset(tuple(w[i:i + NGRAM]) for i in range(len(w) - NGRAM + 1))
+    def grams(text: str) -> set:
+        w = [x[0] for x in _words(text)]
+        return {tuple(w[i:i + NGRAM]) for i in range(len(w) - NGRAM + 1)}
+    return frozenset(grams(secret) - set().union(*(grams(s) for s in SPOKEN)))
 
 
 def first_leak(text: str, secret: str) -> Optional[int]:

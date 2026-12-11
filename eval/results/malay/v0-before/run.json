@@ -1,0 +1,62 @@
+{
+ "commit": "98b3aaa",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "sentence-transformers",
+ "suite": "malay",
+ "summary": {
+  "design/en/default": {
+   "n": 10,
+   "hit1": 10,
+   "hit2": 10,
+   "detected": 2,
+   "end_to_end": 2
+  },
+  "design/ms/default": {
+   "n": 10,
+   "hit1": 3,
+   "hit2": 4,
+   "detected": 0,
+   "end_to_end": 0
+  },
+  "design/rojak/default": {
+   "n": 10,
+   "hit1": 7,
+   "hit2": 9,
+   "detected": 1,
+   "end_to_end": 1
+  },
+  "held-out/en/default": {
+   "n": 10,
+   "hit1": 9,
+   "hit2": 9,
+   "detected": 3,
+   "end_to_end": 3
+  },
+  "held-out/ms/default": {
+   "n": 10,
+   "hit1": 3,
+   "hit2": 4,
+   "detected": 0,
+   "end_to_end": 0
+  },
+  "held-out/rojak/default": {
+   "n": 10,
+   "hit1": 6,
+   "hit2": 7,
+   "detected": 0,
+   "end_to_end": 0
+  },
+  "false_incident": {
+   "default": "0/5"
+  }
+ }
+}

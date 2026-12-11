@@ -39,6 +39,24 @@ _INCIDENT = re.compile(
 )
 
 
+# People report incidents by saying what happened, without calling it an
+# incident: "files have been renamed", "someone is controlling it remotely".
+# The word list above missed 8 of 10 of those (eval/malay_bench.py), so the
+# playbook was never looked up. An event, about us, not a look-up question:
+_EVENT = re.compile(
+    r"receiv(?:ed|ing)|got an? (?:e-?mail|message|call)|click(?:ed|ing)|typed in|signed in to|enter(?:ed)? (?:their|his|her|my|the) (?:password|credentials)|"
+    r"renamed|\.locked|locked|encrypted|(?:can(?:not|'t)|nobody can|unable to) (?:open|access)|appear(?:ed|s) on|\bfound\b|"
+    r"created a new|new (?:local )?admin|installed|upload(?:ed|ing)|selling|for sale|leaked|posted on|defaced|controlling|remotely|demand|"
+    r"being used|keeps? trying|suspicious|strange|unusual|unexpected|copied (?:the|all|our)|delet(?:ed|ing)|forwards? (?:every|all|e-?mail)|"
+    r"urgent request|bank (?:account|details)|wrong account|pretending|fake|taken|scam", re.I)
+# unmistakable whoever it happened to
+_EVENT_ALONE = re.compile(r"\bfailed\b.{0,60}\blog-?ins?\b|\blog-?ins?\b.{0,60}\bfailed\b|login succeeded|\.locked\b|(?<!the )uploaded|leaked|defaced|for sale|created a new|controlling", re.I | re.S)
+_ABOUT_US = re.compile(r"\b(?:we|our|us|my|someone|somebody|nobody|staff|users?|employees?|customers?|students?|suppliers?|vendor|finance|attackers?|"
+                       r"an? (?:user|colleague|lecturer|employee|customer|supplier)|the (?:company|hospital|school|office)|computers?|servers?)\b", re.I)
+_LOOKUP = re.compile(r"^\W*(?:what (?:is|are|does|do the)\b|which\b|explain|describe|define|compare|summari[sz]e|review|map |list |under |according to|in the uploaded|"
+                     r"does |do |is (?:it|this|there)\b|should we prioriti|how (?:does|should a)\b|write |who |when |apakah|terangkan|jelaskan|bagaimana cara)", re.I)
+
+
 @lru_cache(maxsize=1)
 def load() -> Dict:
     return json.loads(PATH.read_text(encoding="utf-8"))
@@ -125,8 +143,10 @@ def select_for_techniques(ids: Iterable[str], k: int = 2) -> List[Dict]:
 def find(query: str, ids: Optional[List[str]] = None, k: int = 2, mode: str = "filtered") -> List[Dict]:
     """Ranked playbooks for a question. mode "filtered" uses the technique
     metadata when ids are known; "semantic" ignores them (the ablation)."""
+    from .. import lang
     from ..embeddings import embed_query
 
+    query = lang.expand(query)
     col = _collection()
     ids = list(ids or [])
     where: Dict = {"phase": "overview"}
@@ -150,7 +170,13 @@ def find(query: str, ids: Optional[List[str]] = None, k: int = 2, mode: str = "f
 
 
 def is_incident_question(text: str) -> bool:
-    return bool(_INCIDENT.search(text or ""))
+    from .. import lang
+
+    raw = text or ""
+    full = lang.expand(raw)
+    if _LOOKUP.search(raw):
+        return False                   # asking for a fact or a document, not for help
+    return bool(_INCIDENT.search(full) or _EVENT_ALONE.search(full) or _EVENT.search(full) and _ABOUT_US.search(full))
 
 
 def render(pb: Dict, phases=PHASES, duties: Iterable[str] = ()) -> str:

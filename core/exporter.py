@@ -70,7 +70,8 @@ _FENCE = re.compile(r"```.*?```", re.S)
 
 
 def default_tlp(engagement: Optional[Dict]) -> str:
-    return "TLP:CLEAR" if (engagement or {}).get("environment") == "lab" else "TLP:AMBER+STRICT"
+    from . import prefs
+    return prefs.get("export_tlp") or ("TLP:CLEAR" if (engagement or {}).get("environment") == "lab" else "TLP:AMBER+STRICT")
 
 
 # ---- defanging ----------------------------------------------------------------
@@ -249,7 +250,8 @@ def report_markdown(report) -> str:
             lines.append(f"- Framework: {f.framework}{' ' + f.control_id if f.control_id else ''}")
         if f.source_file:
             lines.append(f"- Source: {f.source_file}")
-        lines += ["", f.description, "", f"Evidence: {f.evidence}", "", f"Remediation: {f.remediation}", ""]
+        lines += ["", f.description, "", f"Evidence: {f.evidence}", "",
+                  *([f"Evidence check: {f.evidence_check}", ""] if f.evidence_check else []), f"Remediation: {f.remediation}", ""]
     if report.recommendations_summary:
         lines += ["## Recommendations", ""] + [f"{i}. {r}" for i, r in enumerate(report.recommendations_summary, 1)] + [""]
     if report.diagram:
@@ -633,7 +635,14 @@ def export_markdown(markdown: str, fmt: str, *, title: str, tlp: str, defang: bo
     tlp = (tlp or "").upper()
     if tlp not in TLP_LEVELS:
         raise ValueError(f"tlp must be one of {list(TLP_LEVELS)}")
-    text = tidy(markdown)
+    from . import prefs
+    text, masked = tidy(markdown), []
+    if prefs.get("mask_secrets"):
+        from .redact import mask
+        text, masked = mask(text)
+    org = prefs.get("org_name")
+    if org:
+        title = f"{org}: {title}"
     defanged = 0
     if defang:
         text, defanged = defang_text(text)
@@ -644,4 +653,4 @@ def export_markdown(markdown: str, fmt: str, *, title: str, tlp: str, defang: bo
     _WRITERS[fmt](text, path, tidy(title), tlp)
     return {"download_url": f"/report/download/{filename}", "filename": filename, "format": fmt,
             "path": os.path.abspath(path), "bytes": os.path.getsize(path), "tlp": tlp,
-            "defanged_indicators": defanged}
+            "defanged_indicators": defanged, "masked_secrets": len(masked)}

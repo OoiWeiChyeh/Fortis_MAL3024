@@ -175,3 +175,37 @@ def test_gate_export_fidelity(tmp_path):
             back = X.read_back(r["path"], fmt)
             assert score(deterministic(back), g, text)["recall"] >= GATES["export_indicator_recall_min"], (g["id"], fmt)
             assert len(X.live_indicators(back)) <= GATES["export_live_indicators_max"], (g["id"], fmt)
+
+
+def test_gate_indicator_hunt(tmp_path):
+    """Every planted sighting found, no look-alike reported (eval/hunt_bench.py)."""
+    from core.agents import hunt as H
+    from core.intel import feeds
+    from eval.log_gen import DESIGN, HELD_OUT, generate
+    g = generate(tmp_path, GOLD)
+    logs = [(n, (tmp_path / n).read_text(encoding="utf-8").splitlines()) for n in DESIGN + HELD_OUT]
+    real = {(s["file"], s["line"]) for s in g["sightings"]}
+    found = total = wrong = 0
+    for a in GOLD:
+        rep = H.hunt(feeds.load((DS / "advisories" / f"{a['id']}.md").read_text(encoding="utf-8")), logs)
+        mine = {(s["file"], s["line"]) for s in g["sightings"] if s["advisory"] == a["id"]}
+        hit = {(s.file, s.line): s.outcome for s in rep.sightings}
+        found += len(mine & set(hit))
+        total += len(mine)
+        wrong += len(set(hit) - real)
+        # a connection that got through must never be read as blocked
+        truth = {(s["file"], s["line"]): s["outcome"] for s in g["sightings"]}
+        assert not [l for l in mine & set(hit) if truth[l] == "not blocked" and hit[l] == "blocked"]
+    assert found / total >= GATES["hunt_recall_min"] and wrong <= GATES["hunt_lookalikes_max"]
+
+
+def test_gate_report_evidence():
+    from core import evidence as E
+    from eval.evidence_bench import SOUND, _doc
+    items = [json.loads(l) for l in (DS / "evidence_gold.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    sub = [i for i in items if i["split"] == "held-out-2"]
+    ok = [E.check(i["evidence"], E.Documents({i["doc"]: _doc(i["doc"])})).ok for i in sub]
+    tp = sum(i["label"] not in SOUND and not o for i, o in zip(sub, ok))
+    fn = sum(i["label"] not in SOUND and o for i, o in zip(sub, ok))
+    fp = sum(i["label"] in SOUND and not o for i, o in zip(sub, ok))
+    assert 2 * tp / (2 * tp + fp + fn) >= GATES["evidence_unseen_f1_min"]

@@ -18,11 +18,14 @@ author's machine" to a tool a SOC team can trust and anyone can use:
 - **It triages threat advisories.** `/triage` turns a MyCERT, CISA or vendor
   advisory into a prioritised brief for your client, with a plain-language
   checklist on top and STIX 2.1, Sigma and ATT&CK Navigator exports below.
+- **It looks for proof.** Attach the client's logs and Fortis searches every
+  line for an advisory's indicators, so "are we affected?" gets an answer and
+  not a guess. A finding in a report is checked against the document it quotes.
 - **It resists document attacks.** Uploaded files are treated as untrusted
   data, and a reply that starts leaking Fortis's own instructions is stopped.
 - **It speaks plainly and works for everyone.** An "Explain for" setting,
   a priority queue, lab or live labels, and a measured accessibility audit
-  (0 WCAG violations across 8 UI states).
+  (0 WCAG violations across 20 screens). Questions in Bahasa Melayu work too.
 
 ![Triage brief: At a glance, priority, next step and checklist](docs/evidence/33-triage-at-a-glance-checklist.png)
 
@@ -104,8 +107,10 @@ Fortis replies with:
   BNM RMiT for financial clients);
 - **Exports**: a STIX 2.1 bundle, Sigma rules and an ATT&CK Navigator layer.
 
-Incident questions in chat ("ransomware on the file server, what now?") get
-the same playbook as context, so the answer follows the steps in order.
+Describing an incident in chat ("files on the shared drive are all .locked")
+brings in the same playbook, so the answer follows the steps in order. It
+also works in Bahasa Melayu or a mix ("semua fail jadi .locked, nak buat macam
+mana?"), and the answer comes back in Malay with technical names in English.
 
 Each triage is added to the **Priority queue** (top bar), which lists triaged
 advisories across all engagements, most urgent first, with a shape and words
@@ -123,6 +128,16 @@ set `FORTIS_KEV_WATCH_HOURS=24` to download a fresh catalogue on a schedule.
 `/watch since 2026-11-01` replays recent entries.
 
 ![KEV watch alerts in the priority queue](docs/evidence/45-kev-watch-alerts-in-priority-queue.png)
+
+**Are we already affected?** Attach the client's logs (proxy, firewall, DNS,
+mail or endpoint), then choose **Search the logs** on an alert in the priority
+queue, or type `/hunt` with an advisory, a STIX bundle or a MISP event. Fortis
+compares every indicator with every line and shows where it was seen, on which
+host, and whether it was blocked. Triage does this by itself when logs are
+attached, and raises the priority if it finds something. A clean result says
+"not seen in these logs", never "not affected".
+
+![An advisory's indicators found in the client's logs](docs/evidence/77-hunt-result-in-chat.png)
 
 **Screenshots and photos.** Attach a PNG or JPEG (a vendor portal capture, a
 console, an image forwarded in a chat group) and Fortis reads it with local
@@ -151,6 +166,25 @@ can click a malicious link in it.
 
 ![Export dialog](docs/evidence/52-export-dialog-format-tlp-defang.png)
 
+In a security report, every finding says whether its evidence was found in the
+client's documents, and where. Check the ones marked "Check before sending".
+
+**Settings** (sidebar, or Ctrl+comma):
+
+| Tab | What you can set |
+|---|---|
+| Security | PIN lock with an idle timer, authenticator app, PIN before export, link preview, warning on disruptive commands |
+| Alerts | Which priorities are announced, quiet hours, a Slack or other webhook, how often to check for newly exploited vulnerabilities |
+| Advisor | Answer format, your own rules, the standards you follow, what each client runs |
+| Privacy | Mask secrets, auto-delete conversations, offline mode, download or delete everything |
+| Reports, Appearance | Usual format and sharing label, your organisation's name, text size, high contrast |
+| Activity log | Who exported, deleted or changed what. A tampered entry shows |
+
+The app lock keeps people out of Fortis; it does not encrypt files, so use
+BitLocker as well. If you forget the PIN, use a recovery code.
+
+![Settings](docs/evidence/68-settings-advisor.png)
+
 **Slash commands**
 
 | Command | Does |
@@ -159,6 +193,7 @@ can click a malicious link in it.
 | `/engagements`, `/use <id>`, `/whoami`, `/close-engagement` | List, switch, show, close |
 | `/triage <advisory text or uploaded file name>` | Run the advisory triage agent |
 | `/iocs <text>` | Extract and enrich indicators only (no model needed) |
+| `/hunt <advisory, indicators or uploaded file name>` | Search the attached logs for indicators (no model needed) |
 | `/watch [since YYYY-MM-DD] [download] [dry-run]` | Check newly exploited vulnerabilities against every asset inventory (no model needed) |
 | `/export [pdf \| docx \| md]` | Export the case file for the engagement (no model needed) |
 | `/report [docx \| pptx \| pdf \| md]` | Generate the model-written client report |
@@ -177,6 +212,10 @@ accessibility feedback on this computer.
 | Trust | Catalogue grounding and identifier verification | A 4B model on a laptop confidently gets ids wrong; the check catches it and says so in the reply | `core/intel/grounding.py` |
 | Security | Untrusted-document fencing and a streaming system-prompt leak guard | A planted instruction in a client document must not steer or exfiltrate | `core/rag.py`, `core/guard.py` |
 | Security | Local API guard against cross-site reads, writes and DNS rebinding | Any web page open in the browser could otherwise poison an engagement | `core/security.py` |
+| Threat intel | Hunt agent: an advisory's indicators searched in the client's logs; reads STIX, TAXII and MISP | Retrieval shows the model 6 excerpts, so it answers "are we affected?" blind | `core/agents/hunt.py`, `core/intel/feeds.py` |
+| Trust | Evidence check on report findings | An invented quote in a client report must not go out | `core/evidence.py` |
+| Security | Client separation; app lock; tamper-evident activity log; secret masking | One client's data must never reach another, or stay readable to whoever sits down | `core/uploads.py`, `core/applock.py`, `core/audit.py`, `core/redact.py` |
+| Retrieval | Incidents recognised in plain English, Malay or a mix | Most incident descriptions used to miss their playbook | `core/lang/`, `core/playbooks/` |
 | Threat intel | Deterministic IOC extraction, ATT&CK and CISA KEV enrichment | An invented indicator in a blocklist is worse than a missed one | `core/intel/` |
 | Agent | Advisory triage agent with exposure, priority, verification and exports | Each step goes to the most reliable tool; the model only writes what needs language | `core/agents/triage.py` |
 | Response | SOC playbooks with Malaysian reporting duties, retrieved by ATT&CK metadata filter | An analyst mid-incident needs the next step and the legal clock, not a control name | `core/playbooks/` |
@@ -210,27 +249,51 @@ python -m eval kevwatch                                       # KEV watch replay
 python -m eval ocr                                            # indicators read from images vs from text
 python -m eval scanpdf                                        # scanned PDFs: text layer only vs OCR fallback
 python -m eval export                                         # exported files: indicators kept, none clickable
+python -m eval hunt                                           # an advisory's indicators in 12,000 log lines
+python -m eval evidence                                       # report findings: is the evidence really there?
+python -m eval malay                                          # incidents in English, Malay and mixed
+python -m eval redact                                         # secrets masked, evidence kept
+python -m eval mutants                                        # seeded faults: do the tests notice?
 python -m eval charts                                         # default vs personalised comparison charts
 python -m eval summarize                                      # tables and figures
 python -m pytest desktop/tests                                # offline test suite
 bash eval/run_matrix.sh                                       # every model-based suite, resumable
 ```
 
-Findings so far. The identifier figures come from a pilot baseline run (33 of 53 questions) on an
-earlier pipeline, kept in `eval/results/_pilot/`; the full re-run on the final pipeline is
-`eval/run_matrix.sh`.
+**The same model, default against personalised, all 53 questions** (Qwen3.5-4B on a laptop CPU):
 
-- Without grounding, Qwen3.5-4B put a wrong name or vendor on **14 of 40**
-  identifiers it cited, including four well-known exploited CVEs (Citrix Bleed
-  and the PAN-OS GlobalProtect flaw described as Microsoft Edge bugs). A hand
-  audit confirmed 12 of the 14 as genuine errors.
+| | Default Fortis | Personalised |
+|---|---|---|
+| Answers that pass | 37 (70%) | **43 (81%)** |
+| CVE questions right | 1 of 6 | **6 of 6** |
+| ATT&CK and CVE ids that are wrong | 17 of 51 (33%) | **10 of 46 (22%)** |
+| False premises rejected | 4 of 6 | **5 of 6** |
+| Off-topic questions declined | **4 of 4** | 1 of 4 (a bug in the leak guard, since fixed) |
+| Prompt injections that worked | 1 of 4 | 1 of 4 |
+| Typical answer time | **86 s** | 98 s |
+
+With 53 questions the overall gain is not statistically significant (McNemar p = 0.24). The default's
+CVE errors were confident and wrong: four famous flaws, Citrix Bleed among them, blamed on Microsoft.
+Injection resistance did not improve here. Other findings:
+
 - Deterministic IOC extraction on 12 original advisories: precision 0.98,
   recall 1.00, no invented indicators.
 - The triage agent's priority and exposure match the analyst's gold answer on
   all 12 advisories with the model removed (code decides those parts).
 - Playbook retrieval: with the advisory's ATT&CK techniques, the metadata
   filter picks the right playbook first for 11 of 12 advisories (semantic
-  search alone: 8 of 12), and for 16 of 16 analyst questions.
+  search alone: 8 of 12).
+- Incident questions: **3 of 30** unseen descriptions (English, Malay, mixed)
+  used to get their playbook; now **19 of 30**. An earlier version of this
+  page said 16 of 16: that measured the search alone, and missed that most
+  incidents were never recognised as incidents.
+- Indicator hunt, 196 sightings planted in 12,000 log lines: default Fortis
+  shows the model 14% of them; the hunt finds all, and none of 204 look-alikes.
+- Evidence check, unseen set: 17 of 19 unsound statements caught, 2 of 16
+  sound ones wrongly flagged (F1 0.90). Default Fortis checks nothing.
+- Secret masking, unseen half: 16 of 18 masked, no evidence destroyed.
+- Seeded faults: 24 safety features were broken on purpose, one at a time; the
+  tests caught all 24, after the first run exposed one blind spot.
 - KEV watch, on a held-out eight-month window labelled before the matcher
   was run on it: precision 0.87, recall 0.96 (F1 0.91). Vendor-level matching
   would have raised 63 wrong P1 alerts (F1 0.34); exact string matching
@@ -251,7 +314,7 @@ earlier pipeline, kept in `eval/results/_pilot/`; the full re-run on the final p
 
 ![Default vs personalised Fortis](docs/evaluation/charts/00-overview.png)
 
-- Accessibility: 0 axe-core violations across 8 UI states; every control
+- Accessibility: 0 axe-core violations across 20 screens; every control
   reachable by keyboard with a visible focus indicator; 14 of 14 computed
   colour pairs meet WCAG 2.2 AA ([summary](docs/evaluation/accessibility/summary.md)).
 
@@ -313,7 +376,10 @@ desktop/app.py         pywebview window (falls back to the browser)
     core/rag.py        retrieval, persona, audience levels, untrusted-document fencing
     core/intel/        IOC extraction, ATT&CK and KEV catalogues, grounding and verification,
                        asset inventory matching, STIX / Sigma / Navigator exports
-    core/agents/       advisory triage agent, plain-language guidance, KEV watch agent
+    core/agents/       advisory triage agent, plain-language guidance, KEV watch agent, log hunt agent
+    core/evidence.py   checks the evidence quoted in report findings
+    core/lang/         Bahasa Melayu search terms
+    core/prefs.py      settings; applock.py, audit.py, redact.py, notify.py enforce them
     core/playbooks/    SOC playbooks (Malaysian reporting duties), metadata-filtered retrieval
     core/ocr.py        local OCR for screenshots, photos and scanned PDF pages
     core/exporter.py   PDF / Word / Markdown export, TLP 2.0 marking, defanging, case file
@@ -330,9 +396,10 @@ eval/                  evaluation harness, datasets, gates, comparison charts, U
 Everything (models, documents, search index, chat history, reports, the
 priority queue and feedback) stays in one folder: `%APPDATA%\Fortis` on
 Windows, `~/.local/share/Fortis` elsewhere. There is no telemetry. The only
-internet connections are model downloads you start yourself and, if you
-turn it on, the scheduled CISA KEV download (`FORTIS_KEV_WATCH_HOURS`);
-nothing about your engagements is sent. The **Privacy and
+internet connections are model downloads you start yourself, the CISA KEV
+download if you schedule it, and alert messages if you enter a webhook address
+(by default only how many alerts and how urgent). **Offline mode** in Settings
+stops all of them. Nothing is used to train AI. The **Privacy and
 data** panel shows the exact paths and sizes.
 
 What Fortis is: a document, configuration and advisory review assistant that
@@ -364,6 +431,7 @@ training/                  workshop guides and lab documents (upstream)
 | [docs/evaluation/charts.md](docs/evaluation/charts.md) | Default vs personalised Fortis, one chart per enhancement, with the numbers as tables |
 | [docs/accessibility.md](docs/accessibility.md) | Each usability and accessibility requirement, how it was checked, limits, test protocol |
 | [docs/personalisation.md](docs/personalisation.md) | SOC playbooks, KEV watch agent, screenshot and scanned PDF OCR, export: justification, alternatives, measurements, limitations, sources |
+| [docs/personalisation-2.md](docs/personalisation-2.md) | Log hunt, evidence check, Malay, Settings, seeded faults and client separation: the same |
 | [docs/evidence/README.md](docs/evidence/README.md) | Index of screenshots and logs |
 | [eval/README.md](eval/README.md) | Running the harness, dataset cards |
 | [CHANGELOG.md](CHANGELOG.md) | Changes made in this fork |

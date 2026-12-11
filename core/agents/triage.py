@@ -83,6 +83,7 @@ class TriageResult:
     guidance: Dict = field(default_factory=dict)
     playbooks: List[Dict] = field(default_factory=list)
     client_sector: str = ""
+    hunt: Dict = field(default_factory=dict)      # HuntReport.to_dict() plus "markdown" (core/agents/hunt.py)
 
     def to_dict(self) -> Dict:
         d = asdict(self)
@@ -119,7 +120,11 @@ def plain_guidance(r: "TriageResult") -> Dict:
     n_ioc = len(r.iocs)
     kev = any(c.get("kev") for c in r.cves)
 
-    if r.priority == "P1":
+    if r.hunt.get("sightings") and r.hunt["priority"] == r.priority and r.priority in ("P1", "P2"):
+        # evidence outranks exposure: it is in the client's own logs. A hunt
+        # that found only blocked attempts must not hide a P1 exposure.
+        why, nxt = r.hunt["why"], r.hunt["next_step"]
+    elif r.priority == "P1":
         why = f"Attackers are already breaking into {product}, and you run it on {on}."
         nxt = f"Today, apply the vendor's fix or turn off the affected feature on {on}, then check those systems for signs of intrusion."
     elif r.priority == "P2" and assets:
@@ -136,6 +141,8 @@ def plain_guidance(r: "TriageResult") -> Dict:
         nxt = "Add the listed indicators to your blocklists. No other action is needed."
 
     steps = []
+    if r.hunt.get("hosts") and r.priority in ("P1", "P2"):
+        steps.append(f"Isolate {_join(r.hunt['hosts'])} and keep the logs as evidence.")
     if assets:
         steps.append(f"Tell the owners of {on} about this advisory.")
     if assets and kev:
@@ -312,6 +319,11 @@ def facts_block(r: "TriageResult", client: str) -> str:
                      f"{' (internet-facing)' if e.get('internet_facing') else ''}")
     if not r.exposures:
         lines.append("- No matching asset in the client's inventory.")
+    if r.hunt.get("sightings"):
+        lines.append(f"- Log evidence at this client: {len(r.hunt['matched'])} of the advisory's indicators appear in the client's own logs "
+                     f"({len(r.hunt['sightings'])} lines; hosts: {', '.join(r.hunt['hosts'][:5]) or 'not identified'}). Treat as a possible incident.")
+    elif r.hunt.get("files"):
+        lines.append(f"- Log search at this client: no indicator seen in {sum(f['lines'] for f in r.hunt['files'])} log lines.")
     n = {}
     for i in r.iocs:
         n[i["type"]] = n.get(i["type"], 0) + 1
@@ -394,7 +406,8 @@ def trim_incomplete(text: str) -> str:
 
 async def triage(text: str, *, llm: Optional[LLM] = None, inventory: Optional[List[Asset]] = None,
                  client: str = "the client", sector: str = "financial", infer: bool = True,
-                 repair: bool = True, today: Optional[date] = None) -> TriageResult:
+                 repair: bool = True, today: Optional[date] = None,
+                 hunter: Optional[Callable[[], Dict]] = None) -> TriageResult:
     if llm is None:
         from engine import chat as llm  # noqa: N806
     steps: List[Step] = []
@@ -442,9 +455,22 @@ async def triage(text: str, *, llm: Optional[LLM] = None, inventory: Optional[Li
     prio, reason = assign_priority(kev, exposures, targeted)
     step("priority", "rubric", t0, f"{prio} (KEV={bool(kev)}, exposed={bool(exposures)}, sector={targeted})")
 
+    hunted: Dict = {}
+    if hunter:
+        t0 = time.perf_counter()
+        hunted = hunter()
+        n_lines = sum(f["lines"] for f in hunted.get("files", []))
+        if hunted.get("sightings") and hunted["priority"] < prio:
+            reason = (f"Raised from {prio} to {hunted['priority']}: indicators from this advisory are in the client's own logs. "
+                      f"Before the log search: {reason}")
+            prio = hunted["priority"]
+        step("hunt logs", "token search, no model", t0,
+             f"{len(hunted.get('sightings', []))} sightings of {len(hunted.get('matched', []))} indicators in {n_lines:,} lines")
+
     r = TriageResult(title=advisory_title(text), priority=prio, priority_reason=reason, sector_targeted=targeted,
                      iocs=iocs, cves=cves, techniques=techniques, dropped_techniques=dropped,
-                     exposures=[e.to_dict() for e in exposures], narrative="", verification={}, repaired=False, steps=steps)
+                     exposures=[e.to_dict() for e in exposures], narrative="", verification={}, repaired=False, steps=steps,
+                     hunt=hunted)
 
     t0 = time.perf_counter()
     r.narrative, r.verification, r.repaired = await write_narrative(llm, r, text, client, repair)
@@ -488,6 +514,8 @@ def render_markdown(r: TriageResult, links: Optional[Dict[str, str]] = None) -> 
     out += [r.narrative, ""]
     if r.verification.get("issues_after"):
         out += ["> **Check these identifiers in the note above:** " + "; ".join(r.verification["issues_after"]), ""]
+    if r.hunt.get("markdown"):
+        out += [r.hunt["markdown"], ""]
     if r.exposures:
         out += ["### Affected assets", "", "| Asset | Product | Version | Role | Internet-facing | Matched via |", "|---|---|---|---|---|---|"]
         out += [f"| {_cell(e['name'])} | {_cell(e['vendor'])} {_cell(e['product'])} | {_cell(e['version'])} | {_cell(e['role'])} | "

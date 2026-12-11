@@ -260,6 +260,12 @@ def download_tier(tier_id: str, progress_cb: Optional[Callable[[float], None]] =
     if tier_id not in TIERS:
         raise ValueError(f"Unknown tier '{tier_id}'. Valid: {list(TIERS)}")
     repo = TIERS[tier_id]["repo"]
+    from core import prefs
+    if prefs.offline():
+        with _LOCK:
+            _DOWNLOADING.update(tier=tier_id, progress=0.0, done=True,
+                                error="Offline mode is on. Turn it off in Settings, Privacy, to download a model.")
+        raise ConnectionError("Offline mode is on (Settings, Privacy).")
     with _LOCK:
         _DOWNLOADING.update(tier=tier_id, progress=0.0, error=None, done=False)
     try:

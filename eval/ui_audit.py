@@ -48,6 +48,9 @@ STATES = {
     "feedback": "document.getElementById('btn-feedback') && document.getElementById('btn-feedback').click()",
     "menu": "document.getElementById('menu-btn').click()",
     "queue": "document.getElementById('queue-btn').click()",
+    "export": "document.getElementById('export-btn').click()",
+    "link-preview": "{const a=document.createElement('a');a.href='https://example.com/x';document.getElementById('chat-inner').appendChild(a);a.click();}",
+    **{f"settings-{t}": f"openSettings('{t}')" for t in ("security", "alerts", "advisor", "privacy", "reports", "look", "log", "about")},
 }
 
 
@@ -147,7 +150,7 @@ KEYS_JS = """(() => {
 
 def run_keys(b: Browser, url: str, max_stops=60):
     out = {}
-    for state in ("main", "model", "new-engagement", "privacy", "feedback", "queue"):
+    for state in ("main", "model", "new-engagement", "privacy", "feedback", "queue", "export", "settings-security", "settings-alerts", "settings-advisor", "settings-privacy"):
         b.open(url, state=state)
         if state == "main":
             b.js("document.activeElement && document.activeElement.blur(); 1")
@@ -194,7 +197,9 @@ def main(argv=None):
         if a.mode == "axe":
             if not a.axe:
                 sys.exit("--axe path/to/axe.min.js is required")
-            states = [(s, 1440) for s in ("main", "model", "new-engagement", "privacy", "feedback", "queue")] + [("menu", 390), ("main", 390)]
+            states = [(s, 1440) for s in ("main", "model", "new-engagement", "privacy", "feedback", "queue", "export", "link-preview")] + [
+                (f"settings-{t}", 1440) for t in ("security", "alerts", "advisor", "privacy", "reports", "look", "log", "about")] + [
+                ("menu", 390), ("main", 390), ("settings-security", 390), ("settings-privacy", 390)]
             res = run_axe(b, a.url, Path(a.axe).read_text(encoding="utf-8"), states)
         elif a.mode == "keys":
             res = run_keys(b, a.url)

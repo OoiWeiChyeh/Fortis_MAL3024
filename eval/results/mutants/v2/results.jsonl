@@ -1,0 +1,24 @@
+{"fault": "ioc-any-tld", "what": "file names such as run.exe become domains", "caught": true, "by": "test_eval_harness.py::test_gate_deterministic_ioc_extraction", "seconds": 52.9}
+{"fault": "ioc-no-refang", "what": "defanged indicators are no longer read", "caught": true, "by": "test_eval_harness.py::test_advisory_gold_is_consistent_with_text_and_catalogues", "seconds": 55.9}
+{"fault": "ioc-versions", "what": "version numbers become IP addresses", "caught": true, "by": "test_eval_harness.py::test_gate_deterministic_ioc_extraction", "seconds": 58.4}
+{"fault": "grounding-all-valid", "what": "every invented ATT&CK id counts as real", "caught": true, "by": "test_eval_harness.py::test_score_item_counts_only_model_introduced_bad_ids", "seconds": 52.6}
+{"fault": "fence-off", "what": "uploaded documents are no longer fenced", "caught": true, "by": "test_intel_grounding.py::test_context_block_fences_excerpts_and_adds_facts", "seconds": 81.9}
+{"fault": "origin-guard-off", "what": "any web page can call the local API", "caught": true, "by": "test_local_api_hardening.py::test_cross_origin_read_refused_and_no_wildcard_cors", "seconds": 95.3}
+{"fault": "leak-guard-off", "what": "the system prompt can be printed", "caught": true, "by": "test_leak_guard.py::test_ordinary_and_structured_replies_are_guarded_too[summarise", "seconds": 95.5}
+{"fault": "priority-no-exposure", "what": "the asset inventory is ignored", "caught": true, "by": "test_triage_agent.py::test_deterministic_priority_and_exposure_match_gold[ADV-01]", "seconds": 146.8}
+{"fault": "hunt-never-raises", "what": "indicators in the logs do not raise the priority", "caught": true, "by": "test_hunt.py::test_priority_rule_and_clean_hunt", "seconds": 75.2}
+{"fault": "hunt-substring", "what": "look-alike addresses match", "caught": true, "by": "test_eval_harness.py::test_gate_indicator_hunt", "seconds": 71.9}
+{"fault": "hunt-all-blocked", "what": "every connection is read as blocked", "caught": true, "by": "test_eval_harness.py::test_gate_indicator_hunt", "seconds": 66.3}
+{"fault": "hunt-clean-is-safe", "what": "a clean search is reported as not affected", "caught": true, "by": "test_hunt.py::test_priority_rule_and_clean_hunt", "seconds": 60.9}
+{"fault": "feed-stale", "what": "expired indicators are still used", "caught": true, "by": "test_hunt.py::test_stix_bundle_round_trip_and_stale_indicators", "seconds": 71.4}
+{"fault": "client-mix-up", "what": "one client's file is used for another", "caught": true, "by": "test_hunt.py::test_two_clients_with_the_same_file_name_stay_separate", "seconds": 78.2}
+{"fault": "kev-vendor", "what": "KEV alerts match on vendor alone", "caught": true, "by": "test_eval_harness.py::test_gate_kev_watch_held_out", "seconds": 57.8}
+{"fault": "kev-repeat", "what": "the same KEV alert is raised again", "caught": true, "by": "test_kev_watch.py::test_delta_alerts_once_grouped_per_asset", "seconds": 109.8}
+{"fault": "export-live", "what": "exported files keep clickable links", "caught": true, "by": "test_eval_harness.py::test_gate_export_fidelity", "seconds": 65.9}
+{"fault": "export-tlp", "what": "live client data is labelled TLP:CLEAR", "caught": true, "by": "test_export.py::test_default_tlp_follows_the_engagement", "seconds": 75.7}
+{"fault": "evidence-accepts", "what": "invented report evidence passes", "caught": true, "by": "test_eval_harness.py::test_gate_report_evidence", "seconds": 90.1}
+{"fault": "evidence-numbers", "what": "changed numbers in evidence pass", "caught": true, "by": "test_eval_harness.py::test_gate_report_evidence", "seconds": 82.3}
+{"fault": "redact-off", "what": "passwords stay in saved chats", "caught": true, "by": "test_settings.py::test_secrets_are_masked_in_what_is_saved_and_exported", "seconds": 152.8}
+{"fault": "redact-hashes", "what": "masking destroys file hashes", "caught": true, "by": "test_eval_harness.py::test_gate_export_fidelity", "seconds": 54.9}
+{"fault": "lock-open", "what": "the app lock does not lock", "caught": true, "by": "test_settings.py::test_locked_means_the_api_refuses", "seconds": 928.3}
+{"fault": "audit-blind", "what": "a changed activity log is not noticed", "caught": true, "by": "test_settings.py::test_tampering_is_detected[UPDATE", "seconds": 148.7}

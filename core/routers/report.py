@@ -6,7 +6,7 @@ from pydantic import BaseModel
 
 from .. import report_intent
 from ..config import settings
-from .. import store
+from .. import applock, audit, store
 from ..analysis import generate_security_report
 from ..textstyle import tidy_obj
 from ..reports.docx_report import render_docx
@@ -56,11 +56,15 @@ async def generate_report_result(
     fmt: str,
     focus_text: str = "",
     allow_stub: bool = False,
+    pin_checked: bool = False,
 ) -> dict:
     """Single builder shared by /report/generate, the chat report intent, and
     the orchestrator: validates format/engagement, runs the analysis, renders
     into settings.report_dir, and returns the download metadata. Error results
     carry {"error": str, "status": int}."""
+    if applock.export_needs_pin() and not pin_checked:
+        # "ask for the PIN before export" covers every way to a report file
+        return {"error": "Saving files needs your PIN. Use the Export button.", "status": 403}
     fmt = (fmt or "").lower()
     if fmt not in _RENDERERS:
         return {"error": f"format must be one of {list(_RENDERERS)}", "status": 400}
@@ -73,10 +77,14 @@ async def generate_report_result(
     try:
         report_intent.enforce_stub_gate(allow_stub)
         report = await generate_security_report(engagement_id, focus_text)
+        # every finding's quoted evidence is looked up in the documents
+        from .. import evidence
+        checked = evidence.check_report(report, evidence.engagement_documents(engagement_id))
         # client deliverables follow the same plain-text house style as chat
         # (no emoji, no em dashes), whatever punctuation the model used
         report = type(report).model_validate(tidy_obj(report.model_dump()))
         filename = report_intent.render_to_report_dir(report, fmt, engagement_id)
+        audit.record("report written", filename)
     except ValueError as e:
         message = str(e)
         is_gate = "allow_stub" in message
@@ -87,6 +95,7 @@ async def generate_report_result(
         "format": fmt,
         "findings_count": len(report.findings),
         "overall_risk_rating": report.overall_risk_rating,
+        "evidence": checked,
         "engagement": {
             "client_name": engagement["client_name"],
             "engagement_name": engagement["name"],

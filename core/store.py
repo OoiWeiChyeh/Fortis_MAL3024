@@ -72,6 +72,17 @@ CREATE TABLE IF NOT EXISTS alerts (
 
 CREATE INDEX IF NOT EXISTS idx_alerts_engagement ON alerts(engagement_id, status);
 
+-- Which engagement each original file on disk belongs to (core/uploads.py).
+CREATE TABLE IF NOT EXISTS uploads (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    engagement_id TEXT NOT NULL REFERENCES engagements(id) ON DELETE CASCADE,
+    filename TEXT NOT NULL,
+    disk_name TEXT NOT NULL UNIQUE,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_uploads_engagement ON uploads(engagement_id, filename);
+
 -- In-app feedback (usability and accessibility); stays on this machine.
 CREATE TABLE IF NOT EXISTS feedback (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -245,6 +256,34 @@ def delete_engagement(engagement_id: str) -> None:
         conn.execute("DELETE FROM engagements WHERE id = ?", (clean(engagement_id),))
 
 
+# ---- Original uploads, per engagement -----------------------------------
+
+def record_upload(engagement_id: str, filename: str, disk_name: str) -> None:
+    with _conn() as conn:
+        conn.execute("INSERT OR IGNORE INTO uploads (engagement_id, filename, disk_name, created_at) VALUES (?, ?, ?, ?)",
+                     (clean(engagement_id), clean(filename), clean(disk_name), _now()))
+
+
+def upload_disk_names(engagement_id: str, filename: Optional[str] = None) -> List[str]:
+    """Newest first."""
+    sql, args = "SELECT disk_name FROM uploads WHERE engagement_id = ?", [clean(engagement_id)]
+    if filename is not None:
+        sql += " AND filename = ?"
+        args.append(clean(filename))
+    with _conn() as conn:
+        return [r["disk_name"] for r in conn.execute(sql + " ORDER BY id DESC", args).fetchall()]
+
+
+def all_upload_disk_names() -> set:
+    with _conn() as conn:
+        return {r["disk_name"] for r in conn.execute("SELECT disk_name FROM uploads").fetchall()}
+
+
+def forget_uploads(engagement_id: str) -> None:
+    with _conn() as conn:
+        conn.execute("DELETE FROM uploads WHERE engagement_id = ?", (clean(engagement_id),))
+
+
 # ---- Active engagement per user -----------------------------------------
 
 def set_active_engagement(user_id: str, engagement_id: str) -> None:
@@ -281,7 +320,13 @@ def append_chat_message(engagement_id: str, role: str, content: str) -> int:
         raise ValueError(f"Invalid chat role: {role!r}")
     if not get_engagement(engagement_id):
         raise KeyError(f"Engagement '{engagement_id}' not found.")
+    from . import prefs
+    if not prefs.get("save_history"):
+        return 0                       # Settings: nothing said here is kept
     content = clean(content)
+    if prefs.get("mask_secrets"):
+        from .redact import mask
+        content = mask(content)[0]
     with _conn() as conn:
         cur = conn.execute(
             "INSERT INTO chat_messages (engagement_id, role, content, created_at) "
@@ -336,7 +381,13 @@ def add_alert(engagement_id: str, title: str, priority: str, why: str, next_step
             (clean(engagement_id), clean(title)[:300], priority, clean(why)[:1000], clean(next_step)[:1000],
              json.dumps(links or {}), now, now),
         )
-        return int(cur.lastrowid)
+        alert_id = int(cur.lastrowid)
+    try:
+        from . import notify
+        notify.on_alert(priority, title)
+    except Exception:                  # delivery must never lose the alert itself
+        pass
+    return alert_id
 
 
 def list_alerts(engagement_id: Optional[str] = None, status: Optional[str] = None) -> List[Dict]:

@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel
 
-from .. import rag, store
+from .. import audit, rag, store
 from .. import report_intent as ri
 from ..config import settings
 from ..condense import condense_query
@@ -52,17 +52,29 @@ def guard_reply(reply: str, system_prompt: str) -> str:
     return tidy(reply)
 
 
-def verification_suffix(reply: str) -> str:
-    """Identifier check appended to a model reply (core/intel/grounding.py).
-    Deterministic and offline; never allowed to break the reply."""
-    if not settings.verify_ids or not reply:
+def verification_suffix(reply: str, engagement_id: Optional[str] = None) -> str:
+    """Checks appended to a model reply: identifiers (core/intel/grounding.py)
+    and disruptive commands (core/cmdguard.py). Deterministic and offline;
+    never allowed to break the reply."""
+    if not reply:
         return ""
+    out = ""
+    try:
+        from .. import cmdguard, prefs
+
+        if prefs.get("warn_commands"):
+            eng = store.get_engagement(engagement_id) if engagement_id else None
+            out += cmdguard.note(reply, live=(eng or {}).get("environment", "live") == "live")
+    except Exception:
+        pass
+    if not settings.verify_ids:
+        return out
     try:
         from ..intel.grounding import verify_text, verification_note
 
-        return verification_note(verify_text(reply))
+        return out + verification_note(verify_text(reply))
     except Exception:
-        return ""
+        return out
 
 
 async def run_structured_turn(engagement_id: str, message: str, history, intent: str, role: Optional[str] = None) -> str:
@@ -80,7 +92,7 @@ async def run_structured_turn(engagement_id: str, message: str, history, intent:
         reply = await chat(messages)
 
     reply = guard_reply(reply, rag.system_prompt(role))
-    return reply + verification_suffix(reply)
+    return reply + verification_suffix(reply, engagement_id)
 
 
 @router.post("")
@@ -111,7 +123,7 @@ async def chat_endpoint(req: ChatRequest):
         return {"reply": reply}
     messages = rag.build_chat_messages(req.engagement_id, req.message, req.history, role=role, retrieval_query=retrieval_query, audience=req.audience)
     reply = guard_reply(await chat(messages), messages[0]["content"])
-    reply += verification_suffix(reply)
+    reply += verification_suffix(reply, req.engagement_id)
     await _persist_turn(req.engagement_id, req.message, reply)
     return {"reply": reply}
 
@@ -165,7 +177,7 @@ async def chat_stream_endpoint(req: ChatRequest):
         if tail:
             acc.append(tail)
             yield tail
-        suffix = verification_suffix("".join(acc))
+        suffix = verification_suffix("".join(acc), req.engagement_id)
         if suffix:
             acc.append(suffix)
             yield suffix
@@ -190,4 +202,5 @@ async def chat_history_clear(engagement_id: str, confirm: bool = False):
     if not confirm:
         raise HTTPException(400, "Pass confirm=true to delete chat history for this engagement.")
     removed = store.clear_chat_history(engagement_id)
+    audit.record("history deleted", f"{engagement_id}, {removed} messages")
     return {"engagement_id": store.clean(engagement_id), "removed": removed}

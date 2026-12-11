@@ -3,6 +3,33 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## From advice to evidence: log hunt, evidence check, Malay, Settings (2026-12-11)
+
+Justification, alternatives, measurements and limitations: `docs/personalisation-2.md`.
+
+### Fixed
+- **Client data mix-up.** Uploaded originals were found by file name across all engagements, so two clients who both uploaded `assets.csv` got each other's inventory. Each file now belongs to its engagement (`core/uploads.py`).
+- Deleting an engagement left its original files on disk, although the privacy panel said they were removed.
+- The leak guard mistook a polite refusal for a leaked system prompt and showed a prompt-injection warning to anyone asking something off-topic (found by the full model run: 3 of 4).
+- Crafted text could hang secret masking and the log search for up to a minute (found before release by a hostile-input test).
+- Most incident descriptions were not recognised as incidents, so no playbook was looked up (2 of 10 in plain English). The earlier "16 of 16" claim measured only the search and is corrected.
+- PDF reports failed when a finding quoted code containing `<` or `&`.
+- Every dialog opened in the top-left corner, and API errors showed as raw JSON.
+- The leak guard was untested on non-streamed replies (found by seeded faults).
+
+### Added
+- **Log hunt** (`core/agents/hunt.py`, `/hunt`, `POST /intel/hunt`, Search the logs in the queue): an advisory's indicators compared with every line of the client's logs; outcome, hosts, timeline and STIX 2.1 sightings. Triage runs it by itself and raises the priority on evidence.
+- **STIX 2.x, TAXII and MISP** files as indicator sources (`core/intel/feeds.py`); expired, revoked and context-only entries are left out and counted.
+- **Evidence check** (`core/evidence.py`): every report finding is labelled found, paraphrased, differs or not found, with the line; control ids that do not exist are removed.
+- **Bahasa Melayu and mixed questions** (`core/lang/`): English search terms from a 6 KB glossary; answered in Malay.
+- **Settings** (Ctrl+comma, `core/prefs.py`): app lock with PIN, idle timer, authenticator app and recovery codes; PIN before export; alert threshold, quiet hours, webhook and KEV schedule; answer format, house rules, standards and client environment; secret masking, history controls, offline mode, data download and deletion; link preview, disruptive-command warning, clipboard clearing; text size and high contrast; tamper-evident activity log.
+- Benchmarks `hunt`, `evidence`, `malay`, `redact` and `mutants` (seeded faults), four datasets, three regression gates, five charts.
+- Tests: `test_hunt.py`, `test_evidence.py`, `test_settings.py`, `test_lang.py`.
+
+### Rejected
+- A 500 MB multilingual embedding model: no better in Malay than the glossary, worse in English.
+- Settings with nothing behind them in a local, single-user app: signed-in devices, password reset, IP allowlist, access tokens, SMS, email and OAuth.
+
 ## Export, scanned PDFs, comparison charts and gates (2026-12-09)
 
 Justification, alternatives, measurements and limitations: `docs/personalisation.md` sections 5 to 8.

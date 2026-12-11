@@ -47,3 +47,13 @@ os.environ["FORTIS_MODELS_DIR"] = os.path.join(_tmp, "models")
 os.environ["FORTIS_LLM_BACKEND"] = "stub"
 
 import pytest  # noqa: E402
+
+# A seeded-fault run (python -m eval mutants) breaks one safety feature and
+# expects this suite to notice.
+if os.environ.get("FORTIS_MUTANT"):
+    import sys
+
+    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+    from eval.mutants import apply
+
+    apply(os.environ["FORTIS_MUTANT"])

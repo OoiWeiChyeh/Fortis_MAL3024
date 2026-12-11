@@ -6,5 +6,8 @@
   "playbook_select_hit1_min": 0.9,
   "kev_watch_heldout_f1_min": 0.9,
   "export_indicator_recall_min": 1.0,
-  "export_live_indicators_max": 0
+  "export_live_indicators_max": 0,
+  "hunt_recall_min": 1.0,
+  "hunt_lookalikes_max": 0,
+  "evidence_unseen_f1_min": 0.85
 }

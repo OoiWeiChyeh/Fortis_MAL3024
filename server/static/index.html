@@ -273,6 +273,7 @@ kbd { font-family: var(--font-mono); font-size: 10.5px; padding: 0 5px; border: 
 
 /* ---------- dialogs ---------- */
 dialog {
+  margin: auto; max-height: 92vh;   /* the reset above removes the browser's own centring */
   background: linear-gradient(180deg, var(--bg2), #08122a); color: var(--text); border: 1px solid var(--border-strong);
   border-radius: 14px; padding: 28px; width: 500px; max-width: 92vw; box-shadow: 0 24px 64px rgba(0,0,0,.6), 0 0 0 1px rgba(59,130,246,.15);
 }
@@ -356,6 +357,53 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 ::-webkit-scrollbar-thumb:hover { background: var(--border-strong); }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* ---------- settings ---------- */
+#dlg-settings { width: 900px; padding: 0; }
+#dlg-settings .dlg-head { padding: 20px 24px 12px; margin: 0; border-bottom: 1px solid var(--border); }
+.set-body { display: grid; grid-template-columns: 180px 1fr; height: min(600px, calc(86vh - 120px)); }
+.set-tabs { display: flex; flex-direction: column; gap: 2px; padding: 12px; border-right: 1px solid var(--border); overflow-y: auto; }
+.set-tabs button { text-align: left; background: transparent; border-color: transparent; color: var(--muted); padding: 9px 12px; }
+.set-tabs button[aria-selected="true"] { background: var(--bg3); color: var(--text); border-color: var(--border-strong); box-shadow: inset 3px 0 0 var(--accent-hi); }
+.set-panel { padding: 16px 24px 24px; overflow-y: auto; }
+.set-panel h4 { font-size: 14px; margin: 20px 0 2px; }
+.set-panel h4:first-child { margin-top: 0; }
+.set-panel p.hint { color: var(--muted); font-size: 12.5px; margin: 2px 0 8px; }
+.set-row { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; padding: 11px 0; border-top: 1px solid var(--border); }
+.set-row .txt { flex: 1 1 auto; min-width: 0; }
+.set-row .txt label, .set-row .txt .lbl { display: block; font-size: 13.5px; font-weight: 600; color: var(--text); margin: 0; }
+.set-row .txt .hint { display: block; font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+.set-row select, .set-row input[type="time"] { width: 190px; flex: none; }
+.set-row input[type="checkbox"] { width: 20px; height: 20px; flex: none; margin-top: 2px; accent-color: var(--accent-hi); }
+.set-row.col { flex-direction: column; align-items: stretch; gap: 6px; }
+.set-row textarea, .set-row.col input { width: 100%; background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius-sm); padding: 9px 11px; font: inherit; font-size: 13.5px; }
+.set-row textarea { min-height: 84px; resize: vertical; }
+.set-row .ctl { display: flex; gap: 8px; align-items: center; flex: none; flex-wrap: wrap; }
+.set-checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px 12px; }
+.set-checks label { display: flex; gap: 8px; align-items: center; font-weight: 400; color: var(--text); margin: 2px 0; font-size: 13px; }
+#dlg-settings .set-checks input { width: 16px; flex: none; padding: 0; }
+#set-status { padding: 8px 24px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); min-height: 35px; }
+#set-status.is-error { color: var(--err); }
+.set-danger { border: 1px solid var(--err); border-radius: var(--radius-sm); padding: 4px 14px 12px; margin-top: 18px; }
+.set-danger .set-row { border-top: 0; }
+.set-codes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 16px; font-family: var(--font-mono); font-size: 14px; padding: 10px; background: var(--bg3); border-radius: var(--radius-sm); }
+.set-log { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.set-log th, .set-log td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); vertical-align: top; word-break: break-word; }
+body.locked #sidebar, body.locked #main { visibility: hidden; }
+#dlg-lock { width: 380px; text-align: center; }
+#dlg-lock img { border-radius: 12px; margin-bottom: 10px; }
+#dlg-lock input { text-align: center; font-size: 18px; letter-spacing: 3px; }
+#dlg-lock label { text-align: left; }
+#dlg-link code { display: block; word-break: break-all; background: var(--bg3); padding: 10px; border-radius: var(--radius-sm); margin: 8px 0; }
+#chat-inner, #composer-wrap, #topbar, #sidebar > *, dialog { zoom: var(--ui-zoom, 1); }
+body.hc { --bg: #000; --bg2: #000; --bg3: #111; --bg4: #1c1c1c; --border: #9a9a9a; --border-strong: #fff; --text: #fff; --muted: #e6e6e6;
+  --accent: #0b57d0; --accent-hi: #8ab4ff; --accent-ink: #a8c7ff; --ring: #ffd60a; --err: #ff9b9b; background: #000; }
+body.hc dialog, body.hc #sidebar { background: #000; }
+@media (max-width: 720px) {
+  .set-body { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+  .set-tabs { flex-direction: row; border-right: 0; border-bottom: 1px solid var(--border); overflow-x: auto; }
+  .set-tabs button { white-space: nowrap; flex: none; }
+  .set-row { flex-direction: column; gap: 6px; }
+}
 /* ---------- narrow windows: sidebar becomes a drawer ---------- */
 #topbar > button { flex-shrink: 0; white-space: nowrap; }
 #topbar .eng-title { flex: 1 1 auto; min-width: 0; }
@@ -402,6 +450,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
     <button id="btn-new-eng" class="primary">+ New engagement</button>
     <button id="btn-close-eng">Close active engagement</button>
     <button id="btn-open-reports">Open reports folder</button>
+    <button id="btn-settings" aria-haspopup="dialog" title="Security, alerts, advisor, privacy and reports (Ctrl+,)">Settings</button>
     <button id="btn-privacy" aria-haspopup="dialog">Privacy and data</button>
     <button id="btn-feedback" aria-haspopup="dialog">Send feedback</button>
   </footer>
@@ -582,6 +631,7 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
       <label for="ex-focus">Focus for the report (optional)</label>
       <input id="ex-focus" autocomplete="off" placeholder="For example: internet-facing systems and PDPA obligations">
     </div>
+    <div id="ex-pin-row" hidden><label for="ex-pin">Your PIN</label><input id="ex-pin" type="password" inputmode="numeric" maxlength="12" autocomplete="off"></div>
     <div id="ex-status" role="status" aria-live="polite" class="field-help"></div>
     <div id="ex-result" class="export-result" hidden>
       <span class="file" id="ex-file"></span>
@@ -603,6 +653,115 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
   </div>
   <div id="privacy-body"><p>Loading…</p></div>
   <div class="row"><button type="button" onclick="dlgPrivacy.close()">Close</button></div>
+</dialog>
+
+<!-- settings -->
+<dialog id="dlg-settings" aria-labelledby="dlg-settings-title">
+  <div class="dlg-head"><h3 id="dlg-settings-title">Settings</h3><button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <div class="set-body">
+    <div class="set-tabs" role="tablist" aria-label="Settings sections" aria-orientation="vertical">
+      <button type="button" role="tab" id="tab-security" aria-controls="panel-security" aria-selected="true" tabindex="0">Security</button>
+      <button type="button" role="tab" id="tab-alerts" aria-controls="panel-alerts" aria-selected="false" tabindex="-1">Alerts</button>
+      <button type="button" role="tab" id="tab-advisor" aria-controls="panel-advisor" aria-selected="false" tabindex="-1">Advisor</button>
+      <button type="button" role="tab" id="tab-privacy" aria-controls="panel-privacy" aria-selected="false" tabindex="-1">Privacy</button>
+      <button type="button" role="tab" id="tab-reports" aria-controls="panel-reports" aria-selected="false" tabindex="-1">Reports</button>
+      <button type="button" role="tab" id="tab-look" aria-controls="panel-look" aria-selected="false" tabindex="-1">Appearance</button>
+      <button type="button" role="tab" id="tab-log" aria-controls="panel-log" aria-selected="false" tabindex="-1">Activity log</button>
+      <button type="button" role="tab" id="tab-about" aria-controls="panel-about" aria-selected="false" tabindex="-1">About</button>
+    </div>
+    <div style="overflow:hidden;display:grid">
+    <div class="set-panel" role="tabpanel" id="panel-security" aria-labelledby="tab-security">
+      <h4>App lock</h4>
+      <p class="hint">Stops someone at your computer from opening client work. While locked, Fortis itself refuses every request. It does not encrypt files, so keep disk encryption (BitLocker) on as well.</p>
+      <div id="lock-setup"></div>
+      <div class="set-row"><span class="txt"><label for="set-lock_minutes">Lock when idle</label><span class="hint" id="set-lock_minutes-h">Needs a PIN.</span></span><select id="set-lock_minutes" data-pref="lock_minutes" data-type="int" aria-describedby="set-lock_minutes-h"><option value="1">After 1 minute</option><option value="5">After 5 minutes</option><option value="15">After 15 minutes</option><option value="30">After 30 minutes</option><option value="0">Only when I lock it</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-lock_export">Ask for the PIN before saving a file</label><span class="hint" id="set-lock_export-h">Covers exports, reports and the data download.</span></span><input type="checkbox" id="set-lock_export" data-pref="lock_export" aria-describedby="set-lock_export-h"></div>
+      <h4>Safety while working</h4>
+      <div class="set-row"><span class="txt"><label for="set-safe_links">Show where a link goes before opening it</label><span class="hint" id="set-safe_links-h">Links in advisories can be malicious. You see the real address first.</span></span><input type="checkbox" id="set-safe_links" data-pref="safe_links" aria-describedby="set-safe_links-h"></div>
+      <div class="set-row"><span class="txt"><label for="set-warn_commands">Warn about disruptive commands</label><span class="hint" id="set-warn_commands-h">Flags commands in an answer that could stop a system, delete data or destroy evidence.</span></span><input type="checkbox" id="set-warn_commands" data-pref="warn_commands" aria-describedby="set-warn_commands-h"></div>
+      <div class="set-row"><span class="txt"><label for="set-clipboard_seconds">Clear the clipboard after Copy</label><span class="hint" id="set-clipboard_seconds-h">So a copied token or indicator does not stay there.</span></span><select id="set-clipboard_seconds" data-pref="clipboard_seconds" data-type="int" aria-describedby="set-clipboard_seconds-h"><option value="0">Off</option><option value="30">After 30 seconds</option><option value="60">After 60 seconds</option></select></div>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-alerts" aria-labelledby="tab-alerts" hidden>
+      <div class="set-row"><span class="txt"><label for="set-notify_min">Announce alerts of</label><span class="hint" id="set-notify_min-h">Less urgent ones still appear in the priority queue.</span></span><select id="set-notify_min" data-pref="notify_min" aria-describedby="set-notify_min-h"><option value="P1">P1 only: act today</option><option value="P2">P1 and P2</option><option value="P3">P1 to P3</option><option value="P4">Everything</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-kev_hours">Check for newly exploited vulnerabilities</label><span class="hint" id="set-kev_hours-h">Downloads the CISA list and compares it with every asset inventory.</span></span><select id="set-kev_hours" data-pref="kev_hours" data-type="int" aria-describedby="set-kev_hours-h"><option value="0">Only when I ask</option><option value="24">Every day</option><option value="168">Every week</option></select></div>
+      <div class="set-row"><span class="txt"><span class="lbl" id="quiet-l">Quiet hours</span><span class="hint" id="quiet-h">Alerts are held and sent together afterwards. P1 always gets through.</span></span>
+        <span class="ctl" role="group" aria-labelledby="quiet-l" aria-describedby="quiet-h"><input type="time" id="set-quiet_from" data-pref="quiet_from" aria-label="Quiet from" style="width:120px"> to <input type="time" id="set-quiet_to" data-pref="quiet_to" aria-label="Quiet until" style="width:120px"></span></div>
+      <h4>Send alerts to a team channel</h4>
+      <p class="hint">Off until you enter an address. This is the only feature that sends anything out of this computer.</p>
+      <div class="set-row col"><span class="txt"><label for="set-webhook_url">Webhook address</label><span class="hint" id="set-webhook_url-h">For Slack, or any tool that accepts a JSON message. Must start with https://</span></span><input id="set-webhook_url" data-pref="webhook_url" type="url" autocomplete="off" placeholder="https://hooks.slack.com/services/..." aria-describedby="set-webhook_url-h"></div>
+      <div class="set-row"><span class="txt"><label for="set-webhook_details">Include alert titles</label><span class="hint" id="set-webhook_details-h">Off: only how many alerts and their priority. Titles can name a client's system.</span></span><input type="checkbox" id="set-webhook_details" data-pref="webhook_details" aria-describedby="set-webhook_details-h"></div>
+      <div class="set-row"><span class="txt"><span class="lbl">Test message</span><span class="hint" id="hook-last"></span></span><button type="button" id="set-hook-test">Send test</button></div>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-advisor" aria-labelledby="tab-advisor" hidden>
+      <div class="set-row"><span class="txt"><label for="set-audience">Explain for</label><span class="hint">How technical answers are. Also next to the message box.</span></span><select id="set-audience"><option value="plain">Plain language</option><option value="analyst">Analyst</option><option value="expert">Expert</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-answer_format">Answer format</label><span class="hint" id="set-answer_format-h">The shape of each answer.</span></span><select id="set-answer_format" data-pref="answer_format" aria-describedby="set-answer_format-h"><option value="standard">Standard</option><option value="executive">Executive summary</option><option value="steps">Step-by-step playbook</option><option value="incident">Incident checklist</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-strict_sources">Say "not verified" instead of guessing</label><span class="hint" id="set-strict_sources-h">Asks for a source for every CVE, technique and version. Wrong ids are always flagged, whichever you choose.</span></span><input type="checkbox" id="set-strict_sources" data-pref="strict_sources" aria-describedby="set-strict_sources-h"></div>
+      <fieldset class="set-row col" style="border:0;border-top:1px solid var(--border);padding-left:0;padding-right:0" data-pref="frameworks" id="set-frameworks"><legend class="sr-only">Standards you follow</legend>
+        <span class="txt"><span class="lbl" aria-hidden="true">Standards you follow</span><span class="hint">Answers map to these only. None ticked means all of them.</span></span><div class="set-checks" id="set-frameworks-list"></div></fieldset>
+      <div class="set-row col"><span class="txt"><label for="set-org_rules">Rules for every answer</label><span class="hint" id="set-org_rules-h">One per line. For example: Never suggest disabling TLS 1.2</span></span><textarea id="set-org_rules" data-pref="org_rules" maxlength="1500" aria-describedby="set-org_rules-h"></textarea></div>
+      <div class="set-row col"><span class="txt"><label for="set-profiles">What this client runs</label><span class="hint" id="set-profiles-h"><span id="profile-for"></span> For example: Azure, Sentinel, FortiGate 7.4. Upload an asset list (CSV) as well for alerts.</span></span><textarea id="set-profiles" data-pref="profiles" maxlength="1000" aria-describedby="set-profiles-h"></textarea></div>
+      <p class="hint" style="margin-top:12px">Fortis only advises. It never changes a system, so there is no automatic mode to switch off.</p>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-privacy" aria-labelledby="tab-privacy" hidden>
+      <div class="set-row"><span class="txt"><label for="set-mask_secrets">Mask secrets in saved chats and exports</label><span class="hint" id="set-mask_secrets-h">Passwords, tokens, MyKad and card numbers. Indicators such as IP addresses and hashes are kept.</span></span><input type="checkbox" id="set-mask_secrets" data-pref="mask_secrets" aria-describedby="set-mask_secrets-h"></div>
+      <div class="set-row"><span class="txt"><label for="set-save_history">Save conversations</label><span class="hint" id="set-save_history-h">Off: nothing you type or read here is kept after you leave the engagement.</span></span><input type="checkbox" id="set-save_history" data-pref="save_history" aria-describedby="set-save_history-h"></div>
+      <div class="set-row"><span class="txt"><label for="set-history_days">Delete conversations automatically</label><span class="hint" id="set-history_days-h">Documents, alerts and reports are not affected.</span></span><select id="set-history_days" data-pref="history_days" data-type="int" aria-describedby="set-history_days-h"><option value="0">Never</option><option value="7">After 7 days</option><option value="30">After 30 days</option><option value="90">After 90 days</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-offline">Offline mode</label><span class="hint" id="set-offline-h">Fortis makes no internet connection at all: no downloads, no vulnerability checks, no webhook.</span></span><input type="checkbox" id="set-offline" data-pref="offline" aria-describedby="set-offline-h"></div>
+      <div class="set-row"><span class="txt"><span class="lbl">Telemetry and AI training</span><span class="hint">There is none. The AI runs on this computer, and nothing you type is sent to anyone, so there is nothing to opt out of.</span></span></div>
+      <div class="set-row"><span class="txt"><span class="lbl">Download my data</span><span class="hint">Engagements, conversations, alerts and settings in one zip file.</span></span><button type="button" id="set-export-data">Download</button></div>
+      <div class="set-danger"><div class="set-row"><span class="txt"><label for="set-wipe-text">Delete everything</label><span class="hint" id="set-wipe-h">Every engagement, document, conversation, alert and report. This cannot be undone. Type DELETE EVERYTHING.</span></span></div>
+        <span class="ctl" style="display:flex;gap:8px"><input id="set-wipe-text" autocomplete="off" aria-describedby="set-wipe-h" placeholder="DELETE EVERYTHING"><button type="button" id="set-wipe" class="danger" disabled>Delete everything</button></span></div>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-reports" aria-labelledby="tab-reports" hidden>
+      <div class="set-row"><span class="txt"><label for="set-export_format">Usual file format</label><span class="hint" id="set-export_format-h">What the Export dialog starts with.</span></span><select id="set-export_format" data-pref="export_format" aria-describedby="set-export_format-h"><option value="pdf">PDF</option><option value="docx">Word</option><option value="md">Markdown</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-export_tlp">Usual sharing label</label><span class="hint" id="set-export_tlp-h">Traffic Light Protocol. Automatic: AMBER+STRICT for live client data, CLEAR for lab work.</span></span><select id="set-export_tlp" data-pref="export_tlp" aria-describedby="set-export_tlp-h"><option value="">Automatic</option><option value="TLP:CLEAR">TLP:CLEAR</option><option value="TLP:GREEN">TLP:GREEN</option><option value="TLP:AMBER">TLP:AMBER</option><option value="TLP:AMBER+STRICT">TLP:AMBER+STRICT</option><option value="TLP:RED">TLP:RED</option></select></div>
+      <div class="set-row col"><span class="txt"><label for="set-org_name">Your organisation's name</label><span class="hint" id="set-org_name-h">Printed at the top of every exported page.</span></span><input id="set-org_name" data-pref="org_name" maxlength="80" autocomplete="off" aria-describedby="set-org_name-h"></div>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-look" aria-labelledby="tab-look" hidden>
+      <div class="set-row"><span class="txt"><label for="set-text_size">Text size</label><span class="hint" id="set-text_size-h">Makes all text and buttons larger.</span></span><select id="set-text_size" data-pref="text_size" data-type="int" aria-describedby="set-text_size-h"><option value="100">Normal</option><option value="115">Large</option><option value="130">Larger</option><option value="150">Largest</option></select></div>
+      <div class="set-row"><span class="txt"><label for="set-high_contrast">High contrast</label><span class="hint" id="set-high_contrast-h">Black background, white text and stronger borders.</span></span><input type="checkbox" id="set-high_contrast" data-pref="high_contrast" aria-describedby="set-high_contrast-h"></div>
+      <p class="hint" style="margin-top:12px">Animations follow your computer's reduced motion setting.</p>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-log" aria-labelledby="tab-log" hidden>
+      <p class="hint">What was done in Fortis and when: exports, uploads, deletions, setting changes, failed unlocks. Never what was said. Each entry is sealed to the one before it, so a changed or removed entry shows. It cannot detect someone who can rewrite every file on this computer.</p>
+      <p id="log-check" role="status"></p>
+      <div style="max-height:380px;overflow:auto" tabindex="0" aria-label="Activity log entries"><table class="set-log"><thead><tr><th scope="col">When</th><th scope="col">What</th><th scope="col">Detail</th></tr></thead><tbody id="log-rows"></tbody></table></div>
+    </div>
+    <div class="set-panel" role="tabpanel" id="panel-about" aria-labelledby="tab-about" hidden>
+      <dl id="about-list" style="display:grid;grid-template-columns:auto 1fr;gap:6px 18px;font-size:13.5px"></dl>
+      <div class="set-row" style="margin-top:14px"><span class="txt"><span class="lbl">Report a problem</span><span class="hint">Saved on this computer only.</span></span><button type="button" id="set-feedback">Send feedback</button></div>
+      <p class="hint" style="margin-top:12px">Fortis has no accounts and no server, so there are no passwords to reset, devices to sign out, or access keys to revoke.</p>
+    </div>
+    </div>
+  </div>
+  <div id="set-status" role="status" aria-live="polite">Changes are saved as you make them.</div>
+</dialog>
+
+<!-- app lock -->
+<dialog id="dlg-lock" aria-labelledby="dlg-lock-title">
+  <form id="lock-form" novalidate>
+    <img src="/ui/logo.png" alt="" width="52" height="52">
+    <h3 id="dlg-lock-title">Fortis is locked</h3>
+    <div id="lock-pin-row"><label for="lock-pin">PIN</label>
+      <input id="lock-pin" type="password" inputmode="numeric" autocomplete="off" maxlength="12"></div>
+    <div id="lock-code-row" hidden><label for="lock-code">Code from your authenticator app</label>
+      <input id="lock-code" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
+    <div id="lock-rec-row" hidden><label for="lock-rec">Recovery code</label>
+      <input id="lock-rec" autocomplete="off" maxlength="12"></div>
+    <div id="lock-msg" class="field-error" role="alert"></div>
+    <div class="row" style="justify-content:space-between">
+      <button type="button" id="lock-use-rec" class="ghost">Forgot PIN?</button>
+      <button type="submit" class="primary">Unlock</button>
+    </div>
+  </form>
+</dialog>
+
+<!-- outside link -->
+<dialog id="dlg-link" aria-labelledby="dlg-link-title">
+  <div class="dlg-head"><h3 id="dlg-link-title">Open this link?</h3><button type="button" class="dlg-close" aria-label="Close dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+  <p class="dlg-intro">It leaves Fortis and opens <strong id="link-host"></strong> in your browser.</p>
+  <code id="link-url"></code>
+  <div class="row"><button type="button" id="link-copy">Copy safe form</button><button type="button" id="link-open">Open</button><button type="button" class="primary" id="link-cancel">Cancel</button></div>
 </dialog>
 
 <!-- feedback -->
@@ -640,7 +799,13 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 <script>
 const $ = (id) => document.getElementById(id);
 const api = (path, opts) => fetch(path, opts).then(async r => {
-  if (!r.ok) throw new Error((await r.text().catch(() => '')) || r.statusText);
+  if (!r.ok) {
+    const text = await r.text().catch(() => '');
+    let why = text;
+    try { const d = JSON.parse(text).detail; if (typeof d === 'string') why = d; } catch { /* not JSON */ }
+    if (r.status === 423) showLock();
+    throw new Error(why || r.statusText);
+  }
   return r.json();
 });
 
@@ -937,6 +1102,7 @@ function addMsg(role, text, cls = '') {
       try {
         await navigator.clipboard.writeText(bubbleEl.dataset.raw || bubbleEl.innerText);
         copy.textContent = 'Copied'; status('Reply copied to clipboard.');
+        clipboardCopied(bubbleEl.dataset.raw || bubbleEl.innerText);
       } catch { copy.textContent = 'Copy failed'; }
       setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
     };
@@ -974,7 +1140,7 @@ async function send() {
         body: JSON.stringify({ text }),
       });
       addMsg('assistant', r.text);
-      if (/^\/(watch|triage)/i.test(text)) refreshQueueCount();  // both can add alerts
+      if (/^\/(watch|triage|hunt)/i.test(text)) refreshQueueCount();  // both can add alerts
       // Reload the transcript only when the command switched engagement
       // (/use, /new-engagement, /close-engagement). Restoring it after every
       // command wiped replies that are not persisted (/iocs, /whoami,
@@ -1001,6 +1167,7 @@ async function send() {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ engagement_id: activeId, message: text, history, role: currentRole, audience: currentAudience }),
     });
+    if (resp.status === 423) showLock();
     if (!resp.ok) throw new Error(await resp.text());
     if (!resp.body) throw new Error('No response body');
     const reader = resp.body.getReader();
@@ -1627,9 +1794,24 @@ async function renderQueue(focusId) {
         `<a href="${escapeAttr(url)}" download>${esc(label)}<span class="sr-only"> for ${esc(a.title)}</span></a>`).join(' ') + '</p>' : ''}
       <div class="q-actions">
         <button type="button" data-act="open">Open engagement</button>
+        ${(a.links || {})['STIX 2.1 bundle'] ? '<button type="button" data-act="hunt">Search the logs<span class="sr-only"> for indicators from ' + esc(a.title) + '</span></button>' : ''}
         <button type="button" data-act="toggle">${a.status === 'done' ? 'Reopen' : 'Mark as done'}</button>
       </div>`;
     li.querySelector('[data-act="open"]').onclick = async () => { dlgQueue.close(); await activateEngagement(a.engagement_id); };
+    const huntBtn = li.querySelector('[data-act="hunt"]');
+    if (huntBtn) huntBtn.onclick = async () => {
+      huntBtn.disabled = true; huntBtn.setAttribute('aria-busy', 'true');
+      $('queue-status').textContent = 'Searching every log line in this engagement...';
+      try {
+        const r = await api('/intel/hunt', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ engagement_id: a.engagement_id, alert_id: a.id }) });
+        const lines = r.files.reduce((n, f) => n + f.lines, 0);
+        const msg = !r.files.length ? 'This engagement has no logs. Open it, attach a log file and search again.'
+          : r.sightings.length ? `Found: ${r.matched.length} indicator${r.matched.length === 1 ? '' : 's'} in the logs. A ${r.priority} alert was added.`
+          : `Not seen in ${lines.toLocaleString()} log lines. This covers only the logs attached here.`;
+        await renderQueue(); await refreshQueueCount();
+        $('queue-status').textContent = msg;
+      } catch (e) { $('queue-status').textContent = 'The search failed: ' + e.message; huntBtn.disabled = false; huntBtn.removeAttribute('aria-busy'); }
+    };
     const toggle = li.querySelector('[data-act="toggle"]');
     toggle.dataset.id = a.id;
     toggle.onclick = async () => {
@@ -1719,6 +1901,7 @@ async function openExport({ text = null, opener = null } = {}) {
     const o = await api('/export/options?engagement_id=' + encodeURIComponent(activeId));
     $('ex-tlp').innerHTML = o.tlp.map((t) => `<option value="${esc(t.label)}" data-meaning="${esc(t.meaning)}">${esc(t.label)}</option>`).join('');
     $('ex-tlp').value = o.default_tlp;
+    $('ex-pin-row').hidden = !o.ask_pin; $('ex-pin').value = '';
   } catch (e) { $('ex-status').textContent = 'Could not load export options: ' + e.message; }
   syncExportForm();
   dlgExport.showModal();
@@ -1742,11 +1925,12 @@ $('export-form').addEventListener('submit', async (ev) => {
   if (kind === 'report') startReportProgressPoll();
   try {
     const body = { engagement_id: activeId, kind, format, tlp: $('ex-tlp').value, defang: $('ex-defang').checked,
-                   focus_instructions: $('ex-focus').value.trim() };
+                   focus_instructions: $('ex-focus').value.trim(), pin: $('ex-pin').value };
     if (kind === 'message') { body.text = exportText; body.title = exportTitleOf(exportText); }
     const r = await api('/export', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
     exportLast = r;
-    const extra = r.defanged_indicators ? ` ${r.defanged_indicators} indicator${r.defanged_indicators === 1 ? '' : 's'} defanged.` : '';
+    const masked = r.masked_secrets ? ` ${r.masked_secrets} secret${r.masked_secrets === 1 ? '' : 's'} masked.` : '';
+    const extra = masked + (r.defanged_indicators ? ` ${r.defanged_indicators} indicator${r.defanged_indicators === 1 ? '' : 's'} defanged.` : '');
     $('ex-status').textContent = `${names[r.format] || r.format} saved${r.tlp ? ', marked ' + r.tlp : ''}.${extra}`;
     $('ex-file').textContent = r.filename;
     $('ex-result').hidden = false;
@@ -1791,6 +1975,267 @@ $('btn-privacy').onclick = async () => {
       <h4>How to delete</h4><ul>${p.how_to_delete.map((n) => `<li>${esc(n)}</li>`).join('')}</ul>`;
   } catch (e) { $('privacy-body').textContent = 'Could not load privacy information: ' + e.message; }
 };
+
+/* ---------- settings ---------- */
+const dlgSettings = $('dlg-settings'), dlgLock = $('dlg-lock'), dlgLink = $('dlg-link');
+let prefs = { safe_links: true, clipboard_seconds: 0, text_size: 100, high_contrast: false };
+let lockState = { enabled: false, locked: false };
+
+function applyPrefs() {
+  document.documentElement.style.setProperty('--ui-zoom', String(prefs.text_size / 100));
+  document.body.classList.toggle('hc', !!prefs.high_contrast);
+}
+async function loadPrefs() {
+  try {
+    const s = await api('/settings');
+    prefs = s.values; lockState = s.lock;
+    try { localStorage.setItem('fortis_export_format', prefs.export_format); } catch { /* storage blocked */ }
+    applyPrefs();
+    return s;
+  } catch { return null; }
+}
+function setStatus(msg, isErr = false) {
+  const el = $('set-status');
+  el.textContent = isErr ? 'Not saved: ' + msg : msg;
+  el.classList.toggle('is-error', isErr);
+}
+async function savePref(changes, el) {
+  try {
+    const r = await api('/settings', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(changes) });
+    prefs = r.values; applyPrefs();
+    if (el) el.setAttribute('aria-invalid', 'false');
+    setStatus('Saved.');
+    return true;
+  } catch (e) {
+    if (/PIN to weaken/.test(e.message) && !changes.pin) {
+      const pin = prompt('Enter your PIN to change this');
+      if (pin) return savePref({ ...changes, pin }, el);
+      if (el) { if (el.type === 'checkbox') el.checked = !!prefs[el.dataset.pref]; else el.value = String(prefs[el.dataset.pref]); }
+    }
+    if (el) el.setAttribute('aria-invalid', 'true');
+    setStatus(e.message, true);
+    return false;
+  }
+}
+function fillSettings(s) {
+  document.querySelectorAll('#dlg-settings [data-pref]').forEach((el) => {
+    const k = el.dataset.pref;
+    if (k === 'frameworks') {
+      $('set-frameworks-list').innerHTML = s.frameworks.map((f) =>
+        `<label><input type="checkbox" value="${escapeAttr(f)}" ${prefs.frameworks.includes(f) ? 'checked' : ''}> ${esc(f.replace(/_/g, ' '))}</label>`).join('');
+    } else if (k === 'profiles') {
+      const eng = engagements.find((e) => e.id === activeId);
+      el.disabled = !eng; el.value = eng ? (prefs.profiles[activeId] || '') : '';
+      $('profile-for').textContent = eng ? `For ${eng.client_name}: ${eng.name}.` : 'Open an engagement first.';
+    } else if (el.type === 'checkbox') el.checked = !!prefs[k];
+    else el.value = String(prefs[k]);
+  });
+  $('set-audience').value = currentAudience;
+  const w = s.webhook || {};
+  $('hook-last').textContent = (w.at ? `Last message ${new Date(w.at).toLocaleString()}: ${w.ok ? 'delivered' : 'failed, ' + w.why}.` : 'Nothing sent yet.')
+    + (s.held ? ` ${s.held} held until quiet hours end.` : '');
+  renderLockSetup();
+}
+document.querySelectorAll('#dlg-settings [data-pref]').forEach((el) => {
+  el.addEventListener('change', async () => {
+    const k = el.dataset.pref;
+    let v;
+    if (k === 'frameworks') v = [...el.querySelectorAll('input:checked')].map((c) => c.value);
+    else if (k === 'profiles') v = { ...prefs.profiles, [activeId]: el.value };
+    else if (el.type === 'checkbox') v = el.checked;
+    else v = el.dataset.type === 'int' ? Number(el.value) : el.value;
+    await savePref({ [k]: v }, el.matches('input, select, textarea') ? el : null);
+    if (k === 'offline') setStatus(prefs.offline ? 'Saved. Fortis now makes no internet connections.' : 'Saved.');
+  });
+});
+$('set-audience').onchange = () => { $('audience-select').value = $('set-audience').value; $('audience-select').dispatchEvent(new Event('change')); setStatus('Saved.'); };
+
+/* tabs: arrow keys move, as a screen reader user expects */
+const setTabs = [...document.querySelectorAll('.set-tabs [role="tab"]')];
+function showTab(tab, focus = false) {
+  setTabs.forEach((t) => {
+    const on = t === tab;
+    t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
+    $(t.getAttribute('aria-controls')).hidden = !on;
+  });
+  if (focus) tab.focus();
+  if (tab.id === 'tab-log') showLog();
+  if (tab.id === 'tab-about') showAbout();
+}
+setTabs.forEach((t, i) => {
+  t.onclick = () => showTab(t);
+  t.addEventListener('keydown', (e) => {
+    const to = { ArrowDown: i + 1, ArrowRight: i + 1, ArrowUp: i - 1, ArrowLeft: i - 1, Home: 0, End: setTabs.length - 1 }[e.key];
+    if (to === undefined) return;
+    e.preventDefault(); showTab(setTabs[(to + setTabs.length) % setTabs.length], true);
+  });
+});
+async function openSettings(tab) {
+  const s = await loadPrefs();
+  if (!s) { status('Settings could not be loaded.', true); return; }
+  fillSettings(s);
+  setStatus('Changes are saved as you make them.');
+  dlgSettings.showModal();
+  showTab($('tab-' + (tab || 'security')) || setTabs[0], true);
+}
+$('btn-settings').onclick = () => openSettings();
+dlgSettings.addEventListener('close', () => $('btn-settings').focus());
+
+/* app lock setup */
+function renderLockSetup() {
+  const box = $('lock-setup');
+  const pinInput = (id, label) => `<label for="${id}">${label}</label><input id="${id}" type="password" inputmode="numeric" maxlength="12" autocomplete="off">`;
+  if (!lockState.enabled) {
+    box.innerHTML = `<div class="set-row col">${pinInput('set-pin1', 'New PIN (6 to 12 digits)')}${pinInput('set-pin2', 'Repeat the PIN')}<span class="ctl"><button type="button" class="primary" id="set-pin-save">Turn on app lock</button></span></div>`;
+    $('set-pin-save').onclick = () => savePin('');
+    return;
+  }
+  box.innerHTML = `<div class="set-row"><span class="txt"><span class="lbl">App lock is on</span><span class="hint">${lockState.second_step ? 'With an authenticator app. ' : ''}${lockState.recovery_left} recovery codes left.</span></span><span class="ctl"><button type="button" id="set-lock-now">Lock now</button></span></div>
+    <div class="set-row col">${pinInput('set-pin0', 'Current PIN, to change any of these')}<span class="ctl">
+      <button type="button" id="set-totp">${lockState.second_step ? 'Remove authenticator app' : 'Add authenticator app'}</button>
+      <button type="button" id="set-pin-off">Turn off app lock</button></span></div><div id="totp-box"></div>`;
+  const post = (path, body) => api(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  $('set-lock-now').onclick = async () => { await post('/lock/now', {}); showLock(); };
+  $('set-pin-off').onclick = async () => {
+    try { lockState = await post('/lock/remove', { current: $('set-pin0').value }); setStatus('App lock is off.'); renderLockSetup(); } catch (e) { setStatus(e.message, true); }
+  };
+  $('set-totp').onclick = async () => {
+    const current = $('set-pin0').value;
+    try {
+      if (lockState.second_step) { lockState = await post('/lock/totp/remove', { current }); setStatus('Authenticator app removed.'); renderLockSetup(); return; }
+      const t = await post('/lock/totp/start', { current });
+      $('totp-box').innerHTML = `<div class="set-row col"><span class="txt"><span class="lbl">Scan this with your authenticator app</span><span class="hint">Or type this key into it: <code>${esc(t.secret)}</code></span></span>
+        ${t.qr ? `<img src="${escapeAttr(t.qr)}" alt="QR code for your authenticator app" width="180" height="180" style="background:#fff;border-radius:8px">` : ''}
+        <label for="set-totp-code">Then enter the 6-digit code it shows</label><span class="ctl"><input id="set-totp-code" inputmode="numeric" maxlength="7" autocomplete="one-time-code" style="width:140px"><button type="button" class="primary" id="set-totp-ok">Confirm</button></span></div>`;
+      $('set-totp-ok').onclick = async () => {
+        try { lockState = await post('/lock/totp/confirm', { code: $('set-totp-code').value }); setStatus('Authenticator app added.'); renderLockSetup(); } catch (e) { setStatus(e.message, true); }
+      };
+      $('set-totp-code').focus();
+    } catch (e) { setStatus(e.message, true); }
+  };
+}
+async function savePin(current) {
+  const a = $('set-pin1').value, b = $('set-pin2').value;
+  if (a !== b) { setStatus('The two PINs are different.', true); return; }
+  try {
+    const r = await api('/lock/pin', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin: a, current }) });
+    lockState = r;
+    renderLockSetup();
+    $('totp-box').innerHTML = `<div class="set-row col"><span class="txt"><span class="lbl">Keep these recovery codes somewhere safe</span><span class="hint">Each works once if you forget the PIN. They are not shown again.</span></span><div class="set-codes" tabindex="0">${r.recovery_codes.map((c) => `<span>${esc(c)}</span>`).join('')}</div></div>`;
+    $('totp-box').querySelector('.set-codes').focus();
+    setStatus('App lock is on. Write down the recovery codes.');
+  } catch (e) { setStatus(e.message, true); }
+}
+
+/* lock screen */
+function showLock(st) {
+  lockState = { ...lockState, ...(st || {}), enabled: true, locked: true };
+  document.body.classList.add('locked');
+  document.querySelectorAll('dialog[open]').forEach((d) => { if (d !== dlgLock) d.close(); });
+  if (dlgLock.open) return;
+  $('lock-pin').value = $('lock-code').value = $('lock-rec').value = ''; $('lock-msg').textContent = '';
+  $('lock-code-row').hidden = !lockState.second_step;
+  dlgLock.showModal();
+  $('lock-pin').focus();
+}
+dlgLock.addEventListener('cancel', (e) => e.preventDefault());     // Escape does not unlock
+dlgLock.addEventListener('close', () => { if (lockState.locked) dlgLock.showModal(); });
+$('lock-use-rec').onclick = () => {
+  const rec = $('lock-rec-row').hidden;
+  $('lock-rec-row').hidden = !rec; $('lock-pin-row').hidden = rec; $('lock-code-row').hidden = rec || !lockState.second_step;
+  $('lock-use-rec').textContent = rec ? 'Use the PIN' : 'Forgot PIN?';
+  (rec ? $('lock-rec') : $('lock-pin')).focus();
+};
+$('lock-form').addEventListener('submit', async (ev) => {
+  ev.preventDefault();
+  const rec = !$('lock-rec-row').hidden;
+  const r = await fetch('/lock/unlock', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(rec ? { recovery: $('lock-rec').value } : { pin: $('lock-pin').value, code: $('lock-code').value }) });
+  const d = await r.json().catch(() => ({}));
+  if (r.ok) { lockState.locked = false; location.reload(); return; }      // a clean page: nothing from before is left on screen
+  $('lock-msg').textContent = d.detail || 'That did not match.';
+  $('lock-pin').value = $('lock-code').value = '';
+  (rec ? $('lock-rec') : $('lock-pin')).focus();
+});
+let lastSeen = 0;
+['keydown', 'mousedown', 'wheel', 'touchstart'].forEach((n) => document.addEventListener(n, () => {
+  if (!lockState.enabled || lockState.locked || Date.now() - lastSeen < 20000) return;
+  lastSeen = Date.now();
+  fetch('/lock/activity', { method: 'POST' }).then((r) => r.json()).then((d) => { if (d.locked) showLock(); }).catch(() => {});
+}, { passive: true }));
+setInterval(() => {
+  if (!lockState.enabled || lockState.locked) return;
+  fetch('/lock/status').then((r) => r.json()).then((d) => { if (d.locked) showLock(d); }).catch(() => {});
+}, 10000);
+
+/* links leave through a preview */
+let linkTarget = '';
+const safeForm = (u) => u.replace(/^http/i, 'hxxp').replace(/^(\w+:\/\/)([^/]+)/, (m, p, h) => p + h.replace(/\./g, '[.]'));
+const openOutside = (url) => fetch('/api/open-external', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) })
+  .then((r) => { if (!r.ok) throw new Error(); }).catch(() => window.open(url, '_blank', 'noopener'));
+document.addEventListener('click', (ev) => {
+  const a = ev.target.closest && ev.target.closest('a[href]');
+  if (!a || !/^https?:/i.test(a.getAttribute('href') || '') || a.origin === location.origin) return;
+  ev.preventDefault(); ev.stopPropagation();
+  if (!prefs.safe_links) { openOutside(a.href); return; }
+  linkTarget = a.href;
+  $('link-host').textContent = a.hostname;
+  $('link-url').textContent = safeForm(a.href);
+  dlgLink.showModal(); $('link-cancel').focus();
+}, true);
+$('link-open').onclick = () => { dlgLink.close(); openOutside(linkTarget); };
+$('link-cancel').onclick = () => dlgLink.close();
+$('link-copy').onclick = async () => { try { await navigator.clipboard.writeText(safeForm(linkTarget)); status('Safe form copied.'); } catch { status('Copy failed.', true); } dlgLink.close(); };
+
+/* clipboard: clear what Copy put there, unless something else was copied since */
+let clipTimer = null;
+function clipboardCopied(text) {
+  clearTimeout(clipTimer);
+  if (!prefs.clipboard_seconds) return;
+  clipTimer = setTimeout(async () => {
+    try { if ((await navigator.clipboard.readText()) !== text) return; } catch { /* reading not allowed: clear anyway */ }
+    try { await navigator.clipboard.writeText(''); status('Clipboard cleared.'); } catch { /* window not focused */ }
+  }, prefs.clipboard_seconds * 1000);
+}
+
+async function showLog() {
+  try {
+    const d = await api('/settings/audit');
+    $('log-check').textContent = d.check.ok ? `Checked: all ${d.check.entries} entries are intact.` : `Warning: the log has been changed. ${d.check.why}`;
+    $('log-check').style.color = d.check.ok ? 'var(--ok)' : 'var(--err)';
+    $('log-rows').innerHTML = d.entries.map((e) => `<tr><td>${esc(new Date(e.at).toLocaleString())}</td><td>${esc(e.action)}</td><td>${esc(e.detail)}</td></tr>`).join('') || '<tr><td colspan="3">Nothing yet.</td></tr>';
+  } catch (e) { $('log-check').textContent = e.message; }
+}
+async function showAbout() {
+  try {
+    const a = await api('/settings/about');
+    const rows = [['Fortis version', a.version], ['MITRE ATT&CK', 'v' + a.attack], ['CISA exploited vulnerabilities', a.kev], ['Search model', a.embedding_model], ['Internet', a.offline ? 'Offline mode is on' : 'Only when you ask, or on the schedule you set']];
+    $('about-list').innerHTML = rows.map(([k, v]) => `<dt style="color:var(--muted)">${esc(k)}</dt><dd style="margin:0">${esc(String(v))}</dd>`).join('');
+  } catch (e) { $('about-list').textContent = e.message; }
+}
+$('set-feedback').onclick = () => { dlgSettings.close(); $('btn-feedback').click(); };
+$('set-hook-test').onclick = async () => {
+  setStatus('Sending...');
+  try { await api('/settings/test-webhook', { method: 'POST' }); setStatus('Test message sent.'); } catch (e) { setStatus(e.message, true); }
+};
+$('set-export-data').onclick = async () => {
+  const pin = prefs.lock_export && lockState.enabled ? (prompt('Enter your PIN') || '') : '';
+  try {
+    const r = await api('/settings/export-data', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+    await api('/api/reports/open-folder', { method: 'POST' }).catch(() => {});
+    setStatus(`Saved as ${r.filename} in the reports folder.`);
+  } catch (e) { setStatus(e.message, true); }
+};
+$('set-wipe-text').oninput = () => { $('set-wipe').disabled = $('set-wipe-text').value !== 'DELETE EVERYTHING'; };
+$('set-wipe').onclick = async () => {
+  const pin = lockState.enabled ? (prompt('Enter your PIN to delete everything') || '') : '';
+  try {
+    const r = await api('/settings/wipe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: $('set-wipe-text').value, pin }) });
+    setStatus(`Deleted ${r.engagements} engagements and ${r.files} files.`);
+    setTimeout(() => location.reload(), 1500);
+  } catch (e) { setStatus(e.message, true); }
+};
+fetch('/lock/status').then((r) => r.json()).then((d) => { lockState = d; if (d.locked) showLock(d); else loadPrefs(); }).catch(() => {});
 
 /* ---------- feedback ---------- */
 const dlgFeedback = $('dlg-feedback');
@@ -1951,6 +2396,7 @@ document.addEventListener('keydown', (e) => {
   }
   const t = e.target;
   const typing = t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName));
+  if (e.key === ',' && e.ctrlKey && !document.querySelector('dialog[open]')) { e.preventDefault(); openSettings(); }
   if ((e.key === 'E' || e.key === 'e') && e.ctrlKey && e.shiftKey && !document.querySelector('dialog[open]') && activeId) {
     e.preventDefault(); openExport();
   }

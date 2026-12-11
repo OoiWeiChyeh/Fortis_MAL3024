@@ -127,6 +127,10 @@ def render_pptx(report: SecurityReport, output_path: str) -> str:
                 run.font.color.rgb = color
                 run.font.bold = True
 
+    unsure = [f for f in sorted_findings if (f.evidence_check or "").startswith("Check")]
+    if unsure:
+        _add_bullet_slide(prs, "Check before sending", [f"{f.title}: {f.evidence_check}" for f in unsure[:8]])
+
     tmpdir = tempfile.mkdtemp()
     chart_path = None
     try:

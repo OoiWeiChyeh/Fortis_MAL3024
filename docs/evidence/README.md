@@ -129,3 +129,38 @@ by `python -m eval charts` from the `run.json` files of the benchmarks, not draw
 | 62 | `62-chart-scanned-pdf.png` | Scanned PDF indicator recall and scanned-page warnings, before and after |
 | 63 | `63-chart-export-fidelity.png` | Clickable indicators left in the file and indicators lost, copy and paste vs export |
 | 64 | `64-test-suite-507-passed.png` | Offline suite after this round: 507 passed |
+
+## From advice to evidence (December 2026, third round)
+
+Except image 89, no model output appears in these images. UI images come from a sandboxed stub-backend server with the
+Bayu Capital inventory and five of the synthetic logs of `eval/log_gen.py` attached. The authenticator
+secret in image 70 is hidden. Terminal images are printed verbatim.
+
+| # | File | Shows |
+|---|---|---|
+| 65 | `65-client-mix-up-before-and-after.png` | The bug and its fix: two clients upload `assets.csv`; before, Client A was given Client B's inventory |
+| 66 | `66-settings-security.png` | Settings, Security: app lock, idle timer, PIN before export, link preview, command warning |
+| 67 | `67-settings-alerts.png` | Settings, Alerts: threshold, KEV schedule, quiet hours, webhook that sends no client details by default |
+| 68 | `68-settings-advisor.png` | Settings, Advisor: answer format, standards followed, house rules, what the client runs |
+| 69 | `69-settings-privacy.png` | Settings, Privacy: masking, history, offline mode, download or delete everything |
+| 70 | `70-settings-authenticator-app-secret-hidden.png` | Adding an authenticator app as a second step |
+| 71 | `71-app-locked-wrong-pin.png` | Locked: nothing of the client's work is on screen, and the API answers 423 |
+| 72 | `72-link-preview-lookalike-bank-address.png` | Link preview unmasking a look-alike bank address |
+| 73 | `73-activity-log-tampering-detected.png` | The "exported" entry was deleted from the database by hand; the log says entry 4 is missing |
+| 74 | `74-high-contrast-large-text.png` | High contrast at 130% text |
+| 75 | `75-settings-phone-width.png` | Settings at 390 px |
+| 76 | `76-hunt-from-priority-queue.png` | Search the logs on an alert: three indicators found, a P1 alert added with hosts and next step |
+| 77 | `77-hunt-result-in-chat.png` | Hunt result: indicators, hosts, blocked or not, timeline |
+| 78 | `78-hunt-benchmark.png` | Hunt benchmark: default retrieval 14% of sightings, hunt 100%, text search reports 64 look-alikes |
+| 79 | `79-evidence-check-benchmark.png` | Evidence check on three sets; the unseen one (held-out-2) scores F1 0.90. Errors listed |
+| 80 | `80-malay-benchmark.png` | Incidents in English, Malay and rojak: before, now, and the multilingual model alternative |
+| 81 | `81-secret-masking-benchmark.png` | Secret masking: 16 of 18 on the unseen half, no evidence destroyed |
+| 82 | `82-seeded-faults.png` | 24 seeded faults, each with the test confirmed to catch it |
+| 83 | `83-chart-overview.png` | Every enhancement so far, before and after |
+| 84 | `84-chart-indicator-hunt.png` | Sightings found and look-alikes reported |
+| 85 | `85-chart-report-evidence.png` | Unsound evidence caught and sound evidence wrongly flagged |
+| 86 | `86-chart-malay-questions.png` | Right playbook found, and actually used, by language |
+| 87 | `87-chart-secret-masking.png` | Secrets masked and evidence destroyed |
+| 88 | `88-chart-default-vs-personalised-model-answers.png` | The complete model comparison: 53 questions, same model, default against personalised |
+| 89 | `89-leak-guard-false-alarm-before-and-after.png` | The bug that comparison found: an off-topic question got a security warning; after the fix, a polite no. Real model answers, shortened |
+| 90 | `90-test-suite.png` | Offline suite after this round |

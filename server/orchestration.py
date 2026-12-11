@@ -143,6 +143,8 @@ class Orchestrator:
             return self._iocs_cmd(t[len("/iocs"):])
         if low.startswith("/watch"):
             return self._watch_cmd(t[len("/watch"):])
+        if low.startswith("/hunt"):
+            return self._hunt_cmd(t[len("/hunt"):])
         if low.startswith("/export"):
             return self._export_cmd(t[len("/export"):])
         return None
@@ -160,10 +162,38 @@ class Orchestrator:
         eng = self.active_engagement()
         if not eng:
             return "No active engagement. Use `/new-engagement Client :: Name` or the + button."
+        from core import applock
+        if applock.export_needs_pin():
+            return "Saving files needs your PIN. Use the Export button."
         r = exporter.export_markdown(exporter.case_file(eng["id"]), fmt, title=f"Case file: {eng['client_name']}, {eng['name']}",
                                      tlp=exporter.default_tlp(eng), name_hint=f"{eng['id']}-case-file")
         return (f"**Case file exported** ({fmt.upper()}, marked {r['tlp']}, {r['defanged_indicators']} indicator(s) defanged).\n\n"
                 f"- [Download {r['filename']}]({r['download_url']})")
+
+    def _hunt_cmd(self, body: str) -> str:
+        """/hunt <text or uploaded file>: are these indicators in the logs?"""
+        from fastapi import HTTPException
+        from core import vectorstore
+        from core.routers.intel import run_hunt
+
+        body = body.strip()
+        eng = self.active_engagement()
+        if not eng:
+            return "No active engagement. Use `/new-engagement Client :: Name` or the + button."
+        if not body:
+            return ("Usage: `/hunt <pasted indicators>` or `/hunt <uploaded file name>` (an advisory, a STIX bundle or a MISP event). "
+                    "Attach the client's logs first. No model needed.")
+        is_file = body in vectorstore.list_engagement_files(eng["id"])
+        try:
+            r = _run_async(run_hunt(eng["id"], None if is_file else body, body if is_file else None))
+        except HTTPException as e:
+            return f"The hunt could not run: {e.detail}"
+        try:
+            store.append_chat_message(eng["id"], "user", "/hunt " + (body if is_file else body[:200] + ("..." if len(body) > 200 else "")))
+            store.append_chat_message(eng["id"], "assistant", r["markdown"])
+        except Exception:
+            pass
+        return r["markdown"]
 
     def _watch_cmd(self, body: str) -> str:
         """/watch [download] [since YYYY-MM-DD] [dry-run]: KEV watch agent."""

@@ -47,8 +47,9 @@ def query_user_documents(engagement_id: str, query: str, top_k: int) -> List[Dic
     return _flatten(result)
 
 
-def query_frameworks(query: str, top_k: int, framework: Optional[str] = None) -> List[Dict]:
-    where = {"framework": framework} if framework else None
+def query_frameworks(query: str, top_k: int, framework: Optional[str] = None,
+                     frameworks: Optional[List[str]] = None) -> List[Dict]:
+    where = {"framework": framework} if framework else {"framework": {"$in": list(frameworks)}} if frameworks else None
     result = _frameworks.query(
         query_embeddings=[embed_query(query)],
         n_results=top_k,
@@ -179,14 +180,18 @@ def query_user_documents_hybrid(
 
 
 def query_frameworks_hybrid(
-    query: str, top_k: int, candidate_multiplier: int = 4, framework: Optional[str] = None
+    query: str, top_k: int, candidate_multiplier: int = 4, framework: Optional[str] = None,
+    frameworks: Optional[List[str]] = None,
 ) -> List[Dict]:
     """Hybrid retrieval against the framework collection; optional framework
-    filter applies to both the dense where clause and the BM25 predicate."""
-    dense = query_frameworks(query, top_k * candidate_multiplier, framework=framework)
+    filter applies to both the dense where clause and the BM25 predicate.
+    `frameworks` (Settings: standards this organisation follows) limits it to
+    several."""
+    dense = query_frameworks(query, top_k * candidate_multiplier, framework=framework, frameworks=frameworks)
 
     def _pred(meta) -> bool:
-        return framework is None or (meta or {}).get("framework") == framework
+        name = (meta or {}).get("framework")
+        return name == framework if framework else name in frameworks if frameworks else True
 
     def _getter():
         return _frameworks.get()

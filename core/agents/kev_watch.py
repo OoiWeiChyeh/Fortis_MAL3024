@@ -192,6 +192,9 @@ def load_catalogue(source: str = "local", path: Optional[str] = None) -> Dict:
         raw = json.loads(Path(path).read_text(encoding="utf-8"))
         return raw if "vulnerabilities" in raw and isinstance(raw["vulnerabilities"], dict) else sync.build_kev(raw)
     if source == "download":
+        from .. import prefs
+        if prefs.offline():
+            raise ConnectionError("Offline mode is on (Settings, Privacy).")
         cat = sync.build_kev(json.loads(sync._download(sync.KEV_URL)))
         save_downloaded(cat)
         return cat

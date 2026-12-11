@@ -63,7 +63,7 @@ _REFANG = [
 ]
 
 _URL_RE = re.compile(r"\b(?:https?|ftp)://[^\s<>\"'`]+", re.I)
-_EMAIL_RE = re.compile(r"\b[a-z0-9._%+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b", re.I)
+_EMAIL_RE = re.compile(r"(?<![a-z0-9._%+-])[a-z0-9._%+-]{1,64}@(?:[a-z0-9-]+\.)+[a-z]{2,63}\b", re.I)
 _DOMAIN_RE = re.compile(r"(?<![\w@.-])(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]{0,62}(?![\w-])", re.I)
 _IPV4_RE = re.compile(r"(?<![\d.])(?:\d{1,3}\.){3}\d{1,3}(?![\d.]*\d)")
 # loose candidate shape; ipaddress.IPv6Address does the real validation

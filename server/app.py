@@ -47,7 +47,7 @@ async def command(req: CommandRequest):
     """Slash-command passthrough from the UI (also usable headless)."""
     reply = orch.handle_command(req.text)
     if reply is None:
-        raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement, /report, /triage, /iocs, /watch, /export.")
+        raise HTTPException(400, "Not a recognized command. Try /engagements, /new-engagement, /use, /whoami, /close-engagement, /report, /triage, /iocs, /watch, /hunt, /export.")
     return {"text": tidy(reply)}
 
 
@@ -64,6 +64,22 @@ def _size_mb(path: str) -> float:
             except OSError:
                 pass
     return round(total / 1024 ** 2, 1)
+
+
+def _network_now() -> list:
+    """Every outgoing connection Fortis can make, as currently set."""
+    from core import housekeeping, prefs
+    if prefs.offline():
+        return ["Offline mode is on: Fortis makes no internet connection at all."]
+    out = ["A model download from Hugging Face, only when you choose one"
+           + (" (currently switched off)." if os.getenv("HF_HUB_OFFLINE") == "1" else ".")]
+    hours = housekeeping.kev_hours()
+    out.append(f"The CISA list of exploited vulnerabilities, every {hours:g} hours. Only the list is downloaded." if hours
+               else "The CISA list of exploited vulnerabilities, only when you ask for a download.")
+    if prefs.get("webhook_url"):
+        out.append("Alerts to your webhook: " + ("priority and title, which can name a client's system." if prefs.get("webhook_details")
+                                                 else "how many alerts and their priority, no client details."))
+    return out
 
 
 @api.get("/privacy")
@@ -88,9 +104,8 @@ async def privacy():
             "Fortis answers only on this computer (allowed addresses: "
             + ", ".join(sorted(allowed_hosts_from_env())) + ").",
             "Web pages open in your browser cannot read or change Fortis data (cross-site requests are refused).",
-            "Nothing you type or upload is sent to the internet. There is no telemetry.",
-            "The only internet connection is a model download from Hugging Face, and only when you choose one"
-            + (" (currently switched off)." if os.getenv("HF_HUB_OFFLINE") == "1" else "."),
+            "Nothing you type or upload is sent to the internet. There is no telemetry, and nothing is used to train AI.",
+            *_network_now(),
         ],
         "how_to_delete": [
             "Clear chat removes the saved conversation for the current engagement.",

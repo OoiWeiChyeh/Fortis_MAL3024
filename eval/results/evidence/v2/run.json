@@ -1,0 +1,151 @@
+{
+ "commit": "98b3aaa",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "hash-stub",
+ "show": "all",
+ "suite": "evidence",
+ "summary": {
+  "items": 103,
+  "design/accept-all": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "false_alarms": 0,
+   "sound": 14,
+   "missed": 18,
+   "caught_altered": "0/8",
+   "caught_fabricated": "0/8",
+   "caught_contradiction": "0/2"
+  },
+  "design/exact-quote": {
+   "precision": 0.692,
+   "recall": 1.0,
+   "f1": 0.818,
+   "false_alarms": 8,
+   "sound": 14,
+   "missed": 0,
+   "caught_altered": "8/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "2/2"
+  },
+  "design/fuzzy-line": {
+   "precision": 0.64,
+   "recall": 0.889,
+   "f1": 0.744,
+   "false_alarms": 9,
+   "sound": 14,
+   "missed": 2,
+   "caught_altered": "6/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "2/2"
+  },
+  "design/fortis": {
+   "precision": 0.9,
+   "recall": 1.0,
+   "f1": 0.947,
+   "false_alarms": 2,
+   "sound": 14,
+   "missed": 0,
+   "caught_altered": "8/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "2/2"
+  },
+  "held-out/accept-all": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "false_alarms": 0,
+   "sound": 16,
+   "missed": 20,
+   "caught_altered": "0/8",
+   "caught_fabricated": "0/9",
+   "caught_contradiction": "0/3"
+  },
+  "held-out/exact-quote": {
+   "precision": 0.69,
+   "recall": 1.0,
+   "f1": 0.816,
+   "false_alarms": 9,
+   "sound": 16,
+   "missed": 0,
+   "caught_altered": "8/8",
+   "caught_fabricated": "9/9",
+   "caught_contradiction": "3/3"
+  },
+  "held-out/fuzzy-line": {
+   "precision": 0.625,
+   "recall": 0.75,
+   "f1": 0.682,
+   "false_alarms": 9,
+   "sound": 16,
+   "missed": 5,
+   "caught_altered": "3/8",
+   "caught_fabricated": "9/9",
+   "caught_contradiction": "3/3"
+  },
+  "held-out/fortis": {
+   "precision": 0.769,
+   "recall": 1.0,
+   "f1": 0.87,
+   "false_alarms": 6,
+   "sound": 16,
+   "missed": 0,
+   "caught_altered": "8/8",
+   "caught_fabricated": "9/9",
+   "caught_contradiction": "3/3"
+  },
+  "held-out-2/accept-all": {
+   "precision": 0.0,
+   "recall": 0.0,
+   "f1": 0.0,
+   "false_alarms": 0,
+   "sound": 16,
+   "missed": 19,
+   "caught_altered": "0/8",
+   "caught_fabricated": "0/8",
+   "caught_contradiction": "0/3"
+  },
+  "held-out-2/exact-quote": {
+   "precision": 0.655,
+   "recall": 1.0,
+   "f1": 0.792,
+   "false_alarms": 10,
+   "sound": 16,
+   "missed": 0,
+   "caught_altered": "8/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "3/3"
+  },
+  "held-out-2/fuzzy-line": {
+   "precision": 0.591,
+   "recall": 0.684,
+   "f1": 0.634,
+   "false_alarms": 9,
+   "sound": 16,
+   "missed": 6,
+   "caught_altered": "2/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "3/3"
+  },
+  "held-out-2/fortis": {
+   "precision": 0.895,
+   "recall": 0.895,
+   "f1": 0.895,
+   "false_alarms": 2,
+   "sound": 16,
+   "missed": 2,
+   "caught_altered": "7/8",
+   "caught_fabricated": "8/8",
+   "caught_contradiction": "2/3"
+  }
+ }
+}

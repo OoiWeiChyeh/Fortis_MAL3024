@@ -263,6 +263,87 @@ def qa(plt, tables):
     plt.close(fig)
 
 
+def hunt(plt, tables):
+    s = _run("hunt", "v2")
+    if not s:
+        return
+    rows = [("Default, one question", "rag-one", DEFAULT), ("Default, one per indicator", "rag-each", DEFAULT), ("Text search", "grep", OTHER), ("Fortis hunt", "hunt", FORTIS)]
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.2))
+    _bars(axes[0], [("Found", [(n, s[k]["recall"] * 100, c) for n, k, c in rows])], "{:.0f}", 100, f"Sightings found (%), of {s['sightings']} in {s['lines']:,} log lines")
+    _bars(axes[1], [("Wrong", [(n, s[k]["false_lines"], c) for n, k, c in rows if k in ("grep", "hunt")])], "{:.0f}", max(s["grep"]["false_lines"], 1), "Look-alikes wrongly reported")
+    _title(fig, "Are we already affected? Retrieval cannot answer, a hunt can",
+           "Default Fortis shows the model six excerpts of a log, so it mostly never sees the line that matters.")
+    _legend(fig, [("Default Fortis (what the model is shown)", DEFAULT), ("Plain text search", OTHER), ("Personalised Fortis", FORTIS)])
+    fig.subplots_adjust(wspace=0.5)
+    _save(fig, "07-indicator-hunt", tables, "Indicator hunt in client logs",
+          [[n, f"{s[k]['recall']:.3f}", f"{s[k]['recall_design']:.3f}", f"{s[k]['recall_held-out']:.3f}", str(s[k].get("false_lines", "-"))] for n, k, _ in rows],
+          ["Method", "Recall", "Known log formats", "Unseen log formats", "Look-alikes reported"],
+          "No model is involved: for default Fortis this is the ceiling, since what the model is not shown it cannot report.")
+    plt.close(fig)
+
+
+def evidence(plt, tables):
+    s = _run("evidence", "v2")
+    if not s:
+        return
+    ms = [("Accept all", "accept-all", DEFAULT), ("Fuzzy match", "fuzzy-line", OTHER), ("Fortis", "fortis", FORTIS)]
+    k = "held-out-2/"
+    n_bad = sum(int(s[k + "fortis"][f"caught_{c}"].split("/")[1]) for c in ("altered", "fabricated", "contradiction"))
+    caught = {m: sum(int(s[k + m][f"caught_{c}"].split("/")[0]) for c in ("altered", "fabricated", "contradiction")) for _, m, _ in ms}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.0))
+    _bars(axes[0], [("c", [(n, caught[m], c) for n, m, c in ms])], "{:.0f}", n_bad, f"Unsound evidence caught (of {n_bad})")
+    _bars(axes[1], [("f", [(n, s[k + m]["false_alarms"], c) for n, m, c in ms])], "{:.0f}", s[k + "fortis"]["sound"], f"Sound evidence wrongly flagged (of {s[k + 'fortis']['sound']})")
+    _title(fig, "Client reports: invented or altered evidence no longer passes",
+           "35 statements on five documents, written before the final version and scored once.")
+    _legend(fig, [("Default Fortis (nothing checked)", DEFAULT), ("Baseline: fuzzy text match", OTHER), ("Personalised Fortis", FORTIS)])
+    fig.subplots_adjust(wspace=0.4)
+    _save(fig, "08-report-evidence", tables, "Evidence check on report findings (unseen set)",
+          [[n, f"{s[k + m]['precision']:.2f}", f"{s[k + m]['recall']:.2f}", f"{s[k + m]['f1']:.2f}", s[k + m]["caught_altered"], s[k + m]["caught_fabricated"], s[k + m]["caught_contradiction"], f"{s[k + m]['false_alarms']}/{s[k + m]['sound']}"] for n, m, _ in ms],
+          ["Method", "Precision", "Recall", "F1", "Altered caught", "Invented caught", "Contradictions caught", "False alarms"],
+          "The tuning sets and the first held-out set, which version 1 failed on, are in docs/personalisation.md.")
+    plt.close(fig)
+
+
+def malay(plt, tables):
+    s = _run("malay", "v1-with-alternative")
+    if not s:
+        return
+    forms = [("English", "en"), ("Bahasa Melayu", "ms"), ("Rojak (mixed)", "rojak")]
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.8))
+    _bars(axes[0], [(l, [(n, s[f"held-out/{f}/{k}"]["hit1"], c) for n, k, c in (("Before", "default", DEFAULT), ("Multilingual", "multilingual", OTHER), ("Now", "fortis", FORTIS))])
+                    for l, f in forms], "{:.0f}", 10, "Search finds the right playbook first (of 10)")
+    _bars(axes[1], [(l, [(n, s[f"held-out/{f}/{k}"]["end_to_end"], c) for n, k, c in (("Before", "default", DEFAULT), ("Now", "fortis", FORTIS))])
+                    for l, f in forms], "{:.0f}", 10, "The answer actually gets it (of 10)")
+    _title(fig, "Incidents described in English, Malay or a mix of both",
+           "Before, most incidents were never recognised as incidents, so the search never ran.")
+    _legend(fig, [("This fork before", DEFAULT), ("Alternative: 500 MB multilingual model", OTHER), ("This fork now (6 KB glossary)", FORTIS)])
+    fig.subplots_adjust(wspace=0.35)
+    _save(fig, "09-malay-questions", tables, "Bahasa Melayu and mixed questions (unseen set)",
+          [[l, c, *(f"{s[f'held-out/{f}/{k}'][m]}/10" for m in ("detected", "hit1", "end_to_end"))] for l, f in forms
+           for c, k in (("Before", "default"), ("Multilingual model", "multilingual"), ("Now", "fortis"))],
+          ["Language", "Method", "Recognised as incident", "Right playbook first", "Both"],
+          f"The multilingual model was tested for search only, so its last column shows the old recognition rule. Ordinary questions wrongly treated as incidents: before {s['false_incident']['default']}, now {s['false_incident']['fortis']}.")
+    plt.close(fig)
+
+
+def redact(plt, tables):
+    s = _run("redact", "v1-frozen")
+    if not s:
+        return
+    ms = [("Default", "default", DEFAULT), ("Common regex", "naive", OTHER), ("Fortis", "fortis", FORTIS)]
+    h = {m: s[f"held-out/{m}"] for _, m, _ in ms}
+    fig, axes = plt.subplots(1, 2, figsize=(10, 4.0))
+    _bars(axes[0], [("m", [(n, h[m]["masked"], c) for n, m, c in ms])], "{:.0f}", h["fortis"]["secrets"], f"Secrets masked (of {h['fortis']['secrets']})")
+    _bars(axes[1], [("d", [(n, h[m]["destroyed"], c) for n, m, c in ms])], "{:.0f}", max(6, h["naive"]["destroyed"]), f"Evidence destroyed (of {h['fortis']['evidence']})")
+    _title(fig, "Saved chats: secrets masked, evidence kept", "Passwords, tokens, MyKad and card numbers against hashes, addresses and domains (unseen half).")
+    _legend(fig, [("Default Fortis", DEFAULT), ("Baseline: common regex", OTHER), ("Personalised Fortis", FORTIS)])
+    fig.subplots_adjust(wspace=0.4)
+    _save(fig, "10-secret-masking", tables, "Secret masking (unseen half)",
+          [[n, f"{h[m]['masked']}/{h[m]['secrets']}", f"{h[m]['destroyed']}/{h[m]['evidence']}"] for n, m, _ in ms], ["Method", "Secrets masked", "Evidence destroyed"],
+          "The two misses: a password described in a sentence (\"changed to ...\") and an SNMP community string.")
+    plt.close(fig)
+
+
 def overview(plt, tables):
     """One dumbbell per enhancement: the default value to the personalised value."""
     pts = []
@@ -279,6 +360,14 @@ def overview(plt, tables):
     if ex:
         live = ex["copy-paste"]["live"]
         pts.append(("Shared indicators defanged", 0.0, 1 - ex["v2-content-columns/pdf"]["live"] / live if live else 1.0))
+    hu, ev, ma = _run("hunt", "v2"), _run("evidence", "v2"), _run("malay", "v1-with-alternative")
+    if hu:
+        pts.append(("Indicators found in logs", hu["rag-one"]["recall"], hu["hunt"]["recall"]))
+    if ev:
+        pts.append(("Unsound report evidence caught", 0.0, ev["held-out-2/fortis"]["recall"]))
+    if ma:
+        tot = {c: sum(ma[f"held-out/{f}/{c}"]["end_to_end"] for f in ("en", "ms", "rojak")) / 30 for c in ("default", "fortis")}
+        pts.append(("Incident gets its playbook (3 languages)", tot["default"], tot["fortis"]))
     if not pts:
         return
     fig, ax = plt.subplots(figsize=(10, 0.55 * len(pts) + 2.3))
@@ -300,9 +389,9 @@ def overview(plt, tables):
     _title(fig, "Default Fortis vs personalised Fortis, one headline metric per enhancement",
            "Deterministic benchmarks on original gold datasets; each runs in minutes without a language model.")
     _legend(fig, [("Default Fortis", DEFAULT), ("Personalised Fortis", FORTIS)])
-    fig.subplots_adjust(left=0.27)
+    fig.subplots_adjust(left=0.31)
     _save(fig, "00-overview", tables, "Overview", [[p[0], f"{p[1]:.3f}", f"{p[2]:.3f}"] for p in pts],
-          ["Enhancement", "Default", "Fortis"], "Each row's metric and dataset is described in the sections below.")
+          ["Enhancement", "Default", "Fortis"], "Where the original Fortis had no such feature, the default is the closest thing it did, or this fork before the change. Each row's metric and dataset is described in the sections below.")
     plt.close(fig)
 
 
@@ -312,7 +401,7 @@ def main() -> int:
               "_Generated by `python -m eval charts` from `eval/results/`. Orange is default Fortis, blue the "
               "personalised build, aqua a second baseline or an earlier build. Each chart's numbers are in the table "
               "under it._", ""]
-    for f in (overview, playbook, kevwatch, ocr, scanpdf, export, qa):
+    for f in (overview, playbook, kevwatch, ocr, scanpdf, export, qa, hunt, evidence, malay, redact):
         f(plt, tables)
     (OUT.parent / "charts.md").write_text("\n".join(tables), encoding="utf-8")
     print(f"charts -> {OUT}")

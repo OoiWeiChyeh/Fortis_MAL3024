@@ -96,10 +96,49 @@ ROLE_PRESETS: Dict[str, str] = {
 }
 
 
+ANSWER_FORMATS: Dict[str, str] = {
+    "executive": "Answer format: an executive summary. Business impact first, then the decision needed, the cost of waiting, and who acts. "
+                 "No commands. Under 200 words.",
+    "steps": "Answer format: a step-by-step playbook. Numbered steps, one action each, with the exact command or setting where there is one, "
+             "how to check it worked, and how to undo it.",
+    "incident": "Answer format: an incident response checklist with the headings Contain, Preserve evidence, Eradicate, Recover, Report. "
+                "Short tickable items, most urgent first.",
+}
+STRICT_SOURCES = ("Source rule: state a CVE, technique, control, version or date only if it is in the material above or you are certain of it. "
+                  "Say where each one comes from. If you cannot verify something, write \"not verified\" instead of guessing.")
+
+
+def standing_instructions(engagement_id: str, question: str = "") -> str:
+    """What the user set in Settings, as trusted text beside the question.
+    Not in the system prompt: the leak guard withholds replies that repeat
+    the system prompt, and an answer may well quote the user's own rule."""
+    from . import prefs
+
+    parts = []
+    profile = prefs.profile(engagement_id)
+    if profile:
+        parts.append("=== This client's environment (from the consultant) ===\n" + profile)
+    rules = [r.strip(" -") for r in prefs.get("org_rules").splitlines() if r.strip(" -")]
+    if rules:
+        parts.append("=== Rules set by your organisation. Follow them in every answer; if the question conflicts with one, say which ===\n"
+                     + "\n".join(f"- {r}" for r in rules))
+    for extra in (ANSWER_FORMATS.get(prefs.get("answer_format")), STRICT_SOURCES if prefs.get("strict_sources") else None):
+        if extra:
+            parts.append(extra)
+    from . import lang
+    if lang.is_malay(question):
+        parts.append(lang.ANSWER_IN_MALAY)
+    return "\n\n".join(parts)
+
+
 def build_context_block(engagement_id: str, query: str, grounding_texts: List[str] = None) -> str:
+    from . import lang, prefs
+    question, query = query, lang.expand(query)      # English search terms for a Malay question
+    chosen = prefs.get("frameworks")
+    only = {"frameworks": chosen} if chosen else {}
     if settings.rag_level == "basic":
         user_hits = vectorstore.query_user_documents(engagement_id, query, settings.top_k_user_doc)
-        framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework)
+        framework_hits = vectorstore.query_frameworks(query, settings.top_k_framework, **only)
     else:
         from .rerank import rerank
 
@@ -107,7 +146,7 @@ def build_context_block(engagement_id: str, query: str, grounding_texts: List[st
             engagement_id, query, settings.top_k_user_doc, settings.rerank_candidate_multiplier
         )
         framework_hits = vectorstore.query_frameworks_hybrid(
-            query, settings.top_k_framework, settings.rerank_candidate_multiplier
+            query, settings.top_k_framework, settings.rerank_candidate_multiplier, **only
         )
         user_hits = rerank(query, user_hits, settings.top_k_user_doc)
         framework_hits = rerank(query, framework_hits, settings.top_k_framework)
@@ -132,7 +171,7 @@ def build_context_block(engagement_id: str, query: str, grounding_texts: List[st
             parts.append(f"[{tag}{suffix}] {h['text']}")
 
     if settings.playbooks:
-        section = playbook_context(query, list(grounding_texts or []) + [h["text"] for h in user_hits])
+        section = playbook_context(question, list(grounding_texts or []) + [h["text"] for h in user_hits])
         if section:
             parts.append("\n" + section)
 
@@ -187,6 +226,10 @@ def build_chat_messages(
         retrieval_query if retrieval_query is not None else user_message,
         grounding_texts=[user_message],
     )
+
+    standing = standing_instructions(engagement_id, user_message)
+    if standing:
+        context += "\n\n" + standing
 
     messages = [{"role": "system", "content": system_prompt(role, audience)}]
     messages.extend(history)

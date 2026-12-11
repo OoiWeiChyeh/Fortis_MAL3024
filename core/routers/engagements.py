@@ -4,7 +4,7 @@ from typing import Optional, List
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from .. import store, vectorstore
+from .. import audit, store, uploads, vectorstore
 from ..config import settings
 
 router = APIRouter(prefix="/engagements", tags=["engagements"])
@@ -80,7 +80,9 @@ async def delete_engagement(engagement_id: str):
     if not store.get_engagement(engagement_id):
         raise HTTPException(404, "Engagement not found.")
     vectorstore.clear_engagement(engagement_id)
+    uploads.delete_originals(engagement_id)
     store.delete_engagement(engagement_id)
+    audit.record("engagement deleted", engagement_id)
     return {"engagement_id": engagement_id, "status": "deleted"}
 
 

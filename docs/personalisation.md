@@ -3,7 +3,8 @@
 This document covers the third and fourth rounds of enhancements to this Fortis fork: what was built, why, what
 else was considered, what it costs, how it was measured, and where it still fails. The earlier rounds
 (trust layer, triage agent, usability and accessibility) are described in the [README](../README.md),
-[evaluation.md](evaluation.md) and [accessibility.md](accessibility.md).
+[evaluation.md](evaluation.md) and [accessibility.md](accessibility.md). The fifth round is in
+[part 2](personalisation-2.md).
 
 ## 1. Gap review: what was still missing
 
@@ -52,7 +53,8 @@ Sources are listed in the dataset (`reporting_sources`) and at the end of this d
   (exact technique match scores 2, same parent technique 1). The brief gains a "Response playbook"
   section with contain, eradicate and recover steps and "Reporting duties (Malaysia)", filtered by
   the client's sector.
-- *Chat:* for an incident-handling question, or any question naming ATT&CK ids, the best playbook is
+- *Chat* (corrected in [part 2](personalisation-2.md#4-incidents-in-malay-and-in-plain-language): the
+  rule that recognises an incident missed most of them until then): for an incident-handling question, or any question naming ATT&CK ids, the best playbook is
   added to the prompt as context (`core/rag.py: playbook_context`). Questions that are not about an
   incident get nothing extra.
 - *KEV watch alerts* (section 3) name a playbook when the affected asset is internet-facing or a
@@ -331,8 +333,8 @@ refusing images, reading only the PDF text layer, and copy and paste for sharing
 
 | Option | Why not |
 |---|---|
-| MISP or OpenCTI connector | Needs a running server and credentials the target user does not have; Fortis already exports STIX 2.1 bundles, which MISP and OpenCTI import |
-| TAXII client | Same: the STIX export is the interoperable path, and Fortis stays usable on an air-gapped laptop |
+| MISP or OpenCTI connector | Needs a running server and credentials the target user does not have; Fortis exports STIX 2.1 bundles, which MISP and OpenCTI import, and since part 2 reads MISP events and STIX bundles saved as files |
+| TAXII client | Same: files are the interoperable path, and Fortis stays usable on an air-gapped laptop |
 | NVD API lookups | API key, rate limits and network calls per question; the vendored CISA KEV catalogue answers the question that drives priority (is it exploited?) |
 | Vision-language model for images | Several GB of extra weights on a CPU laptop; OCR adds about 150 MB (mostly OpenCV), runs in seconds and is measurable with the existing gold labels |
 

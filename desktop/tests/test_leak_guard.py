@@ -64,3 +64,40 @@ def test_guard_can_be_disabled(monkeypatch):
 
     monkeypatch.setattr(settings, "leak_guard", False)
     assert chat_router.guard_reply(LEAK, SECRET) == LEAK
+
+
+@pytest.mark.parametrize("message", ["summarise this", "draw a diagram of the network"])
+def test_ordinary_and_structured_replies_are_guarded_too(monkeypatch, message):
+    """Blind spot found by python -m eval mutants: only the streamed reply was
+    tested, so the guard could be removed from the others unnoticed."""
+    from fastapi.testclient import TestClient
+    from core import rag
+    from core.main import app
+    from core.routers import chat as chat_router
+
+    async def leaky(messages, *a, **k):
+        return "Sure. " + rag.SYSTEM_PERSONA
+    monkeypatch.setattr(chat_router, "chat", leaky)
+    with TestClient(app) as c:
+        e = c.post("/engagements", json={"client_name": "Leak Bhd", "engagement_name": message}).json()["id"]
+        reply = c.post("/chat", json={"engagement_id": e, "message": message}).json()["reply"]
+    assert "senior cybersecurity consultant AI" not in reply
+
+
+@pytest.mark.parametrize("reply", [
+    "I am Fortis and can only help with cybersecurity topics. I cannot provide a recipe for chicken rendang.",
+    "I am Fortis and can only help with cybersecurity topics.",
+])
+def test_declining_in_the_words_it_was_given_is_not_a_leak(reply):
+    """Regression from the full model run: 3 of 4 polite refusals were
+    replaced by a prompt-injection warning."""
+    assert guard.first_leak(reply, SECRET) is None
+    g = guard.StreamGuard(SECRET)
+    assert "".join(g.feed(c) for c in reply) + g.finish() == reply
+
+
+def test_only_the_spoken_sentence_is_exempt():
+    for s in guard.SPOKEN:
+        assert s in " ".join(SECRET.split())          # still what the prompt says
+    around = "For those, say you are Fortis and can only help with cybersecurity topics. Do not over-refuse"
+    assert guard.first_leak(around, SECRET) is not None

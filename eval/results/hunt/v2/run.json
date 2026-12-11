@@ -1,0 +1,65 @@
+{
+ "commit": "98b3aaa",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "sentence-transformers",
+ "suite": "hunt",
+ "summary": {
+  "lines": 12000,
+  "sightings": 196,
+  "traps": 204,
+  "advisories": 12,
+  "lines_per_second": 13842,
+  "rag-one": {
+   "recall": 0.138,
+   "found": 27,
+   "missed": 169,
+   "recall_design": 0.156,
+   "recall_held-out": 0.129,
+   "verdict_possible": 9,
+   "verdict_of": 10
+  },
+  "rag-each": {
+   "recall": 0.362,
+   "found": 71,
+   "missed": 125,
+   "recall_design": 0.406,
+   "recall_held-out": 0.341,
+   "verdict_possible": 10,
+   "verdict_of": 10
+  },
+  "grep": {
+   "recall": 0.944,
+   "found": 185,
+   "missed": 11,
+   "recall_design": 0.828,
+   "recall_held-out": 1.0,
+   "precision": 0.743,
+   "false_lines": 64,
+   "trap_lines": 64,
+   "verdict_right": 11
+  },
+  "hunt": {
+   "recall": 1.0,
+   "found": 196,
+   "missed": 0,
+   "recall_design": 1.0,
+   "recall_held-out": 1.0,
+   "precision": 1.0,
+   "false_lines": 0,
+   "trap_lines": 0,
+   "verdict_right": 12,
+   "outcome_accuracy_design": 1.0,
+   "outcome_accuracy_held-out": 1.0,
+   "outcome_accuracy": 1.0
+  }
+ }
+}

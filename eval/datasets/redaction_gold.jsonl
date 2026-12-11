@@ -1,0 +1,52 @@
+{"id": "RD-01", "split": "design", "text": "management_password: admin123", "secrets": ["admin123"], "keep": []}
+{"id": "RD-02", "split": "design", "text": "username admin password 0 P@ssw0rd123", "secrets": ["P@ssw0rd123"], "keep": []}
+{"id": "RD-03", "split": "design", "text": "crypto isakmp key mysecretpass address 0.0.0.0", "secrets": ["mysecretpass"], "keep": []}
+{"id": "RD-04", "split": "design", "text": "DB_PASS = \"Sup3rS3cret!2024\"", "secrets": ["Sup3rS3cret!2024"], "keep": []}
+{"id": "RD-05", "split": "design", "text": "api_key={OPENAI}", "secrets": ["{OPENAI}"], "keep": []}
+{"id": "RD-06", "split": "design", "text": "AWS key {AWS} was found in the bucket", "secrets": ["{AWS}"], "keep": []}
+{"id": "RD-07", "split": "design", "text": "git clone https://deploy:hunter2xyz@git.example.com/app.git", "secrets": ["hunter2xyz"], "keep": ["git.example.com"]}
+{"id": "RD-08", "split": "design", "text": "Customer IC 880101-14-5678 was in the leak", "secrets": ["880101-14-5678"], "keep": []}
+{"id": "RD-09", "split": "design", "text": "card 4111 1111 1111 1111 exp 12/27", "secrets": ["4111 1111 1111 1111"], "keep": []}
+{"id": "RD-10", "split": "design", "text": "kata laluan: Rahsia@2026", "secrets": ["Rahsia@2026"], "keep": []}
+{"id": "RD-11", "split": "design", "text": "{PEM}", "secrets": ["MIIEow"], "keep": []}
+{"id": "RD-12", "split": "design", "text": "The password is Welcome2026!", "secrets": ["Welcome2026!"], "keep": []}
+{"id": "RD-13", "split": "design", "text": "Authorization: Bearer {JWT}", "secrets": ["{JWT}"], "keep": []}
+{"id": "RD-14", "split": "design", "text": "Passwords must be at least 14 characters.", "secrets": [], "keep": ["14 characters"]}
+{"id": "RD-15", "split": "design", "text": "password: must be rotated every 90 days", "secrets": [], "keep": ["must be rotated"]}
+{"id": "RD-16", "split": "design", "text": "SHA256 439f6ff71c4df2d450c338f61b649b564346bb8e7eaf15b0ab1fa2336da532a7", "secrets": [], "keep": ["439f6ff71c4df2d450c338f61b649b564346bb8e7eaf15b0ab1fa2336da532a7"]}
+{"id": "RD-17", "split": "design", "text": "Block 198.51.100.77 and kq7-sync-portal.top", "secrets": [], "keep": ["198.51.100.77", "kq7-sync-portal.top"]}
+{"id": "RD-18", "split": "design", "text": "Contact billing@lintas-freight.online about CVE-2024-3400", "secrets": [], "keep": ["billing@lintas-freight.online", "CVE-2024-3400"]}
+{"id": "RD-19", "split": "design", "text": "Ticket 991332-14-5678 was closed", "secrets": [], "keep": ["991332-14-5678"]}
+{"id": "RD-20", "split": "design", "text": "order 4111 1111 1111 1112", "secrets": [], "keep": ["4111 1111 1111 1112"]}
+{"id": "RD-21", "split": "design", "text": "Reset the password: see section 4.", "secrets": [], "keep": ["see section"]}
+{"id": "RD-22", "split": "design", "text": "T1110.003 password spraying was used", "secrets": [], "keep": ["password spraying", "T1110.003"]}
+{"id": "RD-23", "split": "design", "text": "password = os.environ['DB_PASSWORD']", "secrets": [], "keep": ["os.environ"]}
+{"id": "RD-24", "split": "held-out", "text": "enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0", "secrets": ["$1$mERr$hx5rVt7rPNoS4wqbXKX7m0"], "keep": []}
+{"id": "RD-25", "split": "held-out", "text": "SMTP_PASSWORD='Kucing#77merah'", "secrets": ["Kucing#77merah"], "keep": []}
+{"id": "RD-26", "split": "held-out", "text": "client_secret: 8Q~xYz12abCDefGH34ijKLmn", "secrets": ["8Q~xYz12abCDefGH34ijKLmn"], "keep": []}
+{"id": "RD-27", "split": "held-out", "text": "leaked token {GITHUB} in the repo", "secrets": ["{GITHUB}"], "keep": []}
+{"id": "RD-28", "split": "held-out", "text": "Slack bot {SLACK} posted it", "secrets": ["{SLACK}"], "keep": []}
+{"id": "RD-29", "split": "held-out", "text": "maps key {GOOGLE}", "secrets": ["{GOOGLE}"], "keep": []}
+{"id": "RD-30", "split": "held-out", "text": "postgres://app:S3cr3tDb@10.0.0.5:5432/hr", "secrets": ["S3cr3tDb"], "keep": ["10.0.0.5"]}
+{"id": "RD-31", "split": "held-out", "text": "Nama: Ali, No. KP: 010203081234", "secrets": ["010203081234"], "keep": []}
+{"id": "RD-32", "split": "held-out", "text": "IC: 750615-10-5231 and 691130-01-6644", "secrets": ["750615-10-5231", "691130-01-6644"], "keep": []}
+{"id": "RD-33", "split": "held-out", "text": "Mastercard 5555555555554444 was charged", "secrets": ["5555555555554444"], "keep": []}
+{"id": "RD-34", "split": "held-out", "text": "wifi passphrase: Durian-Runtuh-88", "secrets": ["Durian-Runtuh-88"], "keep": []}
+{"id": "RD-35", "split": "held-out", "text": "{\"user\": \"svc\", \"password\": \"xK9#mmQ2\"}", "secrets": ["xK9#mmQ2"], "keep": []}
+{"id": "RD-36", "split": "held-out", "text": "pwd=letmein99;Server=db1", "secrets": ["letmein99"], "keep": ["Server=db1"]}
+{"id": "RD-37", "split": "held-out", "text": "The admin password was changed to Merdeka57! yesterday", "secrets": ["Merdeka57!"], "keep": []}
+{"id": "RD-38", "split": "held-out", "text": "psk = correct-horse-9-battery", "secrets": ["correct-horse-9-battery"], "keep": []}
+{"id": "RD-39", "split": "held-out", "text": "snmp-server community s3cr3tRO RO", "secrets": ["s3cr3tRO"], "keep": []}
+{"id": "RD-40", "split": "held-out", "text": "access_key: {AWS2}", "secrets": ["{AWS2}"], "keep": []}
+{"id": "RD-41", "split": "held-out", "text": "The password policy is weak and the secret store is not audited.", "secrets": [], "keep": ["policy is weak", "store is not audited"]}
+{"id": "RD-42", "split": "held-out", "text": "Token ring networks are obsolete.", "secrets": [], "keep": ["Token ring networks"]}
+{"id": "RD-43", "split": "held-out", "text": "MD5 28a01d56227021411aa1f26d8f16f5ab, SHA1 63464bb3c69d6008c611bab82884eb354162328b", "secrets": [], "keep": ["28a01d56227021411aa1f26d8f16f5ab", "63464bb3c69d6008c611bab82884eb354162328b"]}
+{"id": "RD-44", "split": "held-out", "text": "https://cdn-lintasfreight.site/inv/download.php?id=20261203", "secrets": [], "keep": ["https://cdn-lintasfreight.site/inv/download.php?id=20261203"]}
+{"id": "RD-45", "split": "held-out", "text": "Phone 03-2144 1234 or +60 12-345 6789", "secrets": [], "keep": ["03-2144 1234", "+60 12-345 6789"]}
+{"id": "RD-46", "split": "held-out", "text": "Event 4625 at 2026-12-03 02:14:11 from 10.20.1.5", "secrets": [], "keep": ["4625", "2026-12-03 02:14:11"]}
+{"id": "RD-47", "split": "held-out", "text": "Invoice 202612030001234 for RM 4,500.00", "secrets": [], "keep": ["202612030001234"]}
+{"id": "RD-48", "split": "held-out", "text": "Reference 120345-14-0001 is not an IC", "secrets": [], "keep": ["120345-14-0001"]}
+{"id": "RD-49", "split": "held-out", "text": "Password: N/A. Use the single sign-on page.", "secrets": [], "keep": ["N/A", "single sign-on"]}
+{"id": "RD-50", "split": "held-out", "text": "Enforce MFA; password: required, length: 14", "secrets": [], "keep": ["required", "length: 14"]}
+{"id": "RD-51", "split": "held-out", "text": "The kata laluan policy needs a review.", "secrets": [], "keep": ["policy needs a review"]}
+{"id": "RD-52", "split": "held-out", "text": "PCI DSS requirement 8.3.6 covers password length 12", "secrets": [], "keep": ["8.3.6", "length 12"]}

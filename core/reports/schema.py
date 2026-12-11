@@ -14,6 +14,9 @@ class Finding(BaseModel):
     framework: Optional[FrameworkName] = None
     control_id: Optional[str] = None
     remediation: str
+    # set by core/evidence.py after the model has written the report, never by
+    # the model: whether the quoted evidence is really in the documents
+    evidence_check: Optional[str] = None
 
 
 class SecurityReport(BaseModel):

@@ -12,7 +12,7 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from .. import exporter, store
+from .. import applock, audit, exporter, prefs, store
 from .report import generate_report_result
 
 router = APIRouter(prefix="/export", tags=["export"])
@@ -28,6 +28,7 @@ class ExportRequest(BaseModel):
     defang: bool = True
     focus_instructions: str = ""
     allow_stub: bool = False
+    pin: str = ""                       # when Settings asks for the PIN before export
 
 
 @router.get("/options")
@@ -35,7 +36,8 @@ async def export_options(engagement_id: str = ""):
     eng = store.get_engagement(engagement_id) if engagement_id else None
     return {"formats": list(exporter.FORMATS), "kinds": list(exporter.KINDS),
             "tlp": [{"label": t, "meaning": exporter.TLP_MEANING[t]} for t in exporter.TLP_LEVELS],
-            "default_tlp": exporter.default_tlp(eng)}
+            "default_tlp": exporter.default_tlp(eng), "default_format": prefs.get("export_format"),
+            "ask_pin": applock.export_needs_pin()}
 
 
 @router.post("")
@@ -54,8 +56,11 @@ async def export(req: ExportRequest):
     if tlp not in exporter.TLP_LEVELS:
         raise HTTPException(400, f"tlp must be one of {list(exporter.TLP_LEVELS)}")
 
+    if applock.export_needs_pin() and not applock.verify_pin(req.pin):
+        raise HTTPException(403, "Enter your PIN to export.")
+
     if req.kind == "report":
-        result = await generate_report_result(eng["id"], fmt, req.focus_instructions, allow_stub=req.allow_stub)
+        result = await generate_report_result(eng["id"], fmt, req.focus_instructions, allow_stub=req.allow_stub, pin_checked=True)
         if "error" in result:
             raise HTTPException(result.get("status", 400), result["error"])
         return result | {"kind": "report"}
@@ -78,4 +83,5 @@ async def export(req: ExportRequest):
                                          defang=req.defang, name_hint=hint)
     except ValueError as e:
         raise HTTPException(400, str(e))
+    audit.record("exported", f"{req.kind} as {fmt}, {tlp}: {result['filename']}")
     return result | {"kind": req.kind}

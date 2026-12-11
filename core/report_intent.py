@@ -98,6 +98,17 @@ def enforce_stub_gate(allow_stub: bool) -> None:
         raise ValueError(stub_gate_message())
 
 
+def _evidence_line(ev: Dict) -> str:
+    if not ev.get("findings"):
+        return ""
+    line = f"- Evidence: {ev['confirmed']} of {ev['findings']} findings confirmed in the uploaded documents"
+    if ev["to_check"]:
+        line += ". **Check before sending:** " + "; ".join(ev["to_check"])
+    if ev.get("controls_removed"):
+        line += ". Control mappings removed because they do not exist: " + ", ".join(ev["controls_removed"])
+    return line + "\n"
+
+
 def format_report_reply(result: Dict, is_stub: bool) -> str:
     """Markdown reply shown in the chat after a report is generated."""
     eng = result.get("engagement", {})
@@ -112,5 +123,6 @@ def format_report_reply(result: Dict, is_stub: bool) -> str:
         f"{eng.get('engagement_name', '')} ({result['format'].upper()})\n\n"
         f"- Findings: {result['findings_count']}\n"
         f"- Overall risk rating: **{result['overall_risk_rating']}**\n"
+        + _evidence_line(result.get("evidence") or {}) +
         f"- [Download the report]({result['download_url']})"
     )

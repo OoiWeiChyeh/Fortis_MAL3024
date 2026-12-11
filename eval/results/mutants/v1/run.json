@@ -1,0 +1,18 @@
+{
+ "commit": "",
+ "dirty": false,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "suite": "mutants",
+ "summary": {
+  "faults": 24,
+  "caught": 23,
+  "rate": 0.958,
+  "survivors": [
+   "leak-guard-off"
+  ]
+ }
+}

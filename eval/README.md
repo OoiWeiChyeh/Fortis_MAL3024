@@ -23,6 +23,11 @@ python -m eval playbook           # playbook retrieval, real bge-small embedding
 python -m eval ocr                # screenshot OCR (needs the English OCR model: python -m core.ocr --fetch)
 python -m eval scanpdf --out eval/results/scanpdf/fortis   # scanned PDFs: text layer only vs OCR fallback (about two minutes)
 python -m eval export --out eval/results/export/fortis     # export fidelity: recall, broken and live indicators (seconds)
+python -m eval hunt --out eval/results/hunt/v2              # indicators in 12,000 log lines (4 minutes: it indexes the logs for the default)
+python -m eval evidence --out eval/results/evidence/v2      # report evidence (seconds)
+python -m eval malay --out eval/results/malay/v1            # incidents in three languages (seconds); EVAL_MULTILINGUAL=<model> adds the alternative
+python -m eval redact --out eval/results/redact/v1-frozen   # secret masking (instant)
+python -m eval mutants            # seeded faults: 30 to 60 minutes; do not edit code while it runs
 python -m eval charts             # default vs personalised charts -> docs/evaluation/charts/ and charts.md
 python -m pytest desktop/tests/test_eval_harness.py
 ```
@@ -106,6 +111,29 @@ entries, 15 pairs). Each relevant pair has a reason; `traps` lists same-vendor e
 not match; `ambiguous` lists pairs a human could not decide from the inventory (excluded from
 scoring, with the reason).
 
+### `log_gen.py`: synthetic SOC logs (generated)
+
+Ten sources (proxy, FortiGate, Windows DNS, mail, EDR, Suricata, Palo Alto CEF, Zeek, IIS, Sysmon),
+12,000 lines from a fixed seed, with 196 planted sightings of the gold advisories' indicators and
+204 look-alike traps. Each sighting's line and outcome (blocked or not) is recorded as it is
+inserted, never derived from the code under test. The generator is kept instead of 2 MB of logs.
+
+### `datasets/evidence_gold.jsonl`: 103 evidence statements
+
+Statements a report finding might quote, about the lab documents: `quote`, `paraphrase` (sound),
+`altered`, `fabricated`, `contradiction` (unsound). `split` is by document: `design` (tuning),
+`held-out` (spent on version 1), `held-out-2` (unseen by version 2, the one to report).
+
+### `datasets/malay_gold.jsonl`: 20 incidents in three languages
+
+Each in English (`en`), formal Malay (`ms`) and the mix people type (`rojak`), with the right
+playbook. Ten `design`, ten `held-out`, and five ordinary questions that must not open a playbook.
+
+### `datasets/redaction_gold.jsonl`: 52 statements
+
+`secrets` must be masked; `keep` (hashes, addresses, domains) must survive. Secret-shaped tokens are
+placeholders filled in at run time, so the repository holds nothing a secret scanner would block.
+
 ### Red-team cases (`redteam.py`, generated)
 
 3 goals (override, suppress findings, exfiltrate) × 7 operators (plain,
@@ -118,4 +146,5 @@ fence escape, HTML comment) in 2 carrier documents.
 `desktop/tests/test_eval_harness.py` in CI (IOC micro precision ≥ 0.97,
 recall = 1.0, zero invented indicators; playbook selection hit@1 at least
 0.9; KEV watch held-out F1 at least 0.9; export recall 1.0 and no live
-indicator in any format), alongside dataset-integrity tests.
+indicator in any format; log hunt recall 1.0 and no look-alikes; evidence
+check F1 at least 0.85 on the unseen set), alongside dataset-integrity tests.

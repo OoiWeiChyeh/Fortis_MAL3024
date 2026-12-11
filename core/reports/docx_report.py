@@ -120,6 +120,10 @@ def render_docx(report: SecurityReport, output_path: str) -> str:
 
         doc.add_paragraph("Evidence:", style="Intense Quote")
         doc.add_paragraph(finding.evidence)
+        if finding.evidence_check:
+            ec_p = doc.add_paragraph()
+            ec_p.add_run("Evidence check: ").bold = True
+            ec_p.add_run(finding.evidence_check)
 
         doc.add_paragraph("Remediation:", style="Intense Quote")
         doc.add_paragraph(finding.remediation)
