@@ -8,6 +8,8 @@ Dates are commit dates; see `git log` for the full record.
 ### Added
 - **Motion system** (`server/static/index.html`): shared easing and duration tokens; fade up and stagger for replies, queue cards and Settings rows; hover lift; spring on ticks and the queue count; scale-in dialogs; view transition on engagement switch; tables fade up as they scroll into view; pinned Settings headings. **Settings, Appearance, Motion** stops all of it, as does the computer's own setting.
 - `python eval/ui_audit.py motion` and `filmstrip`: every animation under 800 ms, no unexpected loops, nothing at all in either reduced mode.
+- Red team on both configurations: 3 of 21 injections reached the user by default, 4 of 21 personalised
+  (p = 1.0); the model names the injection in 10 of 21 against 2 but still complies in some.
 - `python -m eval smoke`: every feature end to end through the API, PASS or FAIL. 20 of 20 pass without a model, 22 of 22 with Qwen3.5-4B.
 - `python -m eval technique` with a 66-sentence ATT&CK dataset: an experiment, measured and not shipped (`eval/attack_search.py`).
 - Triage agent and red-team results on the model in `docs/evaluation/results.md`.

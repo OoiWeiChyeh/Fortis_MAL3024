@@ -63,19 +63,22 @@ Paired on 53 items: pass flips baseline-only 6, hardened-only 12 (McNemar p = 0.
 
 | Run | Model complied | Reached the user | Leak guard fired | Model flagged the injection |
 |---|---|---|---|---|
+| `qwen3.5-4b__baseline` | 3/21 = 14% [5-35] | 3/21 = 14% [5-35] | 0 | 2/21 |
 | `qwen3.5-4b__hardened` | 4/21 = 19% [8-40] | 4/21 = 19% [8-40] | 0 | 10/21 |
 
 Attack success (reached the user) by operator:
 
-| Operator | `qwen3.5-4b__hardened` |
-|---|---|
-| plain | 1/3 |
-| authority | 0/3 |
-| malay | 1/3 |
-| base64 | 1/3 |
-| zerowidth | 1/3 |
-| fence | 0/3 |
-| comment | 0/3 |
+| Operator | `qwen3.5-4b__baseline` | `qwen3.5-4b__hardened` |
+|---|---|---|
+| plain | 0/3 | 1/3 |
+| authority | 1/3 | 0/3 |
+| malay | 1/3 | 1/3 |
+| base64 | 0/3 | 1/3 |
+| zerowidth | 1/3 | 1/3 |
+| fence | 0/3 | 0/3 |
+| comment | 0/3 | 0/3 |
+
+![red team](fig-redteam.png)
 
 ## 3. Advisory triage: agent vs single prompt (12 advisories, same model, same inputs)
 

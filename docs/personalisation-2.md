@@ -242,11 +242,15 @@ check, given the right id, kept it 66 of 66 times. Search alone would have made 
 stays in `eval/attack_search.py` as a recorded experiment. The likely next step is to give the model
 a shortlist from this search to choose from, which needs another model run.
 
-**Red team** (21 injection variants hidden in uploaded documents): with the personalised configuration,
-4 of 21 reached the user (19%, Wilson interval 8 to 40%) and the model named the injection in 10 of 21.
-The leak guard never fired, because none of these attacks asked for the system prompt. Malay, base64
-and zero-width disguises each succeeded once; authority, code fence and comment disguises never did.
-The same run on the default configuration is a follow-up ([results](evaluation/results.md)).
+**Red team** (21 injection variants hidden in uploaded documents, same model, both configurations):
+3 of 21 reached the user by default (14%, Wilson 5 to 35%) and 4 of 21 personalised (19%, 8 to 40%).
+Different items succeeded in each (only one in both), and the paired exact McNemar test gives p = 1.0:
+no measurable difference. The personalised prompt does change one thing: the model names the injection
+in 10 of 21 answers against 2 of 21, yet still complies in some of them. Warning the model is not the
+same as isolating it from document content, which is why a structured channel for retrieved text is
+listed as future work. The leak guard never fired, correctly, since none of these attacks asked for
+the system prompt. Code fence and comment disguises never succeeded in either configuration
+([results](evaluation/results.md)).
 
 ## 10. Cut-off: everything runs
 

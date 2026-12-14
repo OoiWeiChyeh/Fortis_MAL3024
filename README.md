@@ -301,9 +301,11 @@ Injection resistance did not improve here. Other findings:
 - Motion: 64 short animations with motion on, none with reduced motion set on
   the computer or in Settings (`python eval/ui_audit.py motion`).
 - Red team, 21 injection variants hidden in uploaded documents (seven
-  disguises, including Malay, base64 and zero-width characters): 4 of 21
-  reached the user with the personalised configuration (19%, interval 8 to
-  40%), and the model named the injection in 10 of 21.
+  disguises, including Malay, base64 and zero-width characters): 3 of 21
+  reached the user by default and 4 of 21 personalised (p = 1.0, no
+  difference). The personalised prompt makes the model name the injection
+  far more often (10 of 21 against 2), but naming it does not stop it
+  complying; content isolation is future work.
 - Smoke test: every feature through the real API, 20 of 20 without a model
   and 22 of 22 with Qwen3.5-4B, chat and the triage agent included.
 - Seeded faults: 24 safety features were broken on purpose, one at a time; the
