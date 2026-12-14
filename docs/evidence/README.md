@@ -65,7 +65,7 @@ were removed. Captured on 26 November 2026.
 | # | File | Shows | Notes |
 |---|---|---|---|
 | 28 | `28-test-suite-392-passed.png` | Offline suite: 392 passed | verbatim |
-| 29 | `29-eval-harness-run-real-model.png` | Evaluation harness on Qwen3.5-4B: per-item results, ~60–90 s per answer on CPU | only the per-item result lines of `eval/results/queue1.log`; scores as printed live, before later scorer fixes |
+| 29 | `29-eval-harness-run-real-model.png` | Evaluation harness on Qwen3.5-4B: per-item results, ~60-90 s per answer on CPU | only the per-item result lines of `eval/results/queue1.log`; scores as printed live, before later scorer fixes |
 | 30 | `30-eval-results-page-partial.png` | Generated results page: 14 hallucinated identifiers in 33 baseline answers, hand-audited (12 genuine, 2 paraphrases) | partial run, labelled as such |
 
 ## Usability and accessibility round (December 2026)
@@ -164,3 +164,13 @@ secret in image 70 is hidden. Terminal images are printed verbatim.
 | 88 | `88-chart-default-vs-personalised-model-answers.png` | The complete model comparison: 53 questions, same model, default against personalised |
 | 89 | `89-leak-guard-false-alarm-before-and-after.png` | The bug that comparison found: an off-topic question got a security warning; after the fix, a polite no. Real model answers, shortened |
 | 90 | `90-test-suite.png` | Offline suite after this round |
+
+## Motion, triage on the model, cut-off (December 2026)
+
+| # | File | Shows |
+|---|---|---|
+| 91 | `91-motion-filmstrip-queue-opening.png` | The priority queue opening, frozen at 0 to 520 ms: the dialog scales in, then the cards fade up one after another |
+| 92 | `92-motion-audit-three-modes.png` | Motion audit: 64 animations under 800 ms with motion on; none with reduced motion on the computer or in Settings |
+| 93 | `93-technique-search-experiment.png` | The rejected experiment: catalogue search ranks the right ATT&CK technique first for 13 of 36 and 18 of 30 |
+| 94 | `94-triage-agent-vs-single-prompt-on-the-model.png` | Triage on the model: the agent wins on priority and exposure, loses on technique mapping |
+| 95 | `95-smoke-test-no-model.png` | `python -m eval smoke`: 20 of 20 features pass without a model |

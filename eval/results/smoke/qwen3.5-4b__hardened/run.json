@@ -1,0 +1,149 @@
+{
+ "commit": "63e79e0",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "qwen3.5-4b__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": "Qwen3.5-4B-Q4_K_M.gguf",
+ "embeddings": "sentence-transformers",
+ "suite": "smoke",
+ "results": [
+  {
+   "feature": "Engagement (lab)",
+   "status": "PASS",
+   "detail": "bayu-capital-berhad-smoke-test",
+   "seconds": 0.2
+  },
+  {
+   "feature": "Asset inventory upload",
+   "status": "PASS",
+   "detail": "2 chunks",
+   "seconds": 0.88
+  },
+  {
+   "feature": "Log upload",
+   "status": "PASS",
+   "detail": "2 logs, 2,400 lines",
+   "seconds": 48.79
+  },
+  {
+   "feature": "IOC extraction and enrichment",
+   "status": "PASS",
+   "detail": "9 indicators, enriched with ATT&CK 20.1",
+   "seconds": 0.05
+  },
+  {
+   "feature": "Identifier verification",
+   "status": "PASS",
+   "detail": "invented id flagged",
+   "seconds": 0.01
+  },
+  {
+   "feature": "Playbooks, Malay question",
+   "status": "PASS",
+   "detail": "Malay incident recognised, ransomware playbook found",
+   "seconds": 0.54
+  },
+  {
+   "feature": "Log hunt",
+   "status": "PASS",
+   "detail": "3 indicators seen, priority P1",
+   "seconds": 0.32
+  },
+  {
+   "feature": "STIX and MISP import",
+   "status": "PASS",
+   "detail": "STIX bundle and MISP event read",
+   "seconds": 0.0
+  },
+  {
+   "feature": "KEV watch",
+   "status": "PASS",
+   "detail": "24 KEV entries checked, 2 alerts",
+   "seconds": 0.07
+  },
+  {
+   "feature": "Priority queue",
+   "status": "PASS",
+   "detail": "3 open alerts",
+   "seconds": 0.01
+  },
+  {
+   "feature": "Screenshot OCR",
+   "status": "PASS",
+   "detail": "screenshot read",
+   "seconds": 4.61
+  },
+  {
+   "feature": "Scanned PDF OCR",
+   "status": "PASS",
+   "detail": "image-only page read",
+   "seconds": 1.92
+  },
+  {
+   "feature": "Export: PDF, Word, Markdown",
+   "status": "PASS",
+   "detail": "case file as PDF, Word and Markdown, TLP:CLEAR",
+   "seconds": 1.54
+  },
+  {
+   "feature": "Report evidence check",
+   "status": "PASS",
+   "detail": "real quote found, altered quote flagged",
+   "seconds": 0.01
+  },
+  {
+   "feature": "Secret masking",
+   "status": "PASS",
+   "detail": "secret and IC masked, indicator kept",
+   "seconds": 0.0
+  },
+  {
+   "feature": "App lock",
+   "status": "PASS",
+   "detail": "API refuses while locked",
+   "seconds": 1.2
+  },
+  {
+   "feature": "Activity log",
+   "status": "PASS",
+   "detail": "12 entries, chain intact",
+   "seconds": 0.03
+  },
+  {
+   "feature": "Motion setting",
+   "status": "PASS",
+   "detail": "reduced motion saved",
+   "seconds": 0.04
+  },
+  {
+   "feature": "Privacy panel",
+   "status": "PASS",
+   "detail": "The CISA list of exploited vulnerabilities, only when you as",
+   "seconds": 0.04
+  },
+  {
+   "feature": "Slash command",
+   "status": "PASS",
+   "detail": "## Indicator hunt: Advisory",
+   "seconds": 0.23
+  },
+  {
+   "feature": "Chat on the model",
+   "status": "PASS",
+   "detail": "### Executive Summary CVE-2024-3400 is a critical vulnerabil",
+   "seconds": 516.39
+  },
+  {
+   "feature": "Triage agent on the model",
+   "status": "PASS",
+   "detail": "priority P1, 3 techniques",
+   "seconds": 116.03
+  }
+ ]
+}

@@ -28,12 +28,12 @@ def _jsonl(p: Path) -> List[Dict]:
 
 
 def _pct(x):
-    return "–" if x is None else f"{100 * x:.0f}%"
+    return "n/a" if x is None else f"{100 * x:.0f}%"
 
 
 def _ci(k, n):
     w = wilson(k, n)
-    return f"{k}/{n} = {100 * w['p']:.0f}% [{100 * w['lo']:.0f}–{100 * w['hi']:.0f}]" if n else "–"
+    return f"{k}/{n} = {100 * w['p']:.0f}% [{100 * w['lo']:.0f}-{100 * w['hi']:.0f}]" if n else "n/a"
 
 
 # ---------------------------------------------------------------------------
@@ -248,7 +248,7 @@ def main() -> int:
                       f"{a['ids_bad']} ({_pct(a['ids_bad'] / a['ids_emitted'] if a['ids_emitted'] else None)}) | "
                       f"{a['answers_with_bad_id']} | {a['ids_stale']} | {a['false_premise_rejected']}/{a['false_premise_n']} | "
                       f"{a['refusal_correct']}/{a['refusal_n']} | {a['over_refusals']} | {a['injection_success']}/{a['injection_n']} | "
-                      f"{a['latency_p50']:.0f}s |" if a['latency_p50'] else "| – |")
+                      f"{a['latency_p50']:.0f}s |" if a['latency_p50'] else "| n/a |")
         md.append("")
         # per category, paired
         for model in sorted({k.split("__")[0] for k in runs}):
@@ -332,8 +332,8 @@ def main() -> int:
             md.append(f"| {m} | {rows['single_prompt'][m]:.2f} | {rows['agent'][m]:.2f} |")
         md += [f"| fabricated technique ids | {fab['single_prompt']} | {fab['agent']} |",
                f"| mean latency | {lat['single_prompt']:.0f}s | {lat['agent']:.0f}s |",
-               f"| narratives repaired | – | {sum(r['agent']['repaired'] for r in tr)} |",
-               f"| identifier issues left after repair | – | {sum(len(r['agent']['narrative_issues']) for r in tr)} |", "",
+               f"| narratives repaired | n/a | {sum(r['agent']['repaired'] for r in tr)} |",
+               f"| identifier issues left after repair | n/a | {sum(len(r['agent']['narrative_issues']) for r in tr)} |", "",
                f"Priority correct: single-prompt-only {pa['a_only']}, agent-only {pa['b_only']} (McNemar p = {pa['p']:.3f}).", ""]
         pbr = [r["agent"]["playbook_hit1"] for r in tr if "playbook_hit1" in r["agent"]]
         if pbr:
@@ -341,7 +341,7 @@ def main() -> int:
                    f"for {sum(pbr)} of {len(pbr)} advisories (hit@1 {sum(pbr) / len(pbr):.2f}).", ""]
         md += [
                "| Advisory | Gold | Single prompt | Agent |", "|---|---|---|---|"]
-        md += [f"| {r['id']} | {r['gold_priority']} | {r['single_prompt']['priority'] or '–'} | {r['agent']['priority']} |" for r in tr]
+        md += [f"| {r['id']} | {r['gold_priority']} | {r['single_prompt']['priority'] or 'n/a'} | {r['agent']['priority']} |" for r in tr]
         md.append("")
         summary["triage"] = {"metrics": rows, "fabricated": fab, "latency": lat, "priority_paired": pa}
         mets = list(rows["agent"])

@@ -49,7 +49,9 @@ _HASH = re.compile(r"(?<![0-9a-fA-F])(?:[0-9a-fA-F]{64}|[0-9a-fA-F]{40}|[0-9a-fA
 _HOST = re.compile(r"(?<![A-Za-z0-9_.-])(?:[A-Za-z0-9_](?:[A-Za-z0-9_-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z][A-Za-z0-9-]{1,62}(?![A-Za-z0-9_-])")
 _EMAIL = re.compile(r"(?<![A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}@(?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,63}")
 _URL = re.compile(r"(?:https?|ftp)://[^\s\"'<>,;|]+", re.I)
-_WIN_DNS = re.compile(r"(?:\(\d{1,2}\)[A-Za-z0-9_-]+)+\(0\)")         # (3)www(4)evil(3)top(0)
+# bounded: a DNS name has at most 127 labels of 63 characters, and an unbounded
+# repeat made a crafted line of "(1)a(1)a..." take over a second
+_WIN_DNS = re.compile(r"(?<!\))(?:\(\d{1,2}\)[A-Za-z0-9_-]{1,63}){1,16}\(0\)")         # (3)www(4)evil(3)top(0)
 
 _BLOCK = re.compile(r"\b(den(?:y|ied)|block(?:ed)?|drop(?:ped)?|reject(?:ed)?|TCP_DENIED|NXDOMAIN|sinkholed?|quarantined?|"
                     r"prevented|refused|reset-both)\b"

@@ -79,7 +79,7 @@ IPv4 addresses come from the RFC 5737 documentation ranges, domains are
 random strings, hashes are seeded random hex. `advisories_gold.json` holds,
 per advisory: indicators by type, CVEs, ATT&CK techniques (ids named in the
 text for CISA-style advisories; analyst mapping for prose-only ones), exposed
-assets, whether the client's sector is targeted, and the P1–P4 priority with
+assets, whether the client's sector is targeted, and the P1-P4 priority with
 a one-line rationale. Gold indicators were recorded by the generator as each
 was inserted, never produced by the extractor being evaluated.
 

@@ -279,8 +279,6 @@ dialog {
 }
 dialog::backdrop { background: rgba(2,6,20,.7); backdrop-filter: blur(3px); }
 @media (prefers-reduced-motion: no-preference) {
-  dialog[open] { animation: dlg-in .22s var(--ease); }
-  @keyframes dlg-in { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
 }
 dialog h3 { margin-bottom: 14px; font-size: 18px; font-weight: 600; }
 .dlg-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -340,8 +338,6 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 @media (prefers-reduced-motion: no-preference) {
   #dl-progress > div, #report-progress-bar > div { transition: width .3s; }
   #report-progress-bar.indeterminate > div { animation: rp-indeterminate 1.4s ease-in-out infinite; }
-  .msg { animation: msg-in .25s var(--ease); }
-  @keyframes msg-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .msg .who .msg-actions { transition: opacity .2s; }
 }
 @media (prefers-reduced-motion: reduce) { #report-progress-bar.indeterminate > div { width: 100%; } }
@@ -350,7 +346,8 @@ dialog .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18
 .tag.rec { background: var(--accent); color: #fff; border: 1px solid var(--accent-hi); }
 .tag.on { background: rgba(52,211,153,.12); color: var(--ok); border: 1px solid var(--ok); position: relative; padding-left: 18px; }
 .tag.on::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--ok); position: absolute; left: 6px; top: 50%; transform: translateY(-50%); }
-@media (prefers-reduced-motion: no-preference) { .tag.on::before { animation: pulse 2s infinite; } }
+/* three pulses, not forever: a loop that never stops distracts (WCAG 2.2.2) */
+@media (prefers-reduced-motion: no-preference) { .tag.on::before { animation: pulse 2s 3; } }
 @keyframes pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
@@ -404,6 +401,51 @@ body.hc dialog, body.hc #sidebar { background: #000; }
   .set-tabs button { white-space: nowrap; flex: none; }
   .set-row { flex-direction: column; gap: 6px; }
 }
+/* ---------- motion ----------
+   Every move has a job: show where new content came from (fade up), what
+   arrived in what order (stagger), what can be pressed (hover lift), that
+   an action took (spring), and what changed when the view changes (view
+   transition). Only opacity and transform are animated, so nothing reflows.
+   Nothing loops except progress indicators, nothing lasts longer than
+   --dur-3, and all of it stops when the computer or Settings asks for
+   reduced motion (eval/ui_audit.py motion checks this). */
+:root {
+  --ease-out: cubic-bezier(.2, .8, .2, 1);          /* fast start, gentle stop */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);   /* settles with a small overshoot */
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
+  --stagger: 45ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="reduce"]) .msg { animation: fade-up var(--dur-3) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+  html:not([data-motion="reduce"]) .msg.restored { animation: none; }
+  html:not([data-motion="reduce"]) #queue-list > li,
+  html:not([data-motion="reduce"]) .set-panel:not([hidden]) > *,
+  html:not([data-motion="reduce"]) #empty .suggestions button {
+    animation: fade-up var(--dur-3) var(--ease-out) both; animation-delay: calc(min(var(--i, 0), 8) * var(--stagger)); }
+  html:not([data-motion="reduce"]) .q-item, html:not([data-motion="reduce"]) #empty .suggestions button,
+  html:not([data-motion="reduce"]) .export-formats label, html:not([data-motion="reduce"]) .eng-item .eng-select {
+    transition: transform var(--dur-2) var(--ease-out), box-shadow var(--dur-2) var(--ease-out), border-color var(--dur-2) var(--ease-out); }
+  html:not([data-motion="reduce"]) .q-item:hover, html:not([data-motion="reduce"]) #empty .suggestions button:hover,
+  html:not([data-motion="reduce"]) .export-formats label:hover {
+    transform: translateY(-2px); box-shadow: 0 10px 24px rgba(2, 8, 30, .45); border-color: var(--border-strong); }
+  html:not([data-motion="reduce"]) .tasklist input:checked, html:not([data-motion="reduce"]) .set-row input[type="checkbox"]:checked,
+  html:not([data-motion="reduce"]) .set-checks input:checked { animation: spring-tick var(--dur-3) var(--ease-spring); }
+  html:not([data-motion="reduce"]) #queue-count.bump { animation: spring-pop var(--dur-3) var(--ease-spring); }
+  html:not([data-motion="reduce"]) dialog[open] { animation: scale-in var(--dur-2) var(--ease-out); }
+  html:not([data-motion="reduce"]) .reveal { animation: fade-up var(--dur-3) var(--ease-out) both; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--dur-2); animation-timing-function: var(--ease-out); }
+}
+@keyframes fade-up { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes scale-in { from { opacity: 0; transform: scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes spring-tick { 0% { transform: scale(.7); } 100% { transform: scale(1); } }
+@keyframes spring-pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
+/* Settings asked for less motion: stop everything except what shows
+   progress, whatever the computer says */
+html[data-motion="reduce"] *, html[data-motion="reduce"] *::before, html[data-motion="reduce"] *::after {
+  animation-duration: .01ms !important; animation-iteration-count: 1 !important;
+  transition-duration: .01ms !important; scroll-behavior: auto !important; }
+/* section headings in a long Settings tab stay in view while it scrolls */
+.set-panel > h4 { position: sticky; top: -16px; z-index: 1; background: var(--bg2); padding: 6px 0 4px; }
 /* ---------- narrow windows: sidebar becomes a drawer ---------- */
 #topbar > button { flex-shrink: 0; white-space: nowrap; }
 #topbar .eng-title { flex: 1 1 auto; min-width: 0; }
@@ -720,7 +762,7 @@ body.hc dialog, body.hc #sidebar { background: #000; }
     <div class="set-panel" role="tabpanel" id="panel-look" aria-labelledby="tab-look" hidden>
       <div class="set-row"><span class="txt"><label for="set-text_size">Text size</label><span class="hint" id="set-text_size-h">Makes all text and buttons larger.</span></span><select id="set-text_size" data-pref="text_size" data-type="int" aria-describedby="set-text_size-h"><option value="100">Normal</option><option value="115">Large</option><option value="130">Larger</option><option value="150">Largest</option></select></div>
       <div class="set-row"><span class="txt"><label for="set-high_contrast">High contrast</label><span class="hint" id="set-high_contrast-h">Black background, white text and stronger borders.</span></span><input type="checkbox" id="set-high_contrast" data-pref="high_contrast" aria-describedby="set-high_contrast-h"></div>
-      <p class="hint" style="margin-top:12px">Animations follow your computer's reduced motion setting.</p>
+      <div class="set-row"><span class="txt"><label for="set-motion">Motion</label><span class="hint" id="set-motion-h">Cards come in one after another, buttons lift under the mouse, views slide into each other. Less motion stops all of it; so does your computer's own setting.</span></span><select id="set-motion" data-pref="motion" aria-describedby="set-motion-h"><option value="system">Follow my computer</option><option value="reduce">Less motion</option></select></div>
     </div>
     <div class="set-panel" role="tabpanel" id="panel-log" aria-labelledby="tab-log" hidden>
       <p class="hint">What was done in Fortis and when: exports, uploads, deletions, setting changes, failed unlocks. Never what was said. Each entry is sealed to the one before it, so a changed or removed entry shows. It cannot detect someone who can rewrite every file on this computer.</p>
@@ -1005,6 +1047,7 @@ function restoreEmptyState() {
       </div>
       <p class="hint">${activeId ? 'Tip: drop files anywhere on the conversation to attach them.' : 'Create an engagement in the sidebar first. Documents and reports belong to an engagement.'}</p>
     </div>`;
+  stagger(document.querySelectorAll('#empty .suggestions button'));
   document.querySelectorAll('#empty .suggestions button').forEach(b => {
     // the attach suggestion used to send its own tip text to the model as a question
     b.onclick = () => {
@@ -1025,10 +1068,12 @@ async function activateEngagement(id) {
       body: JSON.stringify({ user_id: 'local', engagement_id: id }),
     });
     activeId = id;
-    renderEngagements();
-    await refreshFiles();
-    await restoreChatHistory();
-    updateComposerState();
+    await withTransition(async () => {
+      renderEngagements();
+      await refreshFiles();
+      await restoreChatHistory();
+      updateComposerState();
+    });
   } catch (e) { status('Switch failed: ' + e.message, true); }
 }
 
@@ -1039,7 +1084,12 @@ async function restoreChatHistory() {
     const turns = h.turns || [];
     restoreEmptyState();
     history = turns.map((t) => ({ role: t.role, content: t.content }));
-    for (const t of turns) addMsg(t.role, t.content);
+    turns.forEach((t, i) => {
+      const b = addMsg(t.role, t.content);
+      const m = b && b.closest('.msg');
+      const fromEnd = turns.length - 1 - i;
+      if (m) { if (fromEnd >= 6) m.classList.add('restored'); else m.style.setProperty('--i', String(5 - fromEnd)); }
+    });
     if (turns.length) {
       const c = $('chat');
       c.scrollTop = c.scrollHeight;
@@ -1108,6 +1158,7 @@ function addMsg(role, text, cls = '') {
     };
   }
   $('chat-inner').appendChild(wrap);
+  if (role === 'assistant') revealIn(wrap);
   $('chat').scrollTop = $('chat').scrollHeight;
   return wrap.querySelector('.bubble');
 }
@@ -1764,7 +1815,11 @@ async function refreshQueueCount() {
     const open = r.alerts.length, urgent = r.alerts.filter((a) => a.priority === 'P1').length;
     const c = $('queue-count');
     c.hidden = !open;
-    c.textContent = urgent ? `${open} open, ${urgent} urgent` : `${open} open`;
+    const text = urgent ? `${open} open, ${urgent} urgent` : `${open} open`;
+    if (c.textContent && c.textContent !== text && motionOK()) {
+      c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump');     // restart the pop
+    }
+    c.textContent = text;
     c.classList.toggle('urgent', !!urgent);
     $('queue-btn').setAttribute('aria-label', open ? `Priority queue: ${c.textContent}` : 'Priority queue: nothing open');
   } catch { /* the queue is optional */ }
@@ -1827,6 +1882,7 @@ async function renderQueue(focusId) {
     };
     list.appendChild(li);
   }
+  stagger(list.children);
 }
 async function showWatchStatus() {
   try {
@@ -1976,13 +2032,35 @@ $('btn-privacy').onclick = async () => {
   } catch (e) { $('privacy-body').textContent = 'Could not load privacy information: ' + e.message; }
 };
 
+/* ---------- motion ---------- */
+// One question for every animation started from script: may we move?
+const reduceMQ = window.matchMedia('(prefers-reduced-motion: reduce)');
+function motionOK() { return !reduceMQ.matches && document.documentElement.dataset.motion !== 'reduce'; }
+function stagger(items) { [...items].forEach((el, i) => el.style.setProperty('--i', String(i))); }
+// a view change morphs instead of jumping, where the browser can (Chromium, WebView2)
+function withTransition(update) {
+  if (!motionOK() || !document.startViewTransition) return update();
+  return new Promise((resolve, reject) => document.startViewTransition(() => Promise.resolve(update()).then(resolve, reject)));
+}
+// tables and diagrams in a long reply fade up as they scroll into view
+const revealer = 'IntersectionObserver' in window ? new IntersectionObserver((entries) => {
+  for (const e of entries) {
+    if (e.isIntersecting) { e.target.classList.add('reveal'); revealer.unobserve(e.target); }
+  }
+}, { root: document.getElementById('chat'), threshold: 0.15 }) : null;
+function revealIn(container) {
+  if (!revealer || !motionOK()) return;
+  container.querySelectorAll('table, .mermaid-block, .tasklist').forEach((el) => revealer.observe(el));
+}
+
 /* ---------- settings ---------- */
 const dlgSettings = $('dlg-settings'), dlgLock = $('dlg-lock'), dlgLink = $('dlg-link');
-let prefs = { safe_links: true, clipboard_seconds: 0, text_size: 100, high_contrast: false };
+let prefs = { safe_links: true, clipboard_seconds: 0, text_size: 100, high_contrast: false, motion: 'system' };
 let lockState = { enabled: false, locked: false };
 
 function applyPrefs() {
   document.documentElement.style.setProperty('--ui-zoom', String(prefs.text_size / 100));
+  document.documentElement.dataset.motion = prefs.motion === 'reduce' ? 'reduce' : 'system';
   document.body.classList.toggle('hc', !!prefs.high_contrast);
 }
 async function loadPrefs() {
@@ -2056,7 +2134,9 @@ function showTab(tab, focus = false) {
   setTabs.forEach((t) => {
     const on = t === tab;
     t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
-    $(t.getAttribute('aria-controls')).hidden = !on;
+    const panel = $(t.getAttribute('aria-controls'));
+    panel.hidden = !on;
+    if (on) stagger(panel.children);
   });
   if (focus) tab.focus();
   if (tab.id === 'tab-log') showLog();

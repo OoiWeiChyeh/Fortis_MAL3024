@@ -14,6 +14,11 @@ keys: keyboard-only walkthrough: tabs through the page and every dialog,
       records each focus stop with its accessible name and whether a
       visible focus indicator is drawn.
 shot: screenshot of one UI state at a given viewport width.
+motion: walks the main interactions with motion on, with the computer set to
+      reduce motion and with Settings set to less motion; every animation
+      must be short, only progress indicators may loop, and the two reduced
+      modes must move nothing.
+filmstrip: frames of the priority queue opening, for the evidence folder.
 
 Only the standard library and websocket-client (already installed with
 Fortis's dependencies) are used.
@@ -181,9 +186,99 @@ def run_keys(b: Browser, url: str, max_stops=60):
     return out
 
 
+# ---- motion ---------------------------------------------------------------------
+# What the page does in each step of the walk, and what each animation may be.
+MOTION_STEPS = [
+    ("open the priority queue", "document.getElementById('queue-btn').click()"),
+    ("close it", "dlgQueue.close()"),
+    ("a reply with a table arrives", "addMsg('assistant', '### Sightings\\n\\n| a | b |\\n|---|---|\\n| 1 | 2 |\\n\\n- [ ] isolate the host')"),
+    ("open Settings", "openSettings('security')"),
+    ("switch to another Settings tab", "document.getElementById('tab-alerts').click()"),
+    ("close Settings", "dlgSettings.close()"),
+]
+MAX_MS = 800          # duration + delay of any one animation
+# loops are allowed only for something that shows work in progress
+LOOP_OK = ("spin", "rp-indeterminate")
+SNAPSHOT_JS = """(() => document.getAnimations().map((a) => {
+  const t = a.effect ? a.effect.getComputedTiming() : {};
+  const el = a.effect && a.effect.target;
+  return {name: a.animationName || a.transitionProperty || a.constructor.name, kind: a.constructor.name,
+          duration: t.duration, delay: t.delay || 0, iterations: t.iterations,
+          target: el ? (el.id ? '#' + el.id : el.tagName.toLowerCase() + (el.className && el.className.baseVal === undefined ? '.' + String(el.className).split(' ')[0] : '')) : ''};
+}))()"""
+
+
+def run_motion(b: Browser, url: str) -> dict:
+    """Walks the main interactions three times: as installed, with the
+    computer set to reduce motion, and with Settings set to less motion,
+    and records every animation that starts."""
+    out = {}
+    for mode in ("normal", "computer-reduce", "settings-reduce"):
+        b.cmd("Emulation.setEmulatedMedia", features=[{"name": "prefers-reduced-motion",
+                                                       "value": "reduce" if mode == "computer-reduce" else "no-preference"}])
+        b.open(url, wait=1)
+        # through the real setting, as a user would, then a fresh page
+        b.js("fetch('/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({motion: %s})}).then((r) => r.status)"
+             % ('"reduce"' if mode == "settings-reduce" else '"system"'))
+        b.open(url, wait=4)
+        for _ in range(30):
+            if b.js("typeof openSettings === 'function' && typeof addMsg === 'function' && document.documentElement.dataset.motion !== undefined"):
+                break
+            time.sleep(1)
+        seen = []
+        for label, action in MOTION_STEPS:
+            b.js(action + "; 1")
+            for _ in range(3):                      # animations start over a few frames
+                time.sleep(0.06)
+                for a in b.js(SNAPSHOT_JS) or []:
+                    a["step"] = label
+                    if a not in seen:
+                        seen.append(a)
+            time.sleep(0.9)
+        moving = [a for a in seen if (a["duration"] or 0) > 1]
+        too_long = [a for a in moving if a["duration"] != "Infinity" and a["iterations"] not in ("Infinity", None)
+                    and (a["duration"] or 0) * (a["iterations"] or 1) + (a["delay"] or 0) > MAX_MS]
+        loops = [a for a in moving if a["iterations"] == "Infinity" and a["name"] not in LOOP_OK]
+        out[mode] = {"animations": len(moving), "too_long": too_long, "unexpected_loops": loops,
+                     "names": sorted({a["name"] for a in moving}), "detail": moving}
+        print(f"{mode:16s} animations={len(moving):3d}  longer than {MAX_MS} ms={len(too_long)}  loops={len(loops)}  "
+              f"kinds: {', '.join(sorted({a['name'] for a in moving})) or 'none'}")
+        for a in too_long + loops:
+            print(f"     {a}")
+    b.cmd("Emulation.setEmulatedMedia", features=[])
+    b.js("fetch('/settings', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({motion: 'system'})}).then((r) => r.status)")
+    return out
+
+
+def filmstrip(b: Browser, url: str, out: str, times=(0, 60, 120, 200, 320, 520)) -> None:
+    """Frames of the priority queue opening, taken by pausing every
+    animation and moving it to each time: the same frames on every run."""
+    from PIL import Image
+    import io
+    b.open(url, wait=4)
+    b.js("document.getElementById('queue-btn').click(); 1")
+    time.sleep(0.05)
+    b.js("document.getAnimations().forEach((a) => a.pause()); 1")
+    frames = []
+    for t in times:
+        b.js(f"document.getAnimations().forEach((a) => {{ a.currentTime = {t}; }}); 1")
+        time.sleep(0.15)
+        png = base64.b64decode(b.cmd("Page.captureScreenshot", format="png", clip={"x": 300, "y": 40, "width": 840, "height": 760, "scale": 0.5})["data"])
+        frames.append((t, Image.open(io.BytesIO(png)).convert("RGB")))
+    w, h = frames[0][1].size
+    from PIL import ImageDraw
+    sheet = Image.new("RGB", (w * len(frames) + 10 * (len(frames) + 1), h + 46), "white")
+    d = ImageDraw.Draw(sheet)
+    for i, (t, im) in enumerate(frames):
+        x = 10 + i * (w + 10)
+        sheet.paste(im, (x, 36))
+        d.text((x, 10), f"{t} ms", fill="black")
+    sheet.save(out)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("mode", choices=["axe", "keys", "shot"])
+    ap.add_argument("mode", choices=["axe", "keys", "shot", "motion", "filmstrip"])
     ap.add_argument("--url", default="http://127.0.0.1:8798")
     ap.add_argument("--axe", help="path to axe.min.js (axe mode)")
     ap.add_argument("--state", default="main", choices=sorted(STATES))
@@ -203,6 +298,11 @@ def main(argv=None):
             res = run_axe(b, a.url, Path(a.axe).read_text(encoding="utf-8"), states)
         elif a.mode == "keys":
             res = run_keys(b, a.url)
+        elif a.mode == "motion":
+            res = run_motion(b, a.url)
+        elif a.mode == "filmstrip":
+            filmstrip(b, a.url, a.out or "filmstrip.png")
+            res = None
         else:
             b.open(a.url, width=a.width, height=a.height, state=a.state)
             if a.js:

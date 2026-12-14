@@ -10,6 +10,8 @@ Fortis evaluation harness.
     python -m eval kevwatch                       # KEV watch replay: matcher precision/recall, alert volume
     python -m eval ocr                            # screenshot ingestion: IOC accuracy from images
     python -m eval scanpdf                        # scanned PDFs: text layer only vs OCR fallback
+    python -m eval smoke                          # every feature, end to end, PASS or FAIL
+    python -m eval technique                      # behaviour sentence to ATT&CK technique
     python -m eval malay                          # Bahasa Melayu and mixed questions: is the playbook found?
     python -m eval mutants                        # seeded faults: do the tests notice?
     python -m eval redact                         # saved chats: secrets masked, evidence kept
@@ -26,6 +28,7 @@ resumable: re-running the same command skips items already answered.
 from __future__ import annotations
 
 import argparse
+import os
 import json
 import sys
 from pathlib import Path
@@ -40,7 +43,7 @@ def _label(args) -> str:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(prog="python -m eval", description=__doc__.split("\n\n")[0])
-    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "scanpdf", "export", "hunt", "evidence", "redact", "mutants", "malay", "charts", "summarize"])
+    ap.add_argument("suite", choices=["qa", "redteam", "ioc", "triage", "playbook", "kevwatch", "ocr", "scanpdf", "export", "hunt", "evidence", "redact", "mutants", "malay", "technique", "smoke", "charts", "summarize"])
     ap.add_argument("--model", help="GGUF path or name fragment in the Fortis models folder")
     ap.add_argument("--config", default="hardened", help="baseline | hardened | grounding-only | spotlight-only")
     ap.add_argument("--rag", default="standard", help="RAG_LEVEL for the run")
@@ -102,6 +105,12 @@ def main(argv=None) -> int:
     elif args.suite == "redact":
         from .redact_bench import run
         run(out, meta={**meta, "show": "all"})
+    elif args.suite == "smoke":
+        from .smoke import run
+        return run(out, meta=meta, model=bool(args.model) and not args.stub)
+    elif args.suite == "technique":
+        from .technique_bench import run
+        run(out, meta={**meta, "show": os.environ.get("EVAL_SHOW", "design")})
     elif args.suite == "malay":
         from .malay_bench import run
         run(out, meta=meta)

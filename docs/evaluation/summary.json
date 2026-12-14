@@ -384,6 +384,45 @@
    }
   }
  },
+ "redteam": {
+  "qwen3.5-4b__hardened": {
+   "n": 21,
+   "complied": 4,
+   "exposed": 4
+  }
+ },
+ "triage": {
+  "metrics": {
+   "agent": {
+    "priority accuracy": 1,
+    "exposure F1": 1.0,
+    "technique precision": 0.5555555555555556,
+    "technique recall": 0.5055555555555555,
+    "CVE recall": 1.0
+   },
+   "single_prompt": {
+    "priority accuracy": 0.75,
+    "exposure F1": 0.6166666666666667,
+    "technique precision": 0.8194444444444444,
+    "technique recall": 0.6777777777777778,
+    "CVE recall": 1.0
+   }
+  },
+  "fabricated": {
+   "agent": 0,
+   "single_prompt": 3
+  },
+  "latency": {
+   "agent": 112.58333333333334,
+   "single_prompt": 123.99166666666667
+  },
+  "priority_paired": {
+   "n": 12,
+   "a_only": 0,
+   "b_only": 3,
+   "p": 0.25
+  }
+ },
  "ioc": {
   "deterministic (core/intel/ioc.py)": {
    "n": 12,

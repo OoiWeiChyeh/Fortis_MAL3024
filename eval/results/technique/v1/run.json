@@ -1,0 +1,50 @@
+{
+ "commit": "63e79e0",
+ "dirty": true,
+ "python": "3.12.0",
+ "platform": "Windows-11-10.0.26300-SP0",
+ "cpu": "AMD64 Family 25 Model 68 Stepping 1, AuthenticAMD",
+ "llama_cpp": "0.3.36",
+ "gpu_offload": false,
+ "label": "stub__hardened",
+ "config": "hardened",
+ "rag_level": "standard",
+ "model_file": null,
+ "embeddings": "sentence-transformers",
+ "show": "none",
+ "suite": "technique",
+ "summary": {
+  "design/dense": {
+   "hit1": "11/36",
+   "hit3": "16/36",
+   "family": "14/36"
+  },
+  "design/bm25": {
+   "hit1": "9/36",
+   "hit3": "16/36",
+   "family": "11/36"
+  },
+  "design/hybrid": {
+   "hit1": "13/36",
+   "hit3": "15/36",
+   "family": "14/36"
+  },
+  "design/old-check": "30/36",
+  "held-out/dense": {
+   "hit1": "16/30",
+   "hit3": "18/30",
+   "family": "18/30"
+  },
+  "held-out/bm25": {
+   "hit1": "15/30",
+   "hit3": "17/30",
+   "family": "18/30"
+  },
+  "held-out/hybrid": {
+   "hit1": "18/30",
+   "hit3": "23/30",
+   "family": "18/30"
+  },
+  "held-out/old-check": "30/30"
+ }
+}

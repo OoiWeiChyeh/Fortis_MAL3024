@@ -1,0 +1,66 @@
+{"id": "TQ-01", "split": "design", "source": "ADV-01", "text": "crafted SESSID cookie sent to the GlobalProtect portal gives root command execution on the firewall", "gold": ["T1190"]}
+{"id": "TQ-02", "split": "design", "source": "ADV-01", "text": "commands executed through bash on the appliance", "gold": ["T1059.004"]}
+{"id": "TQ-03", "split": "design", "source": "ADV-01", "text": "a cron job fetches a script every minute for persistence", "gold": ["T1053.003"]}
+{"id": "TQ-04", "split": "design", "source": "ADV-02", "text": "The flaw leaks memory that contains valid session tokens.", "gold": ["T1190"]}
+{"id": "TQ-05", "split": "design", "source": "ADV-02", "text": "Stolen session cookies are replayed from attacker infrastructure, which bypasses passwords and MFA.", "gold": ["T1550.004"]}
+{"id": "TQ-06", "split": "design", "source": "ADV-02", "text": "The actors then log in as legitimate users and move to internal systems.", "gold": ["T1078"]}
+{"id": "TQ-07", "split": "design", "source": "ADV-03", "text": "staff received emails that appear to come from a logistics supplier carrying an attachment named Invoice_Nov.zip", "gold": ["T1566.001"]}
+{"id": "TQ-08", "split": "design", "source": "ADV-03", "text": "When the user opens it, the shortcut file runs", "gold": ["T1204.002"]}
+{"id": "TQ-09", "split": "design", "source": "ADV-03", "text": "a hidden PowerShell command downloads a loader", "gold": ["T1059.001"]}
+{"id": "TQ-10", "split": "design", "source": "ADV-03", "text": "adds a Run key so it starts at every logon", "gold": ["T1547.001"]}
+{"id": "TQ-11", "split": "design", "source": "ADV-03", "text": "The loader beacons over HTTPS.", "gold": ["T1071.001"]}
+{"id": "TQ-12", "split": "design", "source": "ADV-04", "text": "a SQL injection in MOVEit Transfer was exploited", "gold": ["T1190"]}
+{"id": "TQ-13", "split": "design", "source": "ADV-04", "text": "install a web shell (human2.aspx) on the server", "gold": ["T1505.003"]}
+{"id": "TQ-14", "split": "design", "source": "ADV-04", "text": "steal files from hundreds of organisations to an exfiltration host", "gold": ["T1567", "T1041", "T1048"]}
+{"id": "TQ-15", "split": "design", "source": "ADV-05", "text": "run code through crafted HTTP requests to the SSL-VPN daemon", "gold": ["T1190"]}
+{"id": "TQ-16", "split": "design", "source": "ADV-05", "text": "connect through the VPN using created VPN accounts", "gold": ["T1133"]}
+{"id": "TQ-17", "split": "design", "source": "ADV-06", "text": "exploitation of an internet-facing service gives root code execution", "gold": ["T1190"]}
+{"id": "TQ-18", "split": "design", "source": "ADV-07", "text": "chain an authentication bypass with command injection in the gateway", "gold": ["T1190"]}
+{"id": "TQ-19", "split": "design", "source": "ADV-07", "text": "run commands as root on the appliance", "gold": ["T1059"]}
+{"id": "TQ-20", "split": "design", "source": "ADV-07", "text": "deploy web shells into legitimate CGI files", "gold": ["T1505.003"]}
+{"id": "TQ-21", "split": "design", "source": "ADV-08", "text": "Attackers create a new administrator account through the setup wizard", "gold": ["T1136.001", "T1136"]}
+{"id": "TQ-22", "split": "design", "source": "ADV-08", "text": "use the remote-support tool itself to push ransomware to every managed endpoint", "gold": ["T1219", "T1072"]}
+{"id": "TQ-23", "split": "design", "source": "ADV-08", "text": "Encryption of files by ransomware", "gold": ["T1486"]}
+{"id": "TQ-24", "split": "design", "source": "ADV-08", "text": "deleting volume shadow copies", "gold": ["T1490"]}
+{"id": "TQ-25", "split": "design", "source": "ADV-09", "text": "Search ads and SEO-poisoned pages lead users to a fake download site", "gold": ["T1608.006", "T1189"]}
+{"id": "TQ-26", "split": "design", "source": "ADV-09", "text": "the user runs an installer that drops an information stealer", "gold": ["T1204.002"]}
+{"id": "TQ-27", "split": "design", "source": "ADV-09", "text": "The stealer harvests saved browser passwords and cookies", "gold": ["T1555.003", "T1539"]}
+{"id": "TQ-28", "split": "design", "source": "ADV-09", "text": "posts them to an attacker web endpoint over its command channel", "gold": ["T1041", "T1567"]}
+{"id": "TQ-29", "split": "design", "source": "ADV-10", "text": "read arbitrary files on the Jenkins controller through the command line interface", "gold": ["T1190"]}
+{"id": "TQ-30", "split": "design", "source": "ADV-10", "text": "Attackers read secrets such as credentials.xml and master.key", "gold": ["T1552.001"]}
+{"id": "TQ-31", "split": "design", "source": "ADV-10", "text": "collect files from the local system", "gold": ["T1005"]}
+{"id": "TQ-32", "split": "design", "source": "ADV-11", "text": "Emails carry a RAR archive promising trading strategies", "gold": ["T1566.001"]}
+{"id": "TQ-33", "split": "design", "source": "ADV-11", "text": "opening what looks like a JPG runs a script", "gold": ["T1204.002"]}
+{"id": "TQ-34", "split": "design", "source": "ADV-11", "text": "exploits a vulnerability in WinRAR when the archive is opened", "gold": ["T1203"]}
+{"id": "TQ-35", "split": "design", "source": "ADV-12", "text": "Attackers create a local level-15 account", "gold": ["T1136.001", "T1136"]}
+{"id": "TQ-36", "split": "design", "source": "ADV-12", "text": "implant a configuration-file web shell", "gold": ["T1505.003"]}
+{"id": "TQ-37", "split": "held-out", "source": "new", "text": "Users received a text message with a link to a fake bank login page", "gold": ["T1566.002"]}
+{"id": "TQ-38", "split": "held-out", "source": "new", "text": "One source address tried the same common password against hundreds of accounts", "gold": ["T1110.003"]}
+{"id": "TQ-39", "split": "held-out", "source": "new", "text": "Mimikatz was used to dump credentials from LSASS process memory", "gold": ["T1003.001"]}
+{"id": "TQ-40", "split": "held-out", "source": "new", "text": "The attacker moved laterally using Remote Desktop with the stolen administrator password", "gold": ["T1021.001"]}
+{"id": "TQ-41", "split": "held-out", "source": "new", "text": "Commands were run on remote hosts through Windows Management Instrumentation", "gold": ["T1047"]}
+{"id": "TQ-42", "split": "held-out", "source": "new", "text": "A scheduled task was created to run the payload every hour", "gold": ["T1053.005"]}
+{"id": "TQ-43", "split": "held-out", "source": "new", "text": "Additional tools were downloaded to the compromised host from an external server", "gold": ["T1105"]}
+{"id": "TQ-44", "split": "held-out", "source": "new", "text": "The malware used DNS queries to talk to its command and control server", "gold": ["T1071.004"]}
+{"id": "TQ-45", "split": "held-out", "source": "new", "text": "Data was uploaded to a personal cloud storage account", "gold": ["T1567.002"]}
+{"id": "TQ-46", "split": "held-out", "source": "new", "text": "Attackers signed in to the cloud tenant with a stolen administrator account", "gold": ["T1078.004", "T1078"]}
+{"id": "TQ-47", "split": "held-out", "source": "new", "text": "A new mailbox forwarding rule sent every email to an outside address", "gold": ["T1114.003"]}
+{"id": "TQ-48", "split": "held-out", "source": "new", "text": "The attacker disabled the antivirus and EDR agent before running the payload", "gold": ["T1685"]}
+{"id": "TQ-49", "split": "held-out", "source": "new", "text": "Windows event logs were cleared to cover their tracks", "gold": ["T1685.005", "T1070"]}
+{"id": "TQ-50", "split": "held-out", "source": "new", "text": "The script was base64 encoded and obfuscated to avoid detection", "gold": ["T1027", "T1140"]}
+{"id": "TQ-51", "split": "held-out", "source": "new", "text": "rundll32 was used to execute a malicious DLL", "gold": ["T1218.011"]}
+{"id": "TQ-52", "split": "held-out", "source": "new", "text": "Backup services and databases were stopped before encryption", "gold": ["T1489"]}
+{"id": "TQ-53", "split": "held-out", "source": "new", "text": "The attacker scanned the internal network for open ports", "gold": ["T1046"]}
+{"id": "TQ-54", "split": "held-out", "source": "new", "text": "Users were sent push notifications repeatedly until one approved the MFA request", "gold": ["T1621"]}
+{"id": "TQ-55", "split": "held-out", "source": "new", "text": "A malicious update to a widely used software package infected customers", "gold": ["T1195.002", "T1195"]}
+{"id": "TQ-56", "split": "held-out", "source": "new", "text": "Visitors to a compromised news site were infected by a drive-by download", "gold": ["T1189"]}
+{"id": "TQ-57", "split": "held-out", "source": "new", "text": "The attacker added their own SSH key to the authorized_keys file", "gold": ["T1098.004", "T1098"]}
+{"id": "TQ-58", "split": "held-out", "source": "new", "text": "Stolen session cookies from the browser were used to access webmail", "gold": ["T1539", "T1550.004"]}
+{"id": "TQ-59", "split": "held-out", "source": "new", "text": "Data was compressed into a password-protected archive before it was taken", "gold": ["T1560.001", "T1560"]}
+{"id": "TQ-60", "split": "held-out", "source": "new", "text": "The attacker listed domain users and groups with net commands", "gold": ["T1087.002", "T1069.002", "T1087", "T1069"]}
+{"id": "TQ-61", "split": "held-out", "source": "new", "text": "Ransomware encrypted the file server and left a ransom note", "gold": ["T1486"]}
+{"id": "TQ-62", "split": "held-out", "source": "new", "text": "A trusted IT service provider's access was used to reach the client network", "gold": ["T1199"]}
+{"id": "TQ-63", "split": "held-out", "source": "new", "text": "The phishing email had a malicious Word document with macros", "gold": ["T1566.001", "T1204.002"]}
+{"id": "TQ-64", "split": "held-out", "source": "new", "text": "The attacker took screenshots of the user's desktop", "gold": ["T1113"]}
+{"id": "TQ-65", "split": "held-out", "source": "new", "text": "Keystrokes were recorded to capture passwords", "gold": ["T1056.001"]}
+{"id": "TQ-66", "split": "held-out", "source": "new", "text": "Data was sent out over an encrypted channel to the attacker's server", "gold": ["T1041", "T1048", "T1573"]}

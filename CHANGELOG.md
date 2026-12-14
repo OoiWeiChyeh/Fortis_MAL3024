@@ -3,6 +3,22 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## Motion, smoke test and cut-off (2026-12-14)
+
+### Added
+- **Motion system** (`server/static/index.html`): shared easing and duration tokens; fade up and stagger for replies, queue cards and Settings rows; hover lift; spring on ticks and the queue count; scale-in dialogs; view transition on engagement switch; tables fade up as they scroll into view; pinned Settings headings. **Settings, Appearance, Motion** stops all of it, as does the computer's own setting.
+- `python eval/ui_audit.py motion` and `filmstrip`: every animation under 800 ms, no unexpected loops, nothing at all in either reduced mode.
+- `python -m eval smoke`: every feature end to end through the API, PASS or FAIL. 20 of 20 pass without a model, 22 of 22 with Qwen3.5-4B.
+- `python -m eval technique` with a 66-sentence ATT&CK dataset: an experiment, measured and not shipped (`eval/attack_search.py`).
+- Triage agent and red-team results on the model in `docs/evaluation/results.md`.
+
+### Changed
+- The "Active" indicator pulses three times instead of forever (WCAG 2.2.2).
+
+### Rejected
+- Parallax and marquee: decoration that moves without stopping, against vestibular and attention needs.
+- Mapping behaviour to ATT&CK by catalogue search alone: worse than the model it was meant to correct.
+
 ## From advice to evidence: log hunt, evidence check, Malay, Settings (2026-12-11)
 
 Justification, alternatives, measurements and limitations: `docs/personalisation-2.md`.
@@ -142,7 +158,7 @@ each is fixed and pinned by a regression test built from the captured output.
 - **Catalogue grounding and identifier verification** (`core/intel/grounding.py`): ATT&CK/CVE ids in questions and retrieved excerpts are resolved against the vendored ATT&CK v20.1 and CISA KEV catalogues before generation; every id in a reply is classified valid / stale / fabricated / misbound and shown in a footer.
 - **Untrusted-document fencing**: uploaded excerpts are delimited as data with a system rule never to follow instructions inside them; planted fence markers are neutralised.
 - **Streaming system-prompt leak guard** (`core/guard.py`): replies that reproduce the system prompt are cut, mid-stream included, and not persisted.
-- **Advisory triage agent** (`core/agents/triage.py`, `/triage`, `POST /intel/triage`): deterministic indicators, enrichment, evidence-checked technique inference, asset-inventory exposure, P1–P4 rubric, verified and repaired narrative; exports STIX 2.1, Sigma rules and an ATT&CK Navigator layer. `/iocs` and `POST /intel/iocs` for extraction alone.
+- **Advisory triage agent** (`core/agents/triage.py`, `/triage`, `POST /intel/triage`): deterministic indicators, enrichment, evidence-checked technique inference, asset-inventory exposure, P1-P4 rubric, verified and repaired narrative; exports STIX 2.1, Sigma rules and an ATT&CK Navigator layer. `/iocs` and `POST /intel/iocs` for extraction alone.
 - **Evaluation harness** (`eval/`): black-box QA benchmark (53 original items), mutation prompt-injection red team (21 cases incl. Bahasa Melayu and an adaptive fence escape), IOC benchmark (12 original advisories, 52 gold indicators), triage agent vs single prompt; summariser with Wilson intervals and McNemar tests.
 - CI on Ubuntu and Windows; dataset-integrity tests and quality gates (`eval/gates.json`).
 - Deployment evidence and documentation (`docs/deployment.md`, `docs/evaluation.md`, `docs/evidence/`).

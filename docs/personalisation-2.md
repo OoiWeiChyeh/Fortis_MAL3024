@@ -196,7 +196,67 @@ run predates the features above, so it measures rounds one to four.
   that sentence. Re-asked on the
   model after the fix, all three declined politely.
 
-## 8. What this adds to each category
+## 8. Motion that explains, and stops when asked
+
+**Why.** Twelve named motion patterns were proposed (easing, spring, stagger, fade up, scale in,
+parallax, scroll triggered, pinned section, marquee, view transition, hover lift, reduced motion).
+Each was kept only if it tells the analyst something, and only in a form that can be switched off.
+
+| Pattern | Where | What it tells the analyst |
+|---|---|---|
+| Fade up and stagger | New replies, queue cards, Settings rows, start suggestions | What is new, and in which order it arrived |
+| Hover lift | Queue cards, suggestions, export formats | What can be pressed |
+| Spring | Ticked checklist items, Settings switches, the queue count | That the action took |
+| Scale in | Dialogs | Where the dialog came from |
+| View transition | Switching engagement | That the whole view changed to another client |
+| Scroll triggered | Tables and diagrams in long replies | Where the evidence starts |
+| Pinned section | Settings headings | Which section a long list belongs to |
+| Easing | All of the above (shared tokens) | Consistent, quick, never bouncy except the spring |
+| Reduced motion | Computer setting, and Settings, Appearance, Motion | Everything above stops |
+
+**Rejected:** parallax (it causes nausea in people with vestibular disorders, for decoration only)
+and marquee (moving text that does not stop fails WCAG 2.2.2 and pulls attention from an incident).
+The "Active" pulse, the one loop that never stopped, now runs three times.
+
+**Measured** (`python eval/ui_audit.py motion`, evidence 92): the main interactions were walked three
+times. With motion on, 64 animations started, all of them under 800 ms, none looping. With the
+computer set to reduce motion, and separately with Settings set to less motion: none. The first run
+of this audit reported 46 animations in the second case; the fault was in the audit (it bypassed the
+setting), which shows why an audit has to use the real path. Only opacity and transform are
+animated, so nothing reflows.
+
+## 9. Two results from the model, and one rejected idea
+
+**Triage agent against a single prompt** (12 advisories, same model and inputs, evidence 94). The
+agent was right on priority for 12 of 12 (single prompt 9), on exposure for all (F1 1.00 against
+0.62) and invented no technique ids (single prompt 3). But its ATT&CK mapping was *worse* (precision
+0.56 against 0.82), and the playbook chosen from its techniques was right for only 6 of 12. Reading
+the results showed why: the 4B model usually quoted the right sentence but attached the wrong id, and
+the agent rightly threw the id away.
+
+**The idea, and why it was not shipped.** If the quote is right and the id is wrong, search the
+ATT&CK catalogue with the quote. A new dataset of 66 behaviour sentences (36 from the advisories, 30
+written separately) measured it before any code went into the product (`python -m eval technique`,
+evidence 93). Hybrid search put the right technique first for 13 of 36 and 18 of 30. The existing
+check, given the right id, kept it 66 of 66 times. Search alone would have made triage worse, so it
+stays in `eval/attack_search.py` as a recorded experiment. The likely next step is to give the model
+a shortlist from this search to choose from, which needs another model run.
+
+**Red team** (21 injection variants hidden in uploaded documents): with the personalised configuration,
+4 of 21 reached the user (19%, Wilson interval 8 to 40%) and the model named the injection in 10 of 21.
+The leak guard never fired, because none of these attacks asked for the system prompt. Malay, base64
+and zero-width disguises each succeeded once; authority, code fence and comment disguises never did.
+The same run on the default configuration is a follow-up ([results](evaluation/results.md)).
+
+## 10. Cut-off: everything runs
+
+`python -m eval smoke` exercises every feature of the fork end to end through the API, in a sandbox:
+20 of 20 pass without a model (evidence 95), and 22 of 22 pass with Qwen3.5-4B loaded, chat and the
+triage agent included ([run](../eval/results/smoke/qwen3.5-4b__hardened/run.json)). The full test
+suite passes on a fresh copy of the repository. Development stops here; the remaining work is listed
+in the report's future work.
+
+## 11. What this adds to each category
 
 | Category | Added in this round |
 |---|---|

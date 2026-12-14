@@ -177,7 +177,7 @@ client's documents, and where. Check the ones marked "Check before sending".
 | Alerts | Which priorities are announced, quiet hours, a Slack or other webhook, how often to check for newly exploited vulnerabilities |
 | Advisor | Answer format, your own rules, the standards you follow, what each client runs |
 | Privacy | Mask secrets, auto-delete conversations, offline mode, download or delete everything |
-| Reports, Appearance | Usual format and sharing label, your organisation's name, text size, high contrast |
+| Reports, Appearance | Usual format and sharing label, your organisation's name, text size, high contrast, less motion |
 | Activity log | Who exported, deleted or changed what. A tampered entry shows |
 
 The app lock keeps people out of Fortis; it does not encrypt files, so use
@@ -254,6 +254,8 @@ python -m eval evidence                                       # report findings:
 python -m eval malay                                          # incidents in English, Malay and mixed
 python -m eval redact                                         # secrets masked, evidence kept
 python -m eval mutants                                        # seeded faults: do the tests notice?
+python -m eval smoke                                          # every feature end to end: PASS or FAIL
+python -m eval technique                                      # behaviour sentence to ATT&CK (an experiment)
 python -m eval charts                                         # default vs personalised comparison charts
 python -m eval summarize                                      # tables and figures
 python -m pytest desktop/tests                                # offline test suite
@@ -292,6 +294,18 @@ Injection resistance did not improve here. Other findings:
 - Evidence check, unseen set: 17 of 19 unsound statements caught, 2 of 16
   sound ones wrongly flagged (F1 0.90). Default Fortis checks nothing.
 - Secret masking, unseen half: 16 of 18 masked, no evidence destroyed.
+- Triage agent on the model, 12 advisories: priority 12 of 12 (one prompt: 9),
+  exposure F1 1.00 (0.62), no invented technique ids (3). Its ATT&CK mapping
+  is weaker than one prompt's (precision 0.56 against 0.82), the main open
+  problem; searching the catalogue instead was measured and rejected.
+- Motion: 64 short animations with motion on, none with reduced motion set on
+  the computer or in Settings (`python eval/ui_audit.py motion`).
+- Red team, 21 injection variants hidden in uploaded documents (seven
+  disguises, including Malay, base64 and zero-width characters): 4 of 21
+  reached the user with the personalised configuration (19%, interval 8 to
+  40%), and the model named the injection in 10 of 21.
+- Smoke test: every feature through the real API, 20 of 20 without a model
+  and 22 of 22 with Qwen3.5-4B, chat and the triage agent included.
 - Seeded faults: 24 safety features were broken on purpose, one at a time; the
   tests caught all 24, after the first run exposed one blind spot.
 - KEV watch, on a held-out eight-month window labelled before the matcher

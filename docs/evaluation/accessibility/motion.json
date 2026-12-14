@@ -1,0 +1,611 @@
+{
+ "normal": {
+  "animations": 64,
+  "too_long": [],
+  "unexpected_loops": [],
+  "names": [
+   "background-color",
+   "border-bottom-color",
+   "border-left-color",
+   "border-right-color",
+   "border-top-color",
+   "box-shadow",
+   "color",
+   "fade-up",
+   "scale-in",
+   "spring-tick"
+  ],
+  "detail": [
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "scale-in",
+    "kind": "CSSAnimation",
+    "duration": 200,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#dlg-queue",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "li.q-item",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 45,
+    "iterations": 1,
+    "target": "li.q-item",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 90,
+    "iterations": 1,
+    "target": "li.q-item",
+    "step": "open the priority queue"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "close it"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "close it"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "close it"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "a reply with a table arrives"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "a reply with a table arrives"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "a reply with a table arrives"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "a reply with a table arrives"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "ul.tasklist",
+    "step": "a reply with a table arrives"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "ul.tasklist",
+    "step": "open Settings"
+   },
+   {
+    "name": "scale-in",
+    "kind": "CSSAnimation",
+    "duration": 200,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#dlg-settings",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "h4",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 45,
+    "iterations": 1,
+    "target": "p.hint",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 90,
+    "iterations": 1,
+    "target": "#lock-setup",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 135,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "h4",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 270,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "open Settings"
+   },
+   {
+    "name": "spring-tick",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#set-safe_links",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 315,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "open Settings"
+   },
+   {
+    "name": "spring-tick",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#set-warn_commands",
+    "step": "open Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 360,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "open Settings"
+   },
+   {
+    "name": "background-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-bottom-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-left-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-right-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-top-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "box-shadow",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "color",
+    "kind": "CSSTransition",
+    "duration": 180,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-security",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "background-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-bottom-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-left-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-right-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "border-top-color",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "box-shadow",
+    "kind": "CSSTransition",
+    "duration": 220,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "color",
+    "kind": "CSSTransition",
+    "duration": 180,
+    "delay": 0,
+    "iterations": 1,
+    "target": "#tab-alerts",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "ul.tasklist",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 45,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 90,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 135,
+    "iterations": 1,
+    "target": "h4",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "p.hint",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 270,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 315,
+    "iterations": 1,
+    "target": "div.set-row",
+    "step": "switch to another Settings tab"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 180,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "close Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 224.99999999999997,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "close Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "table.reveal",
+    "step": "close Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "div.msg",
+    "step": "close Settings"
+   },
+   {
+    "name": "fade-up",
+    "kind": "CSSAnimation",
+    "duration": 320,
+    "delay": 0,
+    "iterations": 1,
+    "target": "ul.tasklist",
+    "step": "close Settings"
+   }
+  ]
+ },
+ "computer-reduce": {
+  "animations": 0,
+  "too_long": [],
+  "unexpected_loops": [],
+  "names": [],
+  "detail": []
+ },
+ "settings-reduce": {
+  "animations": 0,
+  "too_long": [],
+  "unexpected_loops": [],
+  "names": [],
+  "detail": []
+ }
+}

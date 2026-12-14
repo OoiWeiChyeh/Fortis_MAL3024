@@ -117,6 +117,7 @@ SCHEMA: Dict[str, tuple] = {
     # appearance
     "text_size": (_choice(100, 115, 130, 150), 100, "server/static/index.html"),
     "high_contrast": (_bool, False, "server/static/index.html"),
+    "motion": (_choice("system", "reduce"), "system", "server/static/index.html: animations, as well as the computer's own setting"),
 }
 
 
