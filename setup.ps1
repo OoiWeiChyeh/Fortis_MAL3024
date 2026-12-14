@@ -97,6 +97,18 @@ if ($LASTEXITCODE -ne 0) {
         Invoke-Native { & $venvPy -m pip install --disable-pip-version-check --quiet @PipArgs }
     }
 
+    # Reinstalling while Fortis is open fails on a locked DLL ("[WinError 5] Access is
+    # denied: ...\llama_cpp\lib\ggml-base.dll") and leaves a half-installed engine, so
+    # stop first. The venv's python.exe stays alive as the parent of a running Fortis.
+    $venvFull = (Resolve-Path $venvPy).Path
+    $busy = @(Get-Process -Name python, pythonw -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $venvFull })
+    if ($busy.Count -gt 0) {
+        Write-Host "  [X] Fortis is still running from this folder (process $($busy[0].Id))." -ForegroundColor Red
+        Write-Host "      Close the Fortis window, then run setup again." -ForegroundColor Yellow
+        Read-Host "  Press Enter to exit"
+        exit 1
+    }
+
     if (Test-Path "$venvPy") { Remove-Llama }
 
     if ($hasNvidia) {

@@ -174,3 +174,16 @@ secret in image 70 is hidden. Terminal images are printed verbatim.
 | 93 | `93-technique-search-experiment.png` | The rejected experiment: catalogue search ranks the right ATT&CK technique first for 13 of 36 and 18 of 30 |
 | 94 | `94-triage-agent-vs-single-prompt-on-the-model.png` | Triage on the model: the agent wins on priority and exposure, loses on technique mapping |
 | 95 | `95-smoke-test-no-model.png` | `python -m eval smoke`: 20 of 20 features pass without a model |
+
+## Stage 1 again: the original errors as first seen (added December 2026)
+
+The developer's own screenshots from the first deployment attempts, cropped and
+grouped by failure. The local Windows user name is covered in every path.
+The em dashes visible inside them are the upstream interface's own text.
+
+| # | File | Shows |
+|---|---|---|
+| 96 | `96-deployment-F1-setup-abort-fix-and-pass.png` | F1: setup aborts at line 76 on a pip warning; the `Invoke-Native` fix being written; setup then passing its self-tests |
+| 97 | `97-deployment-F3-self-tests-and-chat-errors.png` | F3: 10 report and chat-history self-tests failing; chat showing "network error" and "Internal Server Error" |
+| 98 | `98-deployment-F6-false-gpu-marker-and-traceback.png` | F6: re-running setup while Fortis is open, the CUDA install fails on a locked DLL yet setup reports a GPU engine; at start-up, a torch CUDA traceback and `n_gpu_layers=915` on a CPU build |
+| 99 | `99-deployment-F7-F5-model-dialog-and-cpu-latency.png` | F7: "No tiers available" for chat and models re-downloaded on every click; F5: CPU-only inference, and `/report pdf` needing an uploaded document |

@@ -3,6 +3,13 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## Deployment evidence and setup guard (2026-12-15)
+
+- `setup.ps1` stops with a clear message when Fortis is still running from the
+  same folder, instead of failing on a locked engine DLL (F10).
+- Evidence 96 to 99: the original deployment screenshots, grouped by failure,
+  with the local user name covered.
+
 ## Motion, smoke test and cut-off (2026-12-14)
 
 ### Added

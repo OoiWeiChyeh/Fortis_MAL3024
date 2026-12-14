@@ -345,7 +345,8 @@ considered and their limits: [docs/personalisation.md](docs/personalisation.md).
 ## Deployment notes
 
 Fresh-clone deployment was reproduced for both the upstream repository and
-this fork; logs and screenshots are in [docs/evidence/](docs/evidence/README.md).
+this fork; logs and screenshots are in [docs/evidence/](docs/evidence/README.md)
+(the original error screenshots are evidence 96 to 99).
 The problems found and fixed ([docs/deployment.md](docs/deployment.md)):
 
 | | Problem | Fix |
@@ -356,6 +357,9 @@ The problems found and fixed ([docs/deployment.md](docs/deployment.md)):
 | F4 | Web pages in the browser could read and write engagement data | Host, Origin and fetch-site checks |
 | F6 | A re-run of setup marked CPU builds as CUDA, causing a torch traceback | Marker verified against the build |
 | F7 | Downloaded models shown as not downloaded; Chat models list empty | Detection and one-click loading fixed |
+| F8 | One client could be shown another client's uploaded file of the same name | Each file bound to its engagement |
+| F9 | PDF report crashed on quoted code containing `<` or `&` | Text escaped |
+| F10 | Re-running setup while Fortis was open failed on a locked engine DLL | Setup now asks you to close Fortis first |
 
 ## Models and retrieval
 
@@ -441,7 +445,7 @@ training/                  workshop guides and lab documents (upstream)
 
 | Document | Contents |
 |---|---|
-| [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F7 with root causes |
+| [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F10 with root causes |
 | [docs/evaluation.md](docs/evaluation.md) | Datasets, metrics, scoring design, detector audits, threats to validity |
 | [docs/evaluation/results.md](docs/evaluation/results.md) | Generated results tables and figures |
 | [docs/evaluation/charts.md](docs/evaluation/charts.md) | Default vs personalised Fortis, one chart per enhancement, with the numbers as tables |
