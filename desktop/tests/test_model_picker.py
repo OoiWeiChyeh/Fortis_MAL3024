@@ -112,6 +112,34 @@ def test_one_click_load_selects_and_loads(client):
     assert again.get("already_loaded") and len(loads) == 1
 
 
+def _link_folder(target, link):
+    """A second path to the same folder; a junction needs no admin rights."""
+    if os.name == "nt":
+        import _winapi
+        _winapi.CreateJunction(target, link)
+    else:
+        os.symlink(target, link, target_is_directory=True)
+
+
+def test_loaded_model_is_active_when_the_models_folder_is_reached_through_a_link(client, monkeypatch):
+    """Failed in CI only: the Windows runner's temp folder is a short name
+    (RUNNER~1), so the stored real path never matched the scanned one."""
+    from core.config import settings
+    c, (d, _), loads = client
+    link = os.path.join(tempfile.mkdtemp(prefix="fortis-link-"), "models")
+    _link_folder(d, link)
+    monkeypatch.setattr(settings, "models_dir", link)
+    name = "Qwen3.5-2B-Q4_K_M.gguf"
+    assert c.post("/api/model/load", json={"path": os.path.join(link, name)}).status_code == 200
+    st = c.get("/api/model/status").json()
+    row = next(m for m in st["local_models"] if m["name"] == name)
+    assert row["active"] and row["loaded"] and st["tiers"]["2b"]["active"]
+    assert sum(m["active"] for m in st["local_models"]) == 1
+    # by tier the path comes from the scan, not resolved: still no reload
+    again = c.post("/api/model/load", json={"tier": "2b"}).json()
+    assert again.get("already_loaded") and len(loads) == 1
+
+
 def test_load_by_tier_and_switch_keeps_pinned_path_in_step(client, monkeypatch):
     c, (d, paths), loads = client
     monkeypatch.setenv("FORTIS_MODEL_PATH", paths["Llama-3.2-3B-Instruct-Q4_K_M.gguf"])  # pinned by an earlier load

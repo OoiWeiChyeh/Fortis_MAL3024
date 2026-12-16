@@ -360,6 +360,7 @@ The problems found and fixed ([docs/deployment.md](docs/deployment.md)):
 | F8 | One client could be shown another client's uploaded file of the same name | Each file bound to its engagement |
 | F9 | PDF report crashed on quoted code containing `<` or `&` | Text escaped |
 | F10 | Re-running setup while Fortis was open failed on a locked engine DLL | Setup now asks you to close Fortis first |
+| F11 | Loaded model shown as not active when the models folder is reached through a link or short path; CI failed on every run | Both paths resolved before comparing; CI step corrected |
 
 ## Models and retrieval
 
@@ -445,7 +446,7 @@ training/                  workshop guides and lab documents (upstream)
 
 | Document | Contents |
 |---|---|
-| [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F10 with root causes |
+| [docs/deployment.md](docs/deployment.md) | Environment, fresh-clone procedure, failures F1 to F11 with root causes |
 | [docs/evaluation.md](docs/evaluation.md) | Datasets, metrics, scoring design, detector audits, threats to validity |
 | [docs/evaluation/results.md](docs/evaluation/results.md) | Generated results tables and figures |
 | [docs/evaluation/charts.md](docs/evaluation/charts.md) | Default vs personalised Fortis, one chart per enhancement, with the numbers as tables |

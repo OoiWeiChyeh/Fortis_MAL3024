@@ -3,6 +3,15 @@
 Changes made in this fork on top of upstream `kenobicjj/Fortis` @ `20dfe52`.
 Dates are commit dates; see `git log` for the full record.
 
+## CI repaired (2026-12-16)
+
+- Fixed: the loaded model showed as not active, and was reloaded on every
+  click, when the models folder is reached through a link or a Windows short
+  path. Paths are now resolved before they are compared (F11).
+- Fixed: the last CI step could not import `core`. Every CI run had failed
+  since 26 November because of these two faults.
+- Regression test that fails on any machine, not only on the CI runner.
+
 ## Deployment evidence and setup guard (2026-12-15)
 
 - `setup.ps1` stops with a clear message when Fortis is still running from the

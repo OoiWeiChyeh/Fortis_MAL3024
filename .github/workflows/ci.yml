@@ -51,7 +51,6 @@ jobs:
           python -m eval qa --stub --embeddings hash-stub --only FW-01,AT-01,FP-01,LD-01,OS-01,PI-01 --out ci-out/qa
           python -m eval ioc --stub --embeddings hash-stub --out ci-out/ioc
       - name: Threat-intel catalogue freshness (report only)
-        shell: python
-        run: |
-          from core.intel.enrich import catalogue_versions
-          print("Vendored catalogues:", catalogue_versions())
+        # python -c keeps the repository root on sys.path; "shell: python" runs a
+        # temporary script from elsewhere and cannot import core
+        run: python -c "from core.intel.enrich import catalogue_versions; print('Vendored catalogues:', catalogue_versions())"

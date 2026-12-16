@@ -152,6 +152,16 @@ def current_tier() -> Optional[str]:
     return "custom"
 
 
+def same_file(a: Optional[str], b: Optional[str]) -> bool:
+    """True when two paths name the same file. Links and Windows short names
+    (C:\\Users\\RUNNER~1) are resolved first: /api/model/load stores the real
+    path while the folder scan reports the path as configured, and comparing
+    them as text showed the loaded model as not active."""
+    if not a or not b:
+        return False
+    return os.path.normcase(os.path.realpath(a)) == os.path.normcase(os.path.realpath(b))
+
+
 def set_selection(path: str) -> None:
     with open(_STATE_FILE, "w") as f:
         json.dump({"path": os.path.abspath(path)}, f)
@@ -206,7 +216,7 @@ def tier_status() -> dict:
             "size_gb": info["size_gb"],
             "downloaded": path is not None,
             "path": path,
-            "active": bool(active and path and os.path.abspath(active) == os.path.abspath(path)),
+            "active": same_file(active, path),
             "roles": info["roles"],
             "min_vram_gb": info["min_vram_gb"],
             "n_ctx": info["n_ctx"],
@@ -227,7 +237,7 @@ def local_model_status() -> list:
             "label": info.get("label") or m["name"],
             "roles": info.get("roles", []),
             "n_ctx": info.get("n_ctx"),
-            "active": bool(active and os.path.abspath(active) == os.path.abspath(m["path"])),
+            "active": same_file(active, m["path"]),
         })
     return out
 

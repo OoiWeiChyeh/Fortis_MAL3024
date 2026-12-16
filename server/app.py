@@ -168,7 +168,7 @@ async def model_status():
     for m in local:
         info = model_manager.TIERS.get(m["tier"] or "", {})
         m.update(model_fit(m["size_gb"], info.get("min_vram_gb", 0), hw, gpu))
-        m["loaded"] = bool(loaded and os.path.abspath(loaded) == os.path.abspath(m["path"]))
+        m["loaded"] = model_manager.same_file(loaded, m["path"])
     return {
         "hardware": hardware_info,
         "suggested_tier": suggest_tier(hw),
@@ -278,7 +278,7 @@ async def model_load(req: SelectRequest):
     import time
 
     path = _resolve_request_path(req)
-    if _loaded_path() and os.path.abspath(_loaded_path()) == os.path.abspath(path):
+    if model_manager.same_file(_loaded_path(), path):
         return {"status": "ready", "path": path, "seconds": 0.0, "already_loaded": True,
                 "hardware": engine.llama_engine.hardware_status()}
     _select_path(path)
